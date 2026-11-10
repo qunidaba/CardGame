@@ -853,6 +853,14 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         handArea = new HandArea();
         ResetSuitTally();
 
+        // 事件：下场战斗开始时给指定花色预置 +N 计数（影响「命运花色」判定 → 战后事件走向）
+        if (runData.nextBattleSuitCountBonus != 0 && runData.nextBattleSuitCountSuit >= 0)
+        {
+            Suits.AddFlat((Suit)runData.nextBattleSuitCountSuit, runData.nextBattleSuitCountBonus);
+            runData.nextBattleSuitCountBonus = 0;
+            runData.nextBattleSuitCountSuit = -1;
+        }
+
         // 命格：战斗开始类被动
         TurnsElapsed = 0;
         ApplyBattleStartEffects();

@@ -41,6 +41,7 @@ public class TutorialController : MonoBehaviour
 
     private bool _played, _mulliganed;
     private int _destinyPhase;   // 0=战斗教学 1=命格讲解 2=命格实战 3=结算
+    private bool _pauseOpen;
     private List<CardData> _destinyHand, _destinyFlush;
 
     private static readonly Suit S = Suit.Spade, H = Suit.Heart, Cc = Suit.Club, D = Suit.Diamond;
@@ -66,6 +67,7 @@ public class TutorialController : MonoBehaviour
         run.CurrentHp = 50;
         // 命运一览：给四花色各分配一个事件（教学里展示用）
         run.GenerateSuitEventMap(12345);
+        run.nextBattleRevealAll = true;   // 教学：命运一览展示全部四花色事件
 
         var enemy = new EnemyData
         {
@@ -108,6 +110,7 @@ public class TutorialController : MonoBehaviour
 
         panel = (ui != null ? ui : UIManager.Instance)?.ShowPanel<BattlePanel>();
         panel?.SetBattleManager(bm);
+        panel?.SetTutorialProgress("新手教程 1/2");
         if (panel != null) panel.OnPlayVfxDone += () => _vfxDone = true;
     }
 
@@ -119,6 +122,11 @@ public class TutorialController : MonoBehaviour
 
     private void Update()
     {
+        // 暂停面板打开时撤掉遮罩（否则暂停界面被挡住）；关闭后恢复"仅暂停可点"的拦截
+        bool pauseOpen = ui != null && ui.IsPanelActive("PausePanel");
+        if (pauseOpen && !_pauseOpen) { _pauseOpen = true; HideDims(); }
+        else if (!pauseOpen && _pauseOpen) { _pauseOpen = false; ShowIdleBlocker(); }
+
         // 目标元素可能还在布局/动画中：每帧跟踪重算高亮，保证框始终贴在当前可见位置
         if (_liveRects != null && _liveRects.Count > 0 && BoundsOf(_liveRects, out var lmin, out var lmax))
             ShowSpotlightScreenRect(lmin, lmax);
@@ -214,7 +222,7 @@ public class TutorialController : MonoBehaviour
         ShowSpotlightRect(Rt(panel.mulliganButton));
         _mulliganed = false;
         yield return new WaitUntil(() => _mulliganed);
-        ClearOverlay();
+        ShowIdleBlocker();
 
         var quad = new List<CardData> { C(10, S), C(10, H), C(10, D), C(10, Cc) };
         bm.TutorialSetHand(new List<CardData>
@@ -236,7 +244,7 @@ public class TutorialController : MonoBehaviour
         LayoutIntroBubble(anchor as RectTransform, title, body);
         yield return WaitIntroClick();
         centerBubble.SetActive(false);
-        ClearOverlay();   // 没有说明文字时撤掉遮罩
+        ShowIdleBlocker();   // 说明消失后改为透明拦截（仅暂停可点）
     }
 
     private IEnumerator GuideSelect(List<CardData> cards, string title, string body)
@@ -248,7 +256,7 @@ public class TutorialController : MonoBehaviour
         // 先说明（点击消失），再只留遮罩让玩家自己选
         yield return ExplainBubble(panel != null ? panel.handContainer : null, title, body);
 
-        ClearOverlay();   // 等牌抽完期间不需要遮罩
+        ShowIdleBlocker();   // 等牌抽完期间拦截点击
         int handCount = bm != null ? bm.GetHandArea().HandCards.Count : 0;
         float wait = 0f;
         // 等“全部”手牌都抽到手里，再开始选牌
@@ -289,8 +297,8 @@ public class TutorialController : MonoBehaviour
         _played = false;
         yield return new WaitUntil(() => _played);
 
-        // 出牌一按下就清遮罩，让攻击动画可见；命中后再进下一步
-        ClearOverlay();
+        // 出牌一按下就改为透明拦截：攻击动画可见，但禁止误点
+        ShowIdleBlocker();
         if (panel != null && panel.IsPlayVfxActive)
         {
             _vfxDone = false;
@@ -352,7 +360,7 @@ public class TutorialController : MonoBehaviour
             yield return IntroRegionStep(new List<RectTransform> { panel.discardCountText.rectTransform }, "弃牌堆",
                 "右边是【弃牌堆】，打出的牌和重抽弃掉的牌会进这里。同样点击可以查看里面的内容。");
 
-        yield return IntroRegionStep(null, "弃牌堆会洗回牌堆",
+        yield return IntroRegionStep(null, "弃牌堆每回合会洗回牌堆",
             "每回合结束后，弃牌堆的牌会重新洗回牌堆，第二回合在洗好的牌堆中抽牌。");
     }
 
@@ -435,6 +443,7 @@ public class TutorialController : MonoBehaviour
 
         panel = (ui != null ? ui : UIManager.Instance)?.ShowPanel<BattlePanel>();
         panel?.SetBattleManager(bm2);
+        panel?.SetTutorialProgress("新手教程 2/2");
         bm = bm2;
 
         StartCoroutine(DestinyBattleTurn());
@@ -477,7 +486,7 @@ public class TutorialController : MonoBehaviour
             if (panel.DestinyButton != null) leftRects.Add(Rt(panel.DestinyButton));
         }
         yield return IntroRegionStep(leftRects, "命格值 · 主命格",
-            "左边是你的命格：每个花色有独立的「命格值」，达到 2 / 5 / 10 点依次解锁 Lv.1 / 2 / 3。第一个到达 Lv.1 的花色会成为「主命格」（你现在的主命格是 ♠黑桃 Lv.1）。");
+            "左边是你的命格：每个花色有独立的「命格值」，以某一个命运花色结束一场战斗时，该花色的「命格值」+1，达到 2 / 5 / 10 点依次解锁 Lv.1 / 2 / 3。第一个到达 Lv.1 的花色会成为「主命格」（现在给你设置了主命格 ♠黑桃 Lv.1）。");
 
         // 4) 主动技能 / 被动技能：让玩家点开命格面板查看
         yield return ExplainBubble(panel != null ? panel.DestinyButton.transform : null, "主动技能 · 被动技能",
@@ -503,6 +512,8 @@ public class TutorialController : MonoBehaviour
         if (panel != null) ShowSpotlightRect(Rt(panel.ActiveSkillButton));
         yield return new WaitUntil(() => bm == null || bm.IsBattleOver
             || (bm.GetRunData() != null && bm.GetRunData().fatePower < 12));
+        // 主动技已释放：撤掉遮罩，让破军/击杀动画可见
+        ClearOverlay();
         yield return new WaitUntil(() => bm == null || bm.IsBattleOver);
     }
 
@@ -559,8 +570,8 @@ public class TutorialController : MonoBehaviour
         while (w < 4f && (handCount <= 0 || HandRects().Count < handCount)) { w += Time.deltaTime; yield return null; }
         yield return new WaitForSeconds(0.2f);
 
-        yield return IntroRegionStep(HandRects(), "手牌区", "屏幕底部是你的手牌。点击卡片来选择要打出的组合。");
-        yield return IntroRegionStep(EnemyRects(), "敌人区", "这里是敌人：血条、护盾，以及它下回合的意图（会攻击或防御）。");
+        yield return IntroRegionStep(HandRects(), "手牌区", "屏幕底部是你的手牌。点击卡牌来选择要打出的组合。");
+        yield return IntroRegionStep(EnemyRects(), "敌人区", "这里是敌人：血条、护盾，以及它下回合的意图。");
 
         yield return IntroRegionStep(null, "牌型效果", DescribeHandTypes(HandType.OnePair, HandType.TwoConsecutivePairs, HandType.ThreeOfAKind));
         yield return IntroRegionStep(null, "牌型效果", DescribeHandTypes(HandType.Straight3, HandType.Straight4, HandType.Straight5));
@@ -620,7 +631,7 @@ public class TutorialController : MonoBehaviour
             ShowFullDim();
             yield return WaitIntroClick();
         }
-        ClearOverlay();   // 说明文字消失后撤掉遮罩
+        ShowIdleBlocker();   // 说明消失后改为透明拦截（仅暂停可点）
     }
 
     private List<RectTransform> HandRects()
@@ -784,6 +795,18 @@ public class TutorialController : MonoBehaviour
 
     private void ShowFullDim() => ApplySpotlightMulti(null);
 
+    /// <summary>空闲拦截：透明遮罩铺满全屏（只挡点击、不压暗），只留暂停按钮的孔，保证除暂停外不可交互。</summary>
+    private void ShowIdleBlocker()
+    {
+        var holes = new List<Rect>();
+        if (panel != null && panel.PauseButton != null)
+        {
+            var h = HoleOf(Rt(panel.PauseButton), 4f);
+            if (h.width > 0.5f && h.height > 0.5f) holes.Add(h);
+        }
+        ApplySpotlightMulti(holes, 0f);
+    }
+
     private Rect ScreenToLocalRect(Vector2 screenMin, Vector2 screenMax, float pad)
     {
         RectTransformUtility.ScreenPointToLocalPointInRectangle(overlayRt, screenMin, null, out var lmin);
@@ -791,8 +814,8 @@ public class TutorialController : MonoBehaviour
         return Rect.MinMaxRect(lmin.x - pad, lmin.y - pad, lmax.x + pad, lmax.y + pad);
     }
 
-    /// <summary>多孔遮罩：holes=要亮出的区域（dimRoot 本地坐标），其余用压暗块铺满。</summary>
-    private void ApplySpotlightMulti(List<Rect> holes)
+    /// <summary>多孔遮罩：holes=要亮出的区域（dimRoot 本地坐标），其余用压暗块铺满。alpha=0 时只拦截点击、不压暗。</summary>
+    private void ApplySpotlightMulti(List<Rect> holes, float alpha = 0.68f)
     {
         if (overlayRt == null) return;
         var r = overlayRt.rect;
@@ -866,6 +889,7 @@ public class TutorialController : MonoBehaviour
                 rt.pivot = Vector2.zero;
                 rt.anchoredPosition = new Vector2(d.x - pr.xMin, d.y - pr.yMin);
                 rt.sizeDelta = new Vector2(d.width, d.height);
+                img.color = new Color(0f, 0f, 0f, alpha);
                 img.gameObject.SetActive(true);
             }
             else

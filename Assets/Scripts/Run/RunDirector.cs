@@ -590,6 +590,15 @@ namespace Roguelike
             BattleManager = new BattleManager();
             BattleManager.InitBattleWithData(enemyList, runData, isElite, relicSystem);
 
+            // 战斗轨迹：遭遇
+            if (runData != null)
+            {
+                var names = new List<string>();
+                if (enemyList != null) foreach (var e in enemyList) if (e != null) names.Add(e.name);
+                string tag = runData.isBossBattle ? "（Boss）" : (isElite ? "（精英）" : "");
+                runData.LogBattle($"遭遇：{string.Join("、", names)}{tag}");
+            }
+
             // 订阅战斗结束事件
             BattleManager.OnBattleOver += OnBattleOver;
 
@@ -688,6 +697,10 @@ namespace Roguelike
 
                 ApplyDestinyOnWin();
                 RunData.battlesWon++;   // 统计：战斗胜利场数
+
+                // 战斗轨迹：命运花色
+                var dominantWin = BattleManager != null ? BattleManager.GetDominantSuit() : Suit.Spade;
+                RunData.LogBattle($"胜利 · 命运花色：{DestinyInfo.SuitName(dominantWin)}");
 
                 // 生成战斗奖励（金币 = 本场每个敌人各滚一次之和；isBoss 取本场敌人里是否有 boss）
                 var isElite = BattleManager != null && BattleManager.IsElite;
@@ -1068,6 +1081,39 @@ namespace Roguelike
 
             Debug.Log($"[RunDirector] 奖励结算: 金币={goldReward}, 遗物={reward.relicId}, 药水={reward.potionId}, 附魔={reward.enchantmentOptions.Count}个");
 
+            // 战斗轨迹：获得
+            {
+                var parts = new List<string> { $"金币+{goldReward}" };
+                if (relicIds.Count > 0)
+                {
+                    var rn = new List<string>();
+                    foreach (var id in relicIds)
+                    {
+                        var r = Roguelike.Data.ConfigLoader.GetRelic(id);
+                        if (r != null) rn.Add(r.name);
+                    }
+                    if (rn.Count > 0) parts.Add("遗物：" + string.Join("、", rn));
+                }
+                if (reward.potionId > 0)
+                {
+                    var p = Roguelike.Data.ConfigLoader.GetPotion(reward.potionId);
+                    if (p != null) parts.Add("药水：" + p.name);
+                }
+                if (reward.enchantmentOptions.Count > 0)
+                {
+                    var en = new List<string>();
+                    foreach (var opt in reward.enchantmentOptions)
+                    {
+                        var e = Roguelike.Data.ConfigLoader.GetEnchantment(opt.enchantmentId);
+                        if (e == null) continue;
+                        string card = !string.IsNullOrEmpty(opt.cardDisplayName) ? opt.cardDisplayName : opt.cardKey;
+                        en.Add(string.IsNullOrEmpty(card) ? e.name : $"{e.name}→{card}");
+                    }
+                    if (en.Count > 0) parts.Add("附魔：" + string.Join("、", en));
+                }
+                RunData.LogBattle("获得：" + string.Join(" · ", parts));
+            }
+
             // 遗物发完后继续原流程（Boss 胜利 / 事件结算 / 下一场）
             AcquireRelics(relicIds, () => ContinueAfterReward());
         }
@@ -1146,6 +1192,7 @@ namespace Roguelike
             }
 
             Debug.Log($"[RunDirector] 花色命运: 主导花色={suit} → 事件「{ev.title}」(id={eventId})");
+            RunData.LogBattle($"进入事件「{ev.title}」");
 
             // 多阶段事件：进入时重置阶段
             RunData.currentEventStage = 1;
@@ -1434,6 +1481,15 @@ namespace Roguelike
                 return;
             }
 
+            // 「占卜师」：在事件面板里再展开 4 个花色选项（各自显示下一场该花色对应的事件）
+            if (uiManager != null
+                && EventSystem.HasResultType(option, "RevealHiddenSuits")
+                && EventSystem.HasResultType(option, "NextBattleSuitCountBonus"))
+            {
+                ShowFateSuitMenu();
+                return;
+            }
+
             if (uiManager != null && EventSystem.NeedsSuitPick(option))
             {
                 var panel = uiManager.ShowPanel<SuitPickerPanel>();
@@ -1445,6 +1501,50 @@ namespace Roguelike
             }
 
             FinishEventOption(eventSystem.ExecuteOption(option, RunData, relicSystem));
+        }
+
+        /// <summary>「占卜师」：在事件面板里展开 4 个花色选项，每项显示下一场该花色对应的事件。</summary>
+        private void ShowFateSuitMenu()
+        {
+            if (RunData == null || uiManager == null) return;
+
+            // 用与 EnterNextBattle 相同的 seed 预生成下一场的花色→事件映射（保证显示与实际一致）
+            RunData.GenerateSuitEventMap(RunData.seed + (battleCount + 1) * 131);
+            RunData.nextBattleRevealAll = true;   // 占卜后下一场命运一览全显示
+
+            var menu = new Roguelike.Data.EventData
+            {
+                id = currentEvent != null ? currentEvent.id : 25,
+                title = "占卜师 · 选择命运花色",
+                description = "看看下一场战斗的命运，选择一个花色：该花色下场开局计数 +5，更容易成为「命运花色」。",
+            };
+
+            var order = new[] { Suit.Spade, Suit.Heart, Suit.Club, Suit.Diamond };
+            foreach (var s in order)
+            {
+                int evId = RunData.GetSuitEventId(s);
+                var ev = Roguelike.Data.ConfigLoader.GetEvent(evId);
+                string evName = ev != null ? ev.title : "（未知事件）";
+
+                menu.options.Add(new Roguelike.Data.EventOptionData
+                {
+                    text = $"{DestinyInfo.SuitSymbol(s)} {DestinyInfo.SuitName(s)}  →  {evName}",
+                    results = new System.Collections.Generic.List<Roguelike.Data.EventResultData>
+                    {
+                        new Roguelike.Data.EventResultData { type = "RevealHiddenSuits", value = null },
+                        new Roguelike.Data.EventResultData { type = "NextBattleSuitCountBonus", value = 5, suit = s.ToString() }
+                    }
+                });
+            }
+
+            var panel = uiManager.ShowPanel<EventPanel>();
+            panel?.ShowEvent(menu, idx =>
+            {
+                var chosen = (idx >= 0 && idx < menu.options.Count) ? menu.options[idx] : null;
+                FinishEventOption(chosen != null
+                    ? eventSystem.ExecuteOption(chosen, RunData, relicSystem)
+                    : null);
+            });
         }
 
         /// <summary>连续选牌（ClearCardEnchant / 复制附魔等需要选多张时）</summary>
@@ -1552,6 +1652,14 @@ namespace Roguelike
         /// <summary>展示事件结算面板；没有内容则直接进入下一战</summary>
         private void ShowEventOutcome(EventOutcome outcome)
         {
+            if (RunData != null)
+            {
+                if (outcome != null && !outcome.IsEmpty && outcome.messages != null && outcome.messages.Count > 0)
+                    RunData.LogBattle("事件结果：" + string.Join("；", outcome.messages));
+                else
+                    RunData.LogBattle("事件结果：无变化");
+            }
+
             // 展示完结果后：先结算槽满挂起的遗物、药水（替换/丢弃），再进入下一战
             Action after = () => ResolvePendingRelics(outcome, () => ResolvePendingPotions(outcome, EnterNextBattle));
 
@@ -1646,17 +1754,48 @@ namespace Roguelike
             return true;
         }
 
+        /// <summary>牌组附魔（战绩持久化用）：每行 "cardKey|附魔名1,附魔名2"（cardKey 如 Spade_14）</summary>
+        private static List<string> BuildDeckEnchantLines(RunData run)
+        {
+            var lines = new List<string>();
+            if (run == null) return lines;
+
+            var deck = DeckBuilder.BuildStandardDeck();
+            foreach (var c in deck)
+            {
+                var ids = run.GetCardEnchantments(c.rank, c.suit);
+                if (ids == null || ids.Count == 0) continue;
+
+                var names = new List<string>();
+                foreach (var id in ids)
+                {
+                    var e = Roguelike.Data.ConfigLoader.GetEnchantment(id);
+                    if (e != null) names.Add(e.name);
+                }
+                if (names.Count == 0) continue;
+
+                lines.Add($"{RunData.GetCardKey(c.rank, c.suit)}|{string.Join(",", names)}");
+            }
+            return lines;
+        }
+
         public void OnBattleLose()
         {
             Debug.Log("[RunDirector] 战斗失败，游戏结束");
+            RunData?.LogBattle("战斗失败");
+            if (RunData != null)
+                RunHistory.Add("战斗失败", RunData.actId, RunData.battlesWon, RunData.Gold, RunData.battleIndex, RunData.battleLog, BuildDeckEnchantLines(RunData), RunHistory.BuildSummary(RunData, false));
             RunSaveSystem.Delete();   // 一局结束：清除存档
             InRun = false;
             var ui = uiManager ?? UIManager.Instance;
             ui?.ShowPanel<ResultPanel>()?.ShowResult(false);
         }
-    private void ShowVictory()
+        private void ShowVictory()
         {
             Debug.Log("[RunDirector] 通关胜利！");
+            RunData?.LogBattle("通关胜利！");
+            if (RunData != null)
+                RunHistory.Add("通关胜利", RunData.actId, RunData.battlesWon, RunData.Gold, RunData.battleIndex, RunData.battleLog, BuildDeckEnchantLines(RunData), RunHistory.BuildSummary(RunData, true));
             RunSaveSystem.Delete();   // 通关：清除存档
             InRun = false;
             var ui = uiManager ?? UIManager.Instance;

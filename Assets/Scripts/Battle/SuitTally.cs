@@ -43,6 +43,14 @@ namespace Roguelike
             lastPlayed = Suit.Spade;
         }
 
+        /// <summary>直接给某花色计数加成（事件「下场开局花色计数 +N」用）</summary>
+        public void AddFlat(Suit suit, int amount)
+        {
+            if (amount == 0) return;
+            tally[suit] = GetCount(suit) + amount;
+            onChanged?.Invoke(suit, GetCount(suit));
+        }
+
         public void CountPlayed(List<CardData> cards)
         {
             foreach (var card in cards)

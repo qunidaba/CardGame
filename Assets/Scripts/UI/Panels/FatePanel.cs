@@ -101,7 +101,7 @@ public class FatePanel : BasePanel
         hintRt.anchoredPosition = new Vector2(0, -92);
         hintRt.sizeDelta = new Vector2(700, 40);
         hint.color = new Color(0.75f, 0.75f, 0.8f);
-        hint.text = "本局打出的最多花色，决定战斗后进入的事件（？为未知）";
+        hint.text = "本局打出的最多花色，决定战斗后进入的事件";
 
         // 行容器
         var container = new GameObject("Rows", typeof(RectTransform), typeof(VerticalLayoutGroup));

@@ -71,12 +71,12 @@ public class MainMenuPanel : BasePanel
         vlg.childForceExpandHeight = false;
 
         CreateButton(container.transform, "开始游戏", new Vector2(400, 74), OnStartGame, font, true);
-        CreateButton(container.transform, "新手教学", new Vector2(400, 74), OnStartTutorial, font, false);
         if (RunSaveSystem.HasSave())
         {
-            // 只有存在存档时才显示「继续游戏」，位置在「开始游戏」下方
+            // 有存档时「继续游戏」在「开始游戏」下方（新手教学排在其后）
             CreateButton(container.transform, "继续游戏", new Vector2(400, 74), OnContinueGame, font, true);
         }
+        CreateButton(container.transform, "新手教学", new Vector2(400, 74), OnStartTutorial, font, false);
         CreateButton(container.transform, "图鉴", new Vector2(400, 74), OnOpenCodex, font, false);
         CreateButton(container.transform, "玩法说明", new Vector2(400, 74), OnOpenHelp, font, false);
         CreateButton(container.transform, "设置", new Vector2(400, 74), OnOpenSettings, font, false);
@@ -87,6 +87,18 @@ public class MainMenuPanel : BasePanel
         ver.text = "v0.5 prototype";
         ver.color = new Color(0.45f, 0.45f, 0.5f);
         Anchor(ver.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-20, 15));
+
+        // 右侧：战绩查看
+        var histBtn = CreateButton(transform, "战绩查看", new Vector2(190, 64), OnOpenHistory, font, false);
+        var hrt = (RectTransform)histBtn.transform;
+        hrt.anchorMin = hrt.anchorMax = new Vector2(1f, 0.5f);
+        hrt.pivot = new Vector2(1f, 0.5f);
+        hrt.anchoredPosition = new Vector2(-60f, 0f);
+    }
+
+    private void OnOpenHistory()
+    {
+        if (UIManager.Instance != null) UIManager.Instance.ShowPanel<RunHistoryPanel>();
     }
 
     private void OnStartTutorial()

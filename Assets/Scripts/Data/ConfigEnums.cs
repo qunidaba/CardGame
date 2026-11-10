@@ -223,6 +223,7 @@ namespace Roguelike.Data
         ResetDestiny,
         AddDestinyPoint,
         AddDestinyPointSuit,
+        NextBattleSuitCountBonus,
         StartChallenge,
         StartCombatWithReward,
         Auction,

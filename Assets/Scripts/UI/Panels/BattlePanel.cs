@@ -190,11 +190,16 @@ public partial class BattlePanel : BasePanel
     public Button ActiveSkillButton => activeSkillButton;
     public Button DestinyButton => destinyButton;
     public Button FateButton => fateButton;
+    public Button PauseButton => pauseButton;
 
     /// <summary>手牌是否还在动画中（抽牌批次 / 落位 / 平滑移动 / 移动驱动）</summary>
     public bool IsHandBusy =>
         drawBatchesRunning > 0 || pendingDrawAnims.Count > 0 || pendingLanding.Count > 0
         || handDriver != null || handMoves.Count > 0;
+
+    private string tutorialProgress;
+    /// <summary>教学：自定义顶部进度文本（如「新手教程 1/2」）。</summary>
+    public void SetTutorialProgress(string text) { tutorialProgress = text; UpdateTurnCount(); }
 
     /// <summary>
     /// 注入BattleManager引用，绑定按钮事件和订阅事件
@@ -1917,6 +1922,7 @@ private void OnEnemyTurnStart()
     private void UpdateTurnCount()
     {
         if (turnCountText == null || battleManager == null) return;
+        if (!string.IsNullOrEmpty(tutorialProgress)) { turnCountText.text = tutorialProgress; return; }
 
         var rd = battleManager.GetRunData();
         int act = rd != null ? rd.actId : 1;

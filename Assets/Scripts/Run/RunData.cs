@@ -129,6 +129,15 @@ namespace Roguelike
         public bool nextBattleFateFull = false;        // 下场战斗开局回满命运之力
         public int nextBattleFateBonus = 0;            // 下场战斗命运之力每次积攒 +N
         public int fateGainDisabledBattles = 0;        // 接下来 N 场战斗无法积攒命运之力
+        public int nextBattleSuitCountSuit = -1;       // 下场战斗开始时：给该花色计数
+        public int nextBattleSuitCountBonus = 0;       //   +N（影响命运花色判定 → 战后事件走向）
+
+        /// <summary>本局战斗轨迹（结算面板展示）：每场战斗的怪、获得、命运花色、事件与结果</summary>
+        public List<string> battleLog = new List<string>();
+        public void LogBattle(string line)
+        {
+            if (!string.IsNullOrEmpty(line)) battleLog.Add(line);
+        }
 
         // ===== 挑战（事件）：下场战斗失血不超过 N 则胜 =====
         public int challengeHpLimit = -1;              // -1 = 无挑战
@@ -638,9 +647,10 @@ namespace Roguelike
         }
 
         /// <summary>
-        /// 该花色对应的事件是否被隐藏（显示为「？」）
+        /// 该花色对应的事件是否被隐藏（显示为「？」）。
+        /// 现已全局取消隐藏：命运一览始终显示全部四花色事件。
         /// </summary>
-        public bool IsSuitHidden(Suit suit) => hiddenSuitIndices.Contains((int)suit);
+        public bool IsSuitHidden(Suit suit) => false;
 
         /// <summary>
         /// 每局开始调用：为四个花色各随机分配一个该主题下的事件

@@ -22,11 +22,15 @@ public class CardPickerPanel : BasePanel
     private Func<int, Suit, bool> isDisabled;
     private bool built;
 
+    // 只读查看时用（战绩等历史牌组）：cardKey → 附魔名列表；为空则读当前 RunData
+    private Dictionary<string, List<string>> overrideEnch;
+
     private static readonly Suit[] SuitOrder = { Suit.Spade, Suit.Heart, Suit.Club, Suit.Diamond };
 
     public void ShowPicker(string title, Action<int, Suit> pick, Action cancel, bool requireEnchanted = false, Func<int, Suit, bool> isDisabled = null)
     {
         viewerMode = false;
+        overrideEnch = null;
         this.requireEnchanted = requireEnchanted;
         this.isDisabled = isDisabled;
         onPick = pick;
@@ -42,6 +46,23 @@ public class CardPickerPanel : BasePanel
     public void ShowViewer(string title, Action onClose)
     {
         viewerMode = true;
+        overrideEnch = null;
+        requireEnchanted = false;
+        isDisabled = null;
+        onPick = null;
+        onCancel = onClose;
+        EnsureBuilt();
+        if (titleText != null) titleText.text = title;
+        if (cancelLabel != null) cancelLabel.text = "关闭";
+        BuildGrid();
+        Show();
+    }
+
+    /// <summary>只读查看（指定牌组附魔）：用于战绩等历史记录，enchMap：cardKey → 附魔名列表</summary>
+    public void ShowViewerMap(string title, Dictionary<string, List<string>> enchMap, Action onClose)
+    {
+        viewerMode = true;
+        overrideEnch = enchMap ?? new Dictionary<string, List<string>>();
         requireEnchanted = false;
         isDisabled = null;
         onPick = null;
@@ -148,14 +169,22 @@ public class CardPickerPanel : BasePanel
                 go.transform.SetParent(grid, false);
 
                 // 先算附魔（决定这张牌是否可选）
-                var ids = runData != null ? runData.GetCardEnchantments(r, s) : null;
                 var names = new List<string>();
-                if (ids != null)
+                if (overrideEnch != null)
                 {
-                    foreach (var id in ids)
+                    if (overrideEnch.TryGetValue(RunData.GetCardKey(r, s), out var ov) && ov != null)
+                        names.AddRange(ov);
+                }
+                else
+                {
+                    var ids = runData != null ? runData.GetCardEnchantments(r, s) : null;
+                    if (ids != null)
                     {
-                        var e = ConfigLoader.GetEnchantment(id);
-                        if (e != null) names.Add(e.name);
+                        foreach (var id in ids)
+                        {
+                            var e = ConfigLoader.GetEnchantment(id);
+                            if (e != null) names.Add(e.name);
+                        }
                     }
                 }
                 bool enchanted = names.Count > 0;

@@ -283,6 +283,15 @@ namespace Roguelike
             return false;
         }
 
+        /// <summary>该选项是否包含某个结果类型</summary>
+        public static bool HasResultType(EventOptionData option, string type)
+        {
+            if (option?.results == null) return false;
+            foreach (var r in option.results)
+                if (r != null && r.type == type) return true;
+            return false;
+        }
+
         /// <summary>该选项是否涉及「清除附魔」（有的话：没附魔的牌不可选；一张都没有时选项禁用）</summary>
         public static bool NeedsEnchantedCard(EventOptionData option)
         {
@@ -831,6 +840,18 @@ namespace Roguelike
                     int v = GetInt(result.value);
                     runData.AddDestinyPoint(ds, v);
                     outcome.messages.Add($"{DestinyInfo.SuitName(ds)} 命格值 +{v}");
+                    break;
+                }
+                case "NextBattleSuitCountBonus":
+                {
+                    Suit scs;
+                    if (ctx != null && ctx.hasSuit) scs = ctx.suit;
+                    else if (!TryParseSuit(result.suit, out scs)) break;
+                    int v = GetInt(result.value);
+                    if (v == 0) break;
+                    runData.nextBattleSuitCountSuit = (int)scs;
+                    runData.nextBattleSuitCountBonus += v;
+                    outcome.messages.Add($"下场战斗开始时 {DestinyInfo.SuitName(scs)} 花色计数 +{v}（更易成为命运花色）");
                     break;
                 }
                 case "SealSuitNextBattle":

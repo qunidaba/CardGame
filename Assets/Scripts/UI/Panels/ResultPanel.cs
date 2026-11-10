@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Text;
 using TMPro;
 using UnityEngine;
@@ -66,27 +67,63 @@ public class ResultPanel : BasePanel
             rootRt.offsetMax = Vector2.zero;
         }
 
+        // 全屏卡片（留边距）
         var card = new GameObject("ResultCard", typeof(RectTransform), typeof(Image));
         card.transform.SetParent(transform, false);
         var crt = card.GetComponent<RectTransform>();
-        crt.anchorMin = new Vector2(0.5f, 0.5f);
-        crt.anchorMax = new Vector2(0.5f, 0.5f);
-        crt.pivot = new Vector2(0.5f, 0.5f);
-        crt.sizeDelta = new Vector2(820f, 680f);
-        crt.anchoredPosition = Vector2.zero;
-        card.GetComponent<Image>().color = new Color(0.12f, 0.12f, 0.16f, 0.98f);
+        crt.anchorMin = new Vector2(0.04f, 0.04f);
+        crt.anchorMax = new Vector2(0.96f, 0.96f);
+        crt.offsetMin = Vector2.zero;
+        crt.offsetMax = Vector2.zero;
+        card.GetComponent<Image>().color = new Color(0.10f, 0.11f, 0.15f, 0.98f);
 
-        titleText = CreateText(card.transform, "Title", font, 48, TextAlignmentOptions.Center);
+        // 标题
+        titleText = CreateText(card.transform, "Title", font, 44, TextAlignmentOptions.Center);
         titleText.text = "战斗失败";
-        Anchor(titleText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -34));
-        titleText.rectTransform.sizeDelta = new Vector2(700, 64);
+        Anchor(titleText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -18));
+        titleText.rectTransform.sizeDelta = new Vector2(1400, 60);
 
-        // 一局回顾
-        infoText = CreateText(card.transform, "Info", font, 25, TextAlignmentOptions.TopLeft);
-        infoText.color = new Color(0.88f, 0.88f, 0.92f);
+        // 可滚动正文（一局回顾 + 战斗轨迹 + 牌组附魔）
+        var scrollGo = new GameObject("Scroll", typeof(RectTransform), typeof(ScrollRect));
+        scrollGo.transform.SetParent(card.transform, false);
+        var srt = scrollGo.GetComponent<RectTransform>();
+        srt.anchorMin = new Vector2(0.02f, 0.12f);
+        srt.anchorMax = new Vector2(0.98f, 0.89f);
+        srt.offsetMin = Vector2.zero;
+        srt.offsetMax = Vector2.zero;
+
+        var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D), typeof(Image));
+        viewport.transform.SetParent(scrollGo.transform, false);
+        var vrt = viewport.GetComponent<RectTransform>();
+        vrt.anchorMin = Vector2.zero;
+        vrt.anchorMax = Vector2.one;
+        vrt.offsetMin = Vector2.zero;
+        vrt.offsetMax = Vector2.zero;
+        var vimg = viewport.GetComponent<Image>();
+        vimg.color = new Color(0f, 0f, 0f, 0f);   // 透明但可接收拖拽
+        vimg.raycastTarget = true;
+
+        infoText = CreateText(viewport.transform, "Info", font, 24, TextAlignmentOptions.TopLeft);
+        infoText.color = new Color(0.90f, 0.90f, 0.94f);
         infoText.enableWordWrapping = true;
-        Anchor(infoText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -120));
-        infoText.rectTransform.sizeDelta = new Vector2(720, 420);
+        var irt = infoText.rectTransform;
+        irt.anchorMin = new Vector2(0f, 1f);
+        irt.anchorMax = new Vector2(1f, 1f);
+        irt.pivot = new Vector2(0.5f, 1f);
+        irt.offsetMin = new Vector2(26f, 0f);
+        irt.offsetMax = new Vector2(-26f, 0f);
+        irt.sizeDelta = new Vector2(0f, 100f);
+        var fitter = infoText.gameObject.AddComponent<ContentSizeFitter>();
+        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
+
+        var scroll = scrollGo.GetComponent<ScrollRect>();
+        scroll.viewport = vrt;
+        scroll.content = irt;
+        scroll.horizontal = false;
+        scroll.vertical = true;
+        scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 40f;
 
         // 底部按钮（横向）
         var buttons = new GameObject("Buttons", typeof(RectTransform), typeof(HorizontalLayoutGroup));
@@ -96,7 +133,7 @@ public class ResultPanel : BasePanel
         brt.anchorMax = new Vector2(0.5f, 0f);
         brt.pivot = new Vector2(0.5f, 0f);
         brt.anchoredPosition = new Vector2(0, 40);
-        brt.sizeDelta = new Vector2(560f, 64f);
+        brt.sizeDelta = new Vector2(820f, 64f);
         var hlg = buttons.GetComponent<HorizontalLayoutGroup>();
         hlg.spacing = 28;
         hlg.childAlignment = TextAnchor.MiddleCenter;
@@ -115,6 +152,13 @@ public class ResultPanel : BasePanel
         {
             RunDirector.Instance?.ReturnToMainMenu();
         }, false);
+
+        AddButton(buttons.transform, "牌组附魔", font, () =>
+        {
+            if (UIManager.Instance == null) return;
+            var viewer = UIManager.Instance.ShowPanel<CardPickerPanel>();
+            viewer?.ShowViewer("牌组附魔", null);
+        }, false);
     }
 
     private string BuildSummary(bool win)
@@ -124,26 +168,27 @@ public class ResultPanel : BasePanel
 
         var sb = new StringBuilder();
         sb.AppendLine($"结果：{(win ? "通关胜利" : "战斗失败")}");
-        sb.AppendLine($"章节：第 {run.actId} 章");
-        sb.AppendLine($"到达：第 {run.battleIndex} 场战斗");
-        sb.AppendLine($"生命：{run.CurrentHp} / {run.MaxHp}");
-        sb.AppendLine($"金币：{run.Gold}    种子：{run.seed}");
-        sb.AppendLine();
-
+        sb.AppendLine($"章节：第 {run.actId} 章    到达：第 {run.battleIndex} 场战斗");
+        sb.AppendLine($"生命：{run.CurrentHp} / {run.MaxHp}    金币：{run.Gold}    种子：{run.seed}");
         if (run.destinyPoints != null && run.destinyPoints.Count >= 4)
-        {
-            sb.AppendLine($"命格：♠{run.destinyPoints[(int)Suit.Spade]}  " +
-                          $"♥{run.destinyPoints[(int)Suit.Heart]}  " +
-                          $"♣{run.destinyPoints[(int)Suit.Club]}  " +
-                          $"♦{run.destinyPoints[(int)Suit.Diamond]}");
-        }
+            sb.AppendLine($"命格：♠{run.destinyPoints[(int)Suit.Spade]}  ♥{run.destinyPoints[(int)Suit.Heart]}  ♣{run.destinyPoints[(int)Suit.Club]}  ♦{run.destinyPoints[(int)Suit.Diamond]}");
         if (run.HasMainDestiny)
             sb.AppendLine($"主命格：{DestinyInfo.SuitName((Suit)run.mainDestinySuit)}（命运之力 {run.fatePower}/{RunData.FatePowerMax}）");
-
         sb.AppendLine($"遗物（{run.RelicIds.Count}/6）：{JoinRelicNames(run)}");
         sb.AppendLine($"药水（{run.PotionIds.Count}/3）：{JoinPotionNames(run)}");
-        sb.AppendLine();
         sb.AppendLine($"统计：战斗胜利 {run.battlesWon} 场 · 总伤害 {run.totalDamageDealt} · 总金币 {run.totalGoldGained}");
+
+        sb.AppendLine();
+        sb.AppendLine("<color=#FFD700>──────────── 战斗轨迹 ────────────</color>");
+        if (run.battleLog != null && run.battleLog.Count > 0)
+        {
+            foreach (var line in run.battleLog)
+            {
+                bool groupStart = line.StartsWith("遭遇：") || line.StartsWith("进入事件");
+                sb.AppendLine(groupStart ? ("· " + line) : ("    " + line));
+            }
+        }
+        else sb.AppendLine("（暂无记录）");
         return sb.ToString();
     }
 

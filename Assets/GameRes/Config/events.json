@@ -1706,7 +1706,7 @@
             "once": false,
             "options": [
                 {
-                    "text": "占卜 (下一场命运一览不再隐藏)",
+                    "text": "占卜 (先查看下一场命运，再选一个花色：下场开局该花色计数 +5)",
                     "condition": null,
                     "results": [
                         {
@@ -1723,16 +1723,10 @@
                             "outcomes": null,
                             "win": null,
                             "lose": null
-                        }
-                    ]
-                },
-                {
-                    "text": "篡改命运 (失去 20 金，下一场开局至少摸到 5 张指定花色)",
-                    "condition": null,
-                    "results": [
+                        },
                         {
-                            "type": "LoseGold",
-                            "value": 20,
+                            "type": "NextBattleSuitCountBonus",
+                            "value": 5,
                             "count": 0,
                             "rarity": "Any",
                             "suit": null,
@@ -1744,7 +1738,13 @@
                             "outcomes": null,
                             "win": null,
                             "lose": null
-                        },
+                        }
+                    ]
+                },
+                {
+                    "text": "篡改命运 (下一场开局至少摸到 5 张指定花色)",
+                    "condition": null,
+                    "results": [
                         {
                             "type": "GuaranteeSuitHand",
                             "value": 5,

@@ -518,6 +518,8 @@ namespace Roguelike
                 ["nextBattleFateFull"] = r.nextBattleFateFull,
                 ["nextBattleFateBonus"] = r.nextBattleFateBonus,
                 ["fateGainDisabledBattles"] = r.fateGainDisabledBattles,
+                ["nextBattleSuitCountSuit"] = r.nextBattleSuitCountSuit,
+                ["nextBattleSuitCountBonus"] = r.nextBattleSuitCountBonus,
 
                 ["challengeHpLimit"] = r.challengeHpLimit,
 
@@ -589,6 +591,8 @@ namespace Roguelike
                 nextBattleFateFull = GetBool(d, "nextBattleFateFull", false),
                 nextBattleFateBonus = GetInt(d, "nextBattleFateBonus", 0),
                 fateGainDisabledBattles = GetInt(d, "fateGainDisabledBattles", 0),
+                nextBattleSuitCountSuit = GetInt(d, "nextBattleSuitCountSuit", -1),
+                nextBattleSuitCountBonus = GetInt(d, "nextBattleSuitCountBonus", 0),
 
                 challengeHpLimit = GetInt(d, "challengeHpLimit", -1),
 
