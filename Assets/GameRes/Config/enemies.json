@@ -438,11 +438,11 @@
         {
             "id": 5,
             "name": "圣锤守卫",
-            "image": "",
+            "image": "Enemies/5",
             "frames": [
 
 ],
-            "frameRate": 0,
+            "frameRate": 4,
             "burrowImage": null,
             "burrowFrames": [
 

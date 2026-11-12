@@ -41,6 +41,21 @@ public class MainMenuPanel : BasePanel
             rt.offsetMax = Vector2.zero;
         }
 
+        // 背景等比铺满：宽高比不同时裁切边缘，避免拉伸像素画。
+        var backgroundSprite = Res.Load<Sprite>("BackGrounds/MainMenu");
+        if (backgroundSprite != null)
+        {
+            var background = new GameObject("Background", typeof(RectTransform), typeof(Image), typeof(AspectRatioFitter));
+            background.transform.SetParent(transform, false);
+            background.transform.SetAsFirstSibling();
+            var backgroundImage = background.GetComponent<Image>();
+            backgroundImage.sprite = backgroundSprite;
+            backgroundImage.raycastTarget = false;
+            var aspect = background.GetComponent<AspectRatioFitter>();
+            aspect.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            aspect.aspectRatio = backgroundSprite.rect.width / backgroundSprite.rect.height;
+        }
+
         // 标题
         var title = CreateText(transform, "Title", font, 72, TextAlignmentOptions.Center, new Vector2(1200, 120));
         title.text = "王 牌 命 途";

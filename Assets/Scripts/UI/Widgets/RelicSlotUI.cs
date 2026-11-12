@@ -29,22 +29,15 @@ namespace Roguelike
             currentRelic = data;
             if (iconImage != null)
             {
-                if (!string.IsNullOrEmpty(data.iconPath))
+                var sprite = !string.IsNullOrEmpty(data.iconPath)
+                    ? Res.Load<Sprite>(data.iconPath) : null;
+                iconImage.sprite = sprite;
+                iconImage.enabled = sprite != null;
+                iconImage.preserveAspect = true;
+                if (nameText != null)
                 {
-                    var sprite = Res.Load<Sprite>(data.iconPath);
-                    iconImage.sprite = sprite;
-                    iconImage.enabled = sprite != null;
-                    if (nameText != null) nameText.enabled = false; // 有图标时隐藏名字
-                }
-                else
-                {
-                    iconImage.sprite = null;
-                    iconImage.enabled = false;
-                    if (nameText != null)
-                    {
-                        nameText.text = data.name;
-                        nameText.enabled = true; // 无图标时显示名字
-                    }
+                    nameText.text = data.name;
+                    nameText.enabled = sprite == null;
                 }
             }
             else if (nameText != null)

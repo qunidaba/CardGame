@@ -213,6 +213,7 @@ public partial class BattlePanel : BasePanel
         }
 
         battleManager = manager;
+        ApplyChapterBackground();
 
         playButton.onClick.RemoveAllListeners();
         endTurnButton.onClick.RemoveAllListeners();
@@ -969,14 +970,21 @@ public partial class BattlePanel : BasePanel
     /// 这样换宽高比时它们跟着屏幕边缘走，不会跑出屏幕。
     /// 只在第一次战斗时执行一次（之后锚点会自己跟着分辨率走）。
     /// </summary>
-    /// <summary>让状态栏图标从中间向两边排开（与敌人状态栏一致）</summary>
+    /// <summary>让状态栏图标从中间向两边排开（与敌人状态栏完全一致）</summary>
     private static void CenterStatusBar(StatusEffectBar bar)
     {
         if (bar == null) return;
         var container = bar.container != null ? bar.container : bar.transform;
         var hlg = container.GetComponent<HorizontalLayoutGroup>();
         if (hlg == null) hlg = container.gameObject.AddComponent<HorizontalLayoutGroup>();
+
+        // 与 EnemySlotUI 里敌人状态栏的配置保持一致，排列方式完全相同
+        hlg.spacing = 4f;
         hlg.childAlignment = TextAnchor.MiddleCenter;
+        hlg.childControlWidth = false;
+        hlg.childControlHeight = false;
+        hlg.childForceExpandWidth = false;
+        hlg.childForceExpandHeight = false;
     }
 
     private void ApplyResponsiveLayout()
@@ -1076,6 +1084,35 @@ public partial class BattlePanel : BasePanel
         rt.anchoredPosition = new Vector2(
             anchorX <= 0f ? marginX : -marginX,
             anchorY <= 0f ? marginY : -marginY);
+    }
+
+    /// <summary>每场战斗按当前章节切换背景，兼容复用的战斗面板。</summary>
+    private void ApplyChapterBackground()
+    {
+        int actId = battleManager.GetRunData()?.actId ?? 1;
+        string key = actId == 2 ? "BackGrounds/DarkCavern" : "BackGrounds/Wilderness";
+        var sprite = Res.Load<Sprite>(key);
+        if (sprite == null) return;
+
+        if (backgroundImage == null)
+        {
+            var existing = transform.Find("Background");
+            if (existing != null) backgroundImage = existing.GetComponent<Image>();
+        }
+        if (backgroundImage == null)
+        {
+            var background = new GameObject("Background", typeof(RectTransform), typeof(Image));
+            background.transform.SetParent(transform, false);
+            backgroundImage = background.GetComponent<Image>();
+        }
+
+        backgroundImage.transform.SetAsFirstSibling();
+        backgroundImage.sprite = sprite;
+        backgroundImage.color = Color.white;
+        backgroundImage.type = Image.Type.Simple;
+        backgroundImage.preserveAspect = false; // 覆盖尺寸由 MakeBackgroundCover 计算。
+        backgroundImage.raycastTarget = false;
+        MakeBackgroundCover();
     }
 
     /// <summary>背景铺满整个面板：保持图片比例放大到覆盖，多出来的部分裁掉（不变形）</summary>
@@ -1286,6 +1323,7 @@ private void OnEnemyTurnStart()
     private void OnBattleOver(bool isWin)
     {
         AudioManager.Instance?.Play(isWin ? Sfx.Reward : Sfx.Error);
+        HideRankShiftOverlay();
         // 战斗结束由 RunDirector 处理面板切换
     }
 
@@ -2459,6 +2497,9 @@ private void OnEnemyTurnStart()
     {
         if (battleManager == null) return;
 
+        // 正在用升/降格药水选牌：先选牌，别出牌
+        if (battleManager.Potions.HasPendingRankShift) return;
+
         // 不能出牌（牌型无效 / 被禁锢 / 割裂 / 封禁花色）时不做任何事
         if (!battleManager.CanPlaySelection(out var reason))
         {
@@ -2609,6 +2650,7 @@ private void OnEnemyTurnStart()
         if (battleManager.Potions.HasPendingRankShift)
         {
             battleManager.Potions.ApplyPendingRankShift(card);
+            HideRankShiftOverlay();
             return;
         }
 
@@ -3411,7 +3453,19 @@ private void OnEnemyTurnStart()
             rt.anchoredPosition = new Vector2(-900f + i * potionSlotSpacing, potionBarStart.y);
 
             var img = go.GetComponent<Image>();
-            img.color = new Color(0.20f, 0.20f, 0.25f, 0.60f);
+            img.color = new Color(0.20f, 0.20f, 0.25f, 0.60f);   // 背景框（始终保留）
+
+            // 药水图标：单独一层，压在背景框上（内缩，露出边框）
+            var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+            iconGo.transform.SetParent(go.transform, false);
+            var irt = iconGo.GetComponent<RectTransform>();
+            irt.anchorMin = Vector2.zero;
+            irt.anchorMax = Vector2.one;
+            irt.offsetMin = new Vector2(6f, 6f);
+            irt.offsetMax = new Vector2(-6f, -6f);
+            var iconImg = iconGo.GetComponent<Image>();
+            iconImg.enabled = false;
+            iconImg.raycastTarget = false;
 
             var label = new GameObject("Name", typeof(RectTransform));
             label.transform.SetParent(go.transform, false);
@@ -3427,7 +3481,7 @@ private void OnEnemyTurnStart()
             lrt.offsetMax = new Vector2(-4, -4);
 
             var slot = go.AddComponent<PotionSlotUI>();
-            slot.iconImage = img;
+            slot.iconImage = iconImg;
             slot.nameText = ltmp;
             int idx = i;
             slot.OnClick = () => OnPotionClicked(idx);
@@ -3471,6 +3525,124 @@ private void OnEnemyTurnStart()
 
         battleManager.Potions.UsePotion(potionId);
         RefreshPotions();
+
+        // 升/降格药水：遮住手牌区以外，等待玩家点选一张手牌
+        if (battleManager.Potions.HasPendingRankShift)
+            ShowRankShiftOverlay(battleManager.Potions.PendingRankShift);
+    }
+
+    // ===== 升/降格药水：手牌区外遮罩，等待点选一张手牌 =====
+    private GameObject rankShiftMask;
+    private readonly Image[] rankShiftDims = new Image[4];
+    private TextMeshProUGUI rankShiftPrompt;
+
+    private void EnsureRankShiftMask()
+    {
+        if (rankShiftMask != null) return;
+
+        rankShiftMask = new GameObject("RankShiftMask", typeof(RectTransform));
+        var mrt = (RectTransform)rankShiftMask.transform;
+        mrt.SetParent(transform, false);
+        mrt.anchorMin = Vector2.zero;
+        mrt.anchorMax = Vector2.one;
+        mrt.offsetMin = Vector2.zero;
+        mrt.offsetMax = Vector2.zero;
+
+        for (int i = 0; i < 4; i++)
+        {
+            var go = new GameObject("Dim" + i, typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(rankShiftMask.transform, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = rt.anchorMax = Vector2.zero;
+            rt.pivot = Vector2.zero;
+            var img = go.GetComponent<Image>();
+            img.color = new Color(0f, 0f, 0f, 0.68f);
+            img.raycastTarget = true;
+            rankShiftDims[i] = img;
+        }
+
+        var pgo = new GameObject("Prompt", typeof(RectTransform));
+        pgo.transform.SetParent(rankShiftMask.transform, false);
+        rankShiftPrompt = pgo.AddComponent<TextMeshProUGUI>();
+        var font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
+        if (font != null) rankShiftPrompt.font = font;
+        rankShiftPrompt.fontSize = 34;
+        rankShiftPrompt.alignment = TextAlignmentOptions.Center;
+        rankShiftPrompt.color = new Color(1f, 0.9f, 0.5f);
+        rankShiftPrompt.raycastTarget = false;
+        var prt = rankShiftPrompt.rectTransform;
+        prt.anchorMin = prt.anchorMax = new Vector2(0.5f, 1f);
+        prt.pivot = new Vector2(0.5f, 1f);
+        prt.anchoredPosition = new Vector2(0f, -80f);
+        prt.sizeDelta = new Vector2(1200f, 60f);
+
+        rankShiftMask.SetActive(false);
+    }
+
+    private void ShowRankShiftOverlay(int shift)
+    {
+        EnsureRankShiftMask();
+        if (rankShiftPrompt != null)
+            rankShiftPrompt.text = shift >= 0 ? "选择一张手牌：点数 +1" : "选择一张手牌：点数 -1";
+
+        rankShiftMask.SetActive(true);
+        rankShiftMask.transform.SetAsLastSibling();
+        LayoutRankShiftMask();
+
+        // 防止误点底部按钮
+        if (playButton != null) playButton.interactable = false;
+        if (endTurnButton != null) endTurnButton.interactable = false;
+        if (mulliganButton != null) mulliganButton.interactable = false;
+    }
+
+    private void HideRankShiftOverlay()
+    {
+        if (rankShiftMask != null) rankShiftMask.SetActive(false);
+        UpdateButtonStates();
+    }
+
+    private void LayoutRankShiftMask()
+    {
+        if (rankShiftMask == null) return;
+        var mrt = (RectTransform)rankShiftMask.transform;
+        var r = mrt.rect;
+
+        var handRt = Rt(handContainer);
+        if (handRt == null)
+        {
+            SetRankDim(0, Rect.MinMaxRect(r.xMin, r.yMin, r.xMax, r.yMax), r);
+            for (int i = 1; i < 4; i++) if (rankShiftDims[i] != null) rankShiftDims[i].gameObject.SetActive(false);
+            return;
+        }
+
+        var canvas = GetComponentInParent<Canvas>();
+        Camera cam = (canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay) ? canvas.worldCamera : null;
+        var wc = new Vector3[4];
+        handRt.GetWorldCorners(wc);
+        Vector2 smin = RectTransformUtility.WorldToScreenPoint(cam, wc[0]);
+        Vector2 smax = RectTransformUtility.WorldToScreenPoint(cam, wc[2]);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(mrt, smin, cam, out _);
+        RectTransformUtility.ScreenPointToLocalPointInRectangle(mrt, smax, cam, out var lmax);
+
+        // 手牌区 = 整个底部横条（全宽，从屏幕底到牌顶上方一点），遮罩只盖住它上方
+        float topPad = 56f;
+        float hyMax = Mathf.Clamp(lmax.y + topPad, r.yMin, r.yMax);
+
+        SetRankDim(0, Rect.MinMaxRect(r.xMin, hyMax, r.xMax, r.yMax), r);   // 只压暗手牌区上方
+        for (int i = 1; i < 4; i++)
+            if (rankShiftDims[i] != null) rankShiftDims[i].gameObject.SetActive(false);
+    }
+
+    private void SetRankDim(int i, Rect d, Rect r)
+    {
+        var img = rankShiftDims[i];
+        if (img == null) return;
+        var rt = (RectTransform)img.transform;
+        bool on = d.width > 0.5f && d.height > 0.5f;
+        img.gameObject.SetActive(on);
+        if (!on) return;
+        rt.anchoredPosition = new Vector2(d.xMin - r.xMin, d.yMin - r.yMin);
+        rt.sizeDelta = new Vector2(d.width, d.height);
     }
 
     private TextMeshProUGUI toastText;

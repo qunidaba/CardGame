@@ -32,6 +32,23 @@ public static class Res
         PlayMode.Host;
 #endif
 
+#if UNITY_EDITOR
+    /// <summary>
+    /// 删除模拟构建残留（偶发文件被映射/占用导致 Win32 1224 写失败）。被占用时忽略，交给重试/下次启动。
+    /// </summary>
+    private static void TryDeleteSimulateOutput()
+    {
+        try
+        {
+            string target = UnityEditor.EditorUserBuildSettings.activeBuildTarget.ToString();
+            string dir = System.IO.Path.Combine("Bundles", target, PackageName, "Simulate");
+            if (System.IO.Directory.Exists(dir))
+                System.IO.Directory.Delete(dir, true);
+        }
+        catch { /* 忽略：文件被占用时删不掉，重试或重启 Unity 即可 */ }
+    }
+#endif
+
     // ===== 更新进度（供 UpdatePanel 读取）=====
     public static string Phase = "";                 // 当前阶段文字
     public static bool Downloading;                  // 是否正在下载资源
@@ -111,12 +128,39 @@ public static class Res
         {
             case PlayMode.EditorSimulate:
 #if UNITY_EDITOR
-                // 编辑器模拟：直接读工程里的 Assets/GameRes，不用构建资源包
+                // 编辑器模拟：直接读工程里的 Assets/GameRes，不用构建资源包。
+                // 偶发写 GameRes_Simulate.bytes 时文件被占用（Win32 1224），这里重试几次并清理残留。
                 {
-                    var buildResult = EditorSimulateBuildInvoker.Build(PackageName, (int)EBundleType.VirtualAssetBundle);
-                    var simOpt = new EditorSimulateModeOptions();
-                    simOpt.EditorFileSystemParameters = FileSystemParameters.CreateDefaultEditorFileSystemParameters(buildResult.PackageRootDirectory);
-                    initOp = _package.InitializePackageAsync(simOpt);
+                    System.Exception lastEx = null;
+                    for (int attempt = 0; attempt < 3 && initOp == null; attempt++)
+                    {
+                        bool failed = false;
+                        try
+                        {
+                            var buildResult = EditorSimulateBuildInvoker.Build(PackageName, (int)EBundleType.VirtualAssetBundle);
+                            var simOpt = new EditorSimulateModeOptions();
+                            simOpt.EditorFileSystemParameters = FileSystemParameters.CreateDefaultEditorFileSystemParameters(buildResult.PackageRootDirectory);
+                            initOp = _package.InitializePackageAsync(simOpt);
+                            lastEx = null;
+                        }
+                        catch (System.Exception ex)
+                        {
+                            lastEx = ex;
+                            failed = true;
+                            Debug.LogWarning($"[Res] 编辑器模拟资源构建失败（第 {attempt + 1}/3 次，文件被占用？），清理后重试…\n{ex.Message}");
+                            TryDeleteSimulateOutput();
+                        }
+
+                        if (failed) yield return null;   // 等一帧再重试（yield 不能写在 catch 里）
+                    }
+
+                    if (initOp == null)
+                    {
+                        LastError = "编辑器模拟资源构建失败（Win32 1224：文件被占用）。请重试；若仍失败，关闭 Unity 后删除 "
+                                  + "Bundles/<平台>/GameRes/Simulate 目录再打开工程。";
+                        Debug.LogError("[Res] " + LastError + (lastEx != null ? "\n" + lastEx : ""));
+                        yield break;
+                    }
                 }
 #endif
                 break;

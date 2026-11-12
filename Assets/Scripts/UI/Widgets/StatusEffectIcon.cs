@@ -5,7 +5,8 @@ using UnityEngine.EventSystems;
 using Roguelike;
 
 /// <summary>
-/// 单个状态效果图标显示：名称取首字，层数+持续，鼠标悬停显示全名与效果说明
+/// 单个状态效果图标：按枚举名读取 BuffIcon 图片，无素材时显示短名称。
+/// 层数、持续回合和鼠标悬停说明独立显示。
 /// </summary>
 public class StatusEffectIcon : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
@@ -36,6 +37,19 @@ public class StatusEffectIcon : MonoBehaviour, IPointerEnterHandler, IPointerExi
         currentUseSuit = useSuit;
         currentOwner = owner;
 
+        // 花色封印必须优先使用具体花色，避免通用配置把所有封印显示成黑桃。
+        if (type == StatusEffectType.SuitSeal && useSuit)
+        {
+            var suitIcon = Res.Load<Sprite>($"BuffIcon/SuitSeal_{suit}");
+            if (suitIcon != null)
+                icon = suitIcon;
+        }
+
+        // 其他状态优先使用显式图标，否则按 Buff 枚举名加载，例如 Poison -> BuffIcon/Poison.png。
+        // Res 自带资源缓存；缺少素材时返回 null，继续使用文字显示。
+        if (icon == null)
+            icon = Res.Load<Sprite>($"BuffIcon/{type}");
+
         var info = Roguelike.StatusEffectRegistry.Get(type);
         nameText.text = (info != null && info.LabelFunc != null)
             ? info.LabelFunc(amount)
@@ -60,6 +74,8 @@ public class StatusEffectIcon : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
         iconImage.sprite = icon;
         iconImage.enabled = icon != null;
+        iconImage.preserveAspect = true;
+        nameText.enabled = icon == null;
     }
 
     // ===== 悬停提示 =====

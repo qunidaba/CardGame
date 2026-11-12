@@ -24,17 +24,21 @@ public class PotionSlotUI : MonoBehaviour, IPointerClickHandler, IPointerEnterHa
     public void SetPotion(PotionData p)
     {
         potion = p;
+        var sprite = p != null && !string.IsNullOrEmpty(p.icon)
+            ? Res.Load<Sprite>(p.icon) : null;
 
         if (nameText != null)
         {
             nameText.text = p != null ? p.name : "";
-            nameText.enabled = p != null;
+            nameText.enabled = p != null && (sprite == null || iconImage == null);
         }
         if (iconImage != null)
         {
-            iconImage.color = p != null
-                ? new Color(0.30f, 0.42f, 0.55f, 0.95f)
-                : new Color(0.20f, 0.20f, 0.25f, 0.60f);
+            // 只显示图标本身；无图标时隐藏（保留背景框，不用色块盖住框）
+            iconImage.sprite = sprite;
+            iconImage.enabled = sprite != null;
+            iconImage.preserveAspect = true;
+            iconImage.color = Color.white;
         }
     }
 

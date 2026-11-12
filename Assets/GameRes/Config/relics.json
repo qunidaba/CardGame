@@ -16,7 +16,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_1"
         },
         {
             "id": 2,
@@ -41,7 +41,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_2"
         },
         {
             "id": 3,
@@ -66,7 +66,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_3"
         },
         {
             "id": 4,
@@ -91,7 +91,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_4"
         },
         {
             "id": 5,
@@ -109,7 +109,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_5"
         },
         {
             "id": 6,
@@ -127,7 +127,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_6"
         },
         {
             "id": 7,
@@ -145,7 +145,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_7"
         },
         {
             "id": 10,
@@ -163,7 +163,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_10"
         },
         {
             "id": 11,
@@ -181,7 +181,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_11"
         },
         {
             "id": 12,
@@ -199,11 +199,11 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_12"
         },
         {
             "id": 13,
-            "name": "顺子大师",
+            "name": "天梯",
             "description": "打出顺子（5张）时，额外抽 1 并 +2 伤害",
             "rarity": "Common",
             "effects": [
@@ -224,7 +224,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_13"
         },
         {
             "id": 14,
@@ -242,7 +242,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_14"
         },
         {
             "id": 15,
@@ -260,7 +260,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_15"
         },
         {
             "id": 16,
@@ -278,7 +278,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_16"
         },
         {
             "id": 17,
@@ -296,7 +296,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_17"
         },
         {
             "id": 18,
@@ -314,7 +314,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_18"
         },
         {
             "id": 19,
@@ -332,7 +332,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_19"
         },
         {
             "id": 20,
@@ -350,7 +350,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_20"
         },
         {
             "id": 21,
@@ -368,7 +368,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_21"
         },
         {
             "id": 22,
@@ -386,7 +386,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_22"
         },
         {
             "id": 23,
@@ -411,7 +411,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_23"
         },
         {
             "id": 24,
@@ -429,7 +429,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_24"
         },
         {
             "id": 25,
@@ -447,7 +447,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_25"
         },
         {
             "id": 26,
@@ -465,7 +465,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_26"
         },
         {
             "id": 27,
@@ -483,7 +483,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_27"
         },
         {
             "id": 28,
@@ -501,7 +501,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": false,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_28"
         },
         {
             "id": 29,
@@ -519,7 +519,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": true,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_29"
         },
         {
             "id": 30,
@@ -537,7 +537,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": true,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_30"
         },
         {
             "id": 31,
@@ -555,7 +555,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": true,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_31"
         },
         {
             "id": 32,
@@ -573,7 +573,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": true,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_32"
         },
         {
             "id": 33,
@@ -591,7 +591,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": true,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_33"
         },
         {
             "id": 34,
@@ -609,7 +609,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": true,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_34"
         },
         {
             "id": 35,
@@ -627,7 +627,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": true,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_35"
         },
         {
             "id": 36,
@@ -645,7 +645,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": true,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_36"
         },
         {
             "id": 37,
@@ -663,7 +663,7 @@
             ],
             "maxSlots": 1,
             "eventOnly": true,
-            "iconPath": null
+            "iconPath": "RelicIcon/Relic_37"
         }
     ]
 }

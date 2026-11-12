@@ -1,0 +1,215 @@
+{
+  "tool": "built-in image_gen",
+  "relics": [
+    {
+      "id": 1,
+      "name": "Gambler's Wristguard",
+      "path": "Assets/GameRes/RelicIcon/Relic_1.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Gambler's Wristguard: brown leather wristguard with brass studs and a tiny spade emblem. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 3,
+      "name": "Royal Seal",
+      "path": "Assets/GameRes/RelicIcon/Relic_3.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Royal Seal: gold royal signet stamp with a sapphire crown emblem. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 2,
+      "name": "Philosopher's Stone",
+      "path": "Assets/GameRes/RelicIcon/Relic_2.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Philosopher's Stone: faceted ruby-red alchemical stone held in a golden mount. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 4,
+      "name": "Greedy Purse",
+      "path": "Assets/GameRes/RelicIcon/Relic_4.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Greedy Purse: bulging purple coin purse spilling golden coins. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 5,
+      "name": "Vampire Fang",
+      "path": "Assets/GameRes/RelicIcon/Relic_5.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Vampire Fang: two ivory vampire fangs with a tiny crimson blood drop. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 6,
+      "name": "Iron Heart",
+      "path": "Assets/GameRes/RelicIcon/Relic_6.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Iron Heart: riveted steel mechanical heart. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 7,
+      "name": "Venom Blade",
+      "path": "Assets/GameRes/RelicIcon/Relic_7.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Venom Blade: curved dagger dripping luminous green venom. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 10,
+      "name": "Fate Resonance",
+      "path": "Assets/GameRes/RelicIcon/Relic_10.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Fate Resonance: two violet crystals connected by a golden magical ring. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 11,
+      "name": "Four Suit Ritual",
+      "path": "Assets/GameRes/RelicIcon/Relic_11.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Four Suit Ritual: small ritual altar holding spade heart club diamond suit tokens. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 12,
+      "name": "Suit Harmony",
+      "path": "Assets/GameRes/RelicIcon/Relic_12.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Suit Harmony: gold circular medallion with four colored poker suit inlays. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 13,
+      "name": "Straight Master",
+      "path": "Assets/GameRes/RelicIcon/Relic_13.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Straight Master: five staggered rising ivory playing cards held by a gold clip. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 14,
+      "name": "King of Flush",
+      "path": "Assets/GameRes/RelicIcon/Relic_14.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, King of Flush: gold crown set above a red heart suit gemstone. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 16,
+      "name": "Four of a Kind Hunter",
+      "path": "Assets/GameRes/RelicIcon/Relic_16.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Four of a Kind Hunter: silver hunting crossbow with four purple bolts. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 15,
+      "name": "Full House Collector",
+      "path": "Assets/GameRes/RelicIcon/Relic_15.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Full House Collector: ornate amber double-gourd bottle with a gold coin charm. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 17,
+      "name": "Royal Wager",
+      "path": "Assets/GameRes/RelicIcon/Relic_17.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Royal Wager: royal purple poker chip bearing a gold crown. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 18,
+      "name": "Plague Heart",
+      "path": "Assets/GameRes/RelicIcon/Relic_18.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Plague Heart: toxic green heart oozing poison bubbles. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 19,
+      "name": "Searing Core",
+      "path": "Assets/GameRes/RelicIcon/Relic_19.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Searing Core: cracked charcoal volcanic orb revealing an orange molten core. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 21,
+      "name": "Thorn Crown",
+      "path": "Assets/GameRes/RelicIcon/Relic_21.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Thorn Crown: twisting thorny green crown with burgundy tips. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 20,
+      "name": "Vulnerability Mark",
+      "path": "Assets/GameRes/RelicIcon/Relic_20.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Vulnerability Mark: crimson target medallion with a small cracked shield. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 22,
+      "name": "Speedrunner",
+      "path": "Assets/GameRes/RelicIcon/Relic_22.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Speedrunner: gold winged hourglass with cyan wings. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 23,
+      "name": "Usury",
+      "path": "Assets/GameRes/RelicIcon/Relic_23.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Usury: sinister gold coin clamped in a red claw. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 24,
+      "name": "Recycling Bin",
+      "path": "Assets/GameRes/RelicIcon/Relic_24.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Recycling Bin: small teal card recycling box with a circular arrow emblem. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 25,
+      "name": "Divine Blood",
+      "path": "Assets/GameRes/RelicIcon/Relic_25.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Divine Blood: gold-stoppered crystal vial filled with glowing crimson blood. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 26,
+      "name": "Phoenix",
+      "path": "Assets/GameRes/RelicIcon/Relic_26.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Phoenix: small fiery orange phoenix with raised wings. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 27,
+      "name": "Double Enchantment",
+      "path": "Assets/GameRes/RelicIcon/Relic_27.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Double Enchantment: two violet enchanted crystals joined by a golden clasp. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 28,
+      "name": "Enchantment Resonance",
+      "path": "Assets/GameRes/RelicIcon/Relic_28.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Enchantment Resonance: ivory playing card in a violet magical tuning fork. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 29,
+      "name": "Holy Hammer",
+      "path": "Assets/GameRes/RelicIcon/Relic_29.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Holy Hammer: silver holy warhammer with gold trim and blue gemstone. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 30,
+      "name": "Rusty Key",
+      "path": "Assets/GameRes/RelicIcon/Relic_30.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Rusty Key: simple old iron key covered with orange rust. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 31,
+      "name": "Uncanny Key",
+      "path": "Assets/GameRes/RelicIcon/Relic_31.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Uncanny Key: crooked purple organic key with an orange eye in its bow. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 32,
+      "name": "Beating Heart",
+      "path": "Assets/GameRes/RelicIcon/Relic_32.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Beating Heart: red anatomical heart with a tiny pale heartbeat spark. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 33,
+      "name": "Nourishing Bracelet",
+      "path": "Assets/GameRes/RelicIcon/Relic_33.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Nourishing Bracelet: green jade bracelet entwined with a small sprouting vine. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 34,
+      "name": "Assimilation Heart",
+      "path": "Assets/GameRes/RelicIcon/Relic_34.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Assimilation Heart: pink heart gemstone transforming a small dark spade into a red heart. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 35,
+      "name": "Half Human Statue",
+      "path": "Assets/GameRes/RelicIcon/Relic_35.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Half Human Statue: small stone bust half human face and half rough craggy rock. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 36,
+      "name": "Grimoire",
+      "path": "Assets/GameRes/RelicIcon/Relic_36.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Grimoire: closed purple spellbook with gold clasps and a glowing cyan rune. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    },
+    {
+      "id": 37,
+      "name": "Life Saving Copper Coin",
+      "path": "Assets/GameRes/RelicIcon/Relic_37.png",
+      "prompt": "Use case: stylized-concept. Create ONE isolated game relic inventory sprite, Life Saving Copper Coin: ancient copper coin with square center hole and a red protective cord. For a poker card battle roguelike. Authentic chunky 32x32-style pixel art enlarged, consistent square pixel grid, limited jewel-tone palette, thick dark purple pixel outline matching vivid pixel art buff icons. Carefully differentiated silhouette, readable at 40 pixels. Centered square canvas, object fills 75 percent. Transparent background with actual alpha. No text, letters, numerals, labels, captions, frame, panels, mockups, blur, antialiasing, soft shadows or gradients. Only one relic icon."
+    }
+  ]
+}

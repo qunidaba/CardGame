@@ -22,6 +22,16 @@ public class CodexPanel : BasePanel
     private ScrollRect scroll;
     private TextMeshProUGUI countLabel;
 
+    // 遗物/药水用网格；附魔用列表
+    private Transform gridContent;
+    private RectTransform listContentRt;
+    private RectTransform gridContentRt;
+    private Transform cardT;
+
+    // 详情弹窗
+    private GameObject detailRoot;
+    private TextMeshProUGUI detailTitle, detailBody;
+
     private readonly Dictionary<Section, Button> tabButtons = new Dictionary<Section, Button>();
     private readonly Dictionary<string, Button> filterButtons = new Dictionary<string, Button>();
 
@@ -69,6 +79,7 @@ public class CodexPanel : BasePanel
         crt.sizeDelta = new Vector2(1100f, 880f);
         crt.anchoredPosition = Vector2.zero;
         card.GetComponent<Image>().color = new Color(0.12f, 0.12f, 0.16f, 0.98f);
+        cardT = card.transform;
 
         var title = CreateText(card.transform, "Title", font, 44, TextAlignmentOptions.Center);
         title.text = "图鉴";
@@ -146,6 +157,7 @@ public class CodexPanel : BasePanel
         contentGo.transform.SetParent(viewport.transform, false);
         content = contentGo.transform;
         var ccr = contentGo.GetComponent<RectTransform>();
+        listContentRt = ccr;
         ccr.anchorMin = new Vector2(0f, 1f);
         ccr.anchorMax = new Vector2(1f, 1f);
         ccr.pivot = new Vector2(0.5f, 1f);
@@ -161,6 +173,27 @@ public class CodexPanel : BasePanel
         vlg.childForceExpandHeight = false;
         var fitter = contentGo.GetComponent<ContentSizeFitter>();
         fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        // 网格内容（遗物 / 药水）
+        var gridGo = new GameObject("Grid", typeof(RectTransform), typeof(GridLayoutGroup), typeof(ContentSizeFitter));
+        gridGo.transform.SetParent(viewport.transform, false);
+        gridContent = gridGo.transform;
+        gridContentRt = gridGo.GetComponent<RectTransform>();
+        gridContentRt.anchorMin = new Vector2(0f, 1f);
+        gridContentRt.anchorMax = new Vector2(1f, 1f);
+        gridContentRt.pivot = new Vector2(0.5f, 1f);
+        gridContentRt.offsetMin = Vector2.zero;
+        gridContentRt.offsetMax = Vector2.zero;
+        var glg = gridGo.GetComponent<GridLayoutGroup>();
+        glg.cellSize = new Vector2(165f, 175f);
+        glg.spacing = new Vector2(12f, 12f);
+        glg.padding = new RectOffset(14, 14, 10, 10);
+        glg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        glg.constraintCount = 5;
+        glg.childAlignment = TextAnchor.UpperCenter;
+        var gfitter = gridGo.GetComponent<ContentSizeFitter>();
+        gfitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        gridGo.SetActive(false);
 
         scroll = scrollGo.GetComponent<ScrollRect>();
         scroll.viewport = vrt;
@@ -203,6 +236,8 @@ public class CodexPanel : BasePanel
         blabel.rectTransform.offsetMin = Vector2.zero;
         blabel.rectTransform.offsetMax = Vector2.zero;
         blabel.text = "返回";
+
+        BuildDetail();
     }
 
     private Scrollbar BuildScrollbar(Transform parent)
@@ -312,7 +347,7 @@ public class CodexPanel : BasePanel
 
     private void Refresh()
     {
-        if (content == null) return;
+        if (content == null || gridContent == null) return;
 
         // 分类高亮
         foreach (var kv in tabButtons)
@@ -335,6 +370,14 @@ public class CodexPanel : BasePanel
 
         for (int i = content.childCount - 1; i >= 0; i--)
             Destroy(content.GetChild(i).gameObject);
+        for (int i = gridContent.childCount - 1; i >= 0; i--)
+            Destroy(gridContent.GetChild(i).gameObject);
+
+        // 遗物 / 药水用网格，附魔用列表
+        bool grid = section != Section.Enchantment;
+        content.gameObject.SetActive(!grid);
+        gridContent.gameObject.SetActive(grid);
+        if (scroll != null) scroll.content = grid ? gridContentRt : listContentRt;
 
         var cfg = ConfigLoader.Config;
         if (cfg == null)
@@ -379,7 +422,7 @@ public class CodexPanel : BasePanel
                     total++;
                     bool k = CodexData.IsRelicKnown(r.id);
                     if (k) known++;
-                    AddRow(k, r.name, r.description, r.rarity);
+                    AddGridCell(k, r.iconPath, r.name, r.description, r.rarity);
                 }
                 break;
             }
@@ -397,7 +440,7 @@ public class CodexPanel : BasePanel
                     total++;
                     bool k = CodexData.IsPotionKnown(p.id);
                     if (k) known++;
-                    AddRow(k, p.name, p.description, p.rarity);
+                    AddGridCell(k, p.icon, p.name, p.description, p.rarity);
                 }
                 break;
             }
@@ -435,6 +478,130 @@ public class CodexPanel : BasePanel
         {
             t.text = "<b><color=#5a5a64>？？？</color></b>\n<size=88%><color=#4a4a54>尚未发现</color></size>";
         }
+    }
+
+    /// <summary>网格单元：图标 + 名字；未解锁显示黑色剪影 + ？？？，点击看详情</summary>
+    private void AddGridCell(bool known, string iconPath, string name, string desc, string rarity)
+    {
+        var go = new GameObject("Cell", typeof(RectTransform), typeof(Image), typeof(Button));
+        go.transform.SetParent(gridContent, false);
+        var bg = go.GetComponent<Image>();
+        bg.color = new Color(0.15f, 0.16f, 0.20f, 1f);
+        var btn = go.GetComponent<Button>();
+        btn.targetGraphic = bg;
+        var colors = btn.colors;
+        colors.highlightedColor = new Color(0.24f, 0.27f, 0.34f, 1f);
+        colors.pressedColor = new Color(0.12f, 0.13f, 0.17f, 1f);
+        btn.colors = colors;
+
+        var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+        iconGo.transform.SetParent(go.transform, false);
+        var irt = iconGo.GetComponent<RectTransform>();
+        irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 1f);
+        irt.pivot = new Vector2(0.5f, 1f);
+        irt.anchoredPosition = new Vector2(0f, -10f);
+        irt.sizeDelta = new Vector2(112f, 112f);
+        var iconImg = iconGo.GetComponent<Image>();
+        var spr = !string.IsNullOrEmpty(iconPath) ? Res.Load<Sprite>(iconPath) : null;
+        iconImg.sprite = spr;
+        iconImg.preserveAspect = true;
+        iconImg.raycastTarget = false;
+        iconImg.enabled = true;
+        if (known) iconImg.color = Color.white;
+        else iconImg.color = spr != null ? new Color(0.03f, 0.03f, 0.05f, 0.98f) : new Color(0f, 0f, 0f, 0.95f);
+
+        var nameLabel = CreateText(go.transform, "Name", font, 18, TextAlignmentOptions.Center);
+        var nrt = nameLabel.rectTransform;
+        nrt.anchorMin = new Vector2(0f, 0f);
+        nrt.anchorMax = new Vector2(1f, 0f);
+        nrt.pivot = new Vector2(0.5f, 0f);
+        nrt.anchoredPosition = new Vector2(0f, 8f);
+        nrt.sizeDelta = new Vector2(-8f, 34f);
+        if (known)
+        {
+            nameLabel.text = $"<color={RarityUtil.ColorHex(rarity)}>{name}</color>";
+        }
+        else
+        {
+            nameLabel.text = "？？？";
+            nameLabel.color = new Color(0.45f, 0.45f, 0.52f);
+        }
+
+        bool k = known; string nm = name; string ds = desc; string rr = rarity;
+        btn.onClick.AddListener(() => ShowCodexDetail(k, nm, ds, rr));
+    }
+
+    private void BuildDetail()
+    {
+        detailRoot = new GameObject("CodexDetail", typeof(RectTransform), typeof(Image));
+        detailRoot.transform.SetParent(transform, false);
+        var drt = (RectTransform)detailRoot.transform;
+        drt.anchorMin = Vector2.zero;
+        drt.anchorMax = Vector2.one;
+        drt.offsetMin = Vector2.zero;
+        drt.offsetMax = Vector2.zero;
+        var dimg = detailRoot.GetComponent<Image>();
+        dimg.color = new Color(0f, 0f, 0f, 0.7f);
+        dimg.raycastTarget = true;
+
+        var box = new GameObject("Box", typeof(RectTransform), typeof(Image));
+        box.transform.SetParent(detailRoot.transform, false);
+        var brt = (RectTransform)box.transform;
+        brt.anchorMin = brt.anchorMax = new Vector2(0.5f, 0.5f);
+        brt.pivot = new Vector2(0.5f, 0.5f);
+        brt.sizeDelta = new Vector2(760f, 460f);
+        box.GetComponent<Image>().color = new Color(0.12f, 0.12f, 0.16f, 0.99f);
+
+        detailTitle = CreateText(box.transform, "Title", font, 38, TextAlignmentOptions.Center);
+        Anchor(detailTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -26));
+        detailTitle.rectTransform.sizeDelta = new Vector2(700, 60);
+
+        detailBody = CreateText(box.transform, "Body", font, 26, TextAlignmentOptions.TopLeft);
+        detailBody.enableWordWrapping = true;
+        detailBody.richText = true;
+        Anchor(detailBody.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -100));
+        detailBody.rectTransform.sizeDelta = new Vector2(680, 280);
+
+        var close = new GameObject("Close", typeof(RectTransform), typeof(Image), typeof(Button));
+        close.transform.SetParent(box.transform, false);
+        var crt = (RectTransform)close.transform;
+        crt.anchorMin = crt.anchorMax = new Vector2(0.5f, 0f);
+        crt.pivot = new Vector2(0.5f, 0f);
+        crt.anchoredPosition = new Vector2(0f, 24f);
+        crt.sizeDelta = new Vector2(200f, 54f);
+        var cimg = close.GetComponent<Image>();
+        cimg.color = new Color(0.22f, 0.24f, 0.32f, 1f);
+        var cbtn = close.GetComponent<Button>();
+        cbtn.targetGraphic = cimg;
+        cbtn.onClick.AddListener(() => { if (detailRoot != null) detailRoot.SetActive(false); });
+        var clabel = CreateText(close.transform, "Label", font, 24, TextAlignmentOptions.Center);
+        clabel.rectTransform.anchorMin = Vector2.zero;
+        clabel.rectTransform.anchorMax = Vector2.one;
+        clabel.rectTransform.offsetMin = Vector2.zero;
+        clabel.rectTransform.offsetMax = Vector2.zero;
+        clabel.text = "关闭";
+
+        detailRoot.SetActive(false);
+    }
+
+    private void ShowCodexDetail(bool known, string name, string desc, string rarity)
+    {
+        if (detailRoot == null) return;
+
+        if (known)
+        {
+            string hex = RarityUtil.ColorHex(rarity);
+            detailTitle.text = $"<color={hex}>{name}</color>";
+            detailBody.text = $"<size=80%><color=#9a9aa5>{RarityUtil.Name(rarity)}</color></size>\n\n<color=#d0d0d8>{desc}</color>";
+        }
+        else
+        {
+            detailTitle.text = "<color=#6a6a74>？？？</color>";
+            detailBody.text = "<color=#6a6a74>尚未发现</color>";
+        }
+
+        detailRoot.SetActive(true);
+        detailRoot.transform.SetAsLastSibling();
     }
 
     private TextMeshProUGUI CreateText(Transform parent, string name, TMP_FontAsset font, float size, TextAlignmentOptions align)

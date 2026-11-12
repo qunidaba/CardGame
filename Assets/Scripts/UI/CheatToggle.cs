@@ -32,13 +32,7 @@ public class CheatToggle : MonoBehaviour
             return;
         }
 
-        // 未打开 → 只在战斗中允许打开
-        if (!InBattle)
-        {
-            Debug.Log("[Cheat] 只能在战斗中打开作弊面板");
-            return;
-        }
-
+        // 任意时候都能打开（含局外主菜单，便于清空图鉴等操作）
         UIManager.Instance.ShowPanel<CheatPanel>();
     }
 }

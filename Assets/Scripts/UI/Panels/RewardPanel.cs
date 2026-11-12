@@ -181,11 +181,13 @@ public class RewardPanel : BasePanel
 
         // 设置遗物图标
         var iconImage = btnObj.transform.Find("IconImage")?.GetComponent<Image>();
-        if (iconImage != null && !string.IsNullOrEmpty(relic.iconPath))
+        if (iconImage != null)
         {
-            var sprite = Res.Load<Sprite>(relic.iconPath);
+            var sprite = !string.IsNullOrEmpty(relic.iconPath)
+                ? Res.Load<Sprite>(relic.iconPath) : null;
             iconImage.sprite = sprite;
             iconImage.enabled = sprite != null;
+            iconImage.preserveAspect = true;
         }
 
         // 稀有度颜色（普通/稀有/史诗）
@@ -225,6 +227,7 @@ public class RewardPanel : BasePanel
             Sprite sprite = !string.IsNullOrEmpty(potion.icon) ? Res.Load<Sprite>(potion.icon) : null;
             iconImage.sprite = sprite;
             iconImage.enabled = sprite != null;
+            iconImage.preserveAspect = true;
         }
 
         var nameText = btnObj.transform.Find("NameText")?.GetComponent<TextMeshProUGUI>();

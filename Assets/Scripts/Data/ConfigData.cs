@@ -55,7 +55,7 @@ namespace Roguelike.Data
         public List<RelicEffectData> effects = new List<RelicEffectData>();
         public int maxSlots = 1;
         public bool eventOnly = false;   // 事件专属：不进随机奖励/商店/随机遗物
-        public string iconPath;       // Resources路径下的图标文件名（可选）
+        public string iconPath;       // 相对 Assets/GameRes 的图标路径（可选，不含扩展名）
     }
 
     public class RelicEffectData

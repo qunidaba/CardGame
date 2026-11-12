@@ -54,6 +54,9 @@ namespace Roguelike
             if (TargetsEnemy(potion) && ctx.CurrentEnemy == null)
                 return "请先选中敌人";
 
+            if (potion.effect.type == "CardRankShift" && (ctx.HandCards == null || ctx.HandCards.Count == 0))
+                return "没有手牌可选";
+
             return null;
         }
 

@@ -85,12 +85,7 @@ public class CheatPanel : BasePanel
 
     private void Update()
     {
-        // 不在战斗中（战斗结束 / 已经离场）→ 自动关掉
-        if (!CheatToggle.InBattle)
-        {
-            Hide();
-            return;
-        }
+        // 允许局外打开（如主菜单里清空图鉴），不再自动关闭；由 F1 / 关闭按钮控制
 
         refreshTimer -= Time.unscaledDeltaTime;
         if (refreshTimer <= 0f)
@@ -315,6 +310,9 @@ public class CheatPanel : BasePanel
                 if (d != null && d.BattleManager != null && !d.BattleManager.IsBattleOver && UIManager.Instance != null)
                     UIManager.Instance.ShowPanel<BattlePanel>();
             }));
+
+        AddSection("数据");
+        AddButtons(("清空图鉴", () => CodexData.ClearAll()));
 
         EndPage();
     }

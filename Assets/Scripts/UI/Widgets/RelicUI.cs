@@ -28,18 +28,11 @@ namespace Roguelike
             // 加载图标
             if (iconImage != null)
             {
-                if (!string.IsNullOrEmpty(data.iconPath))
-                {
-                    var sprite = Res.Load<Sprite>(data.iconPath);
-                    if (sprite != null)
-                        iconImage.sprite = sprite;
-                    else
-                        Debug.LogWarning($"[RelicUI] 找不到图标: Resources/{data.iconPath}");
-                }
-                else
-                {
-                    iconImage.sprite = null;
-                }
+                var sprite = !string.IsNullOrEmpty(data.iconPath)
+                    ? Res.Load<Sprite>(data.iconPath) : null;
+                iconImage.sprite = sprite;
+                iconImage.enabled = sprite != null;
+                iconImage.preserveAspect = true;
             }
         }
 

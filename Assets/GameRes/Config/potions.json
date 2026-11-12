@@ -12,7 +12,7 @@
                 "status": null,
                 "target": null
             },
-            "icon": "potion_heal"
+            "icon": "PotionIcon/Potion_1"
         },
         {
             "id": 2,
@@ -26,7 +26,7 @@
                 "status": "Rage",
                 "target": "self"
             },
-            "icon": "potion_strength"
+            "icon": "PotionIcon/Potion_2"
         },
         {
             "id": 3,
@@ -40,7 +40,7 @@
                 "status": null,
                 "target": null
             },
-            "icon": "potion_block"
+            "icon": "PotionIcon/Potion_3"
         },
         {
             "id": 4,
@@ -54,7 +54,7 @@
                 "status": null,
                 "target": null
             },
-            "icon": "potion_dexterity"
+            "icon": "PotionIcon/Potion_4"
         },
         {
             "id": 5,
@@ -68,7 +68,7 @@
                 "status": "Poison",
                 "target": "enemy"
             },
-            "icon": "potion_poison"
+            "icon": "PotionIcon/Potion_5"
         },
         {
             "id": 6,
@@ -82,7 +82,7 @@
                 "status": "Strength",
                 "target": "self"
             },
-            "icon": "potion_strength"
+            "icon": "PotionIcon/Potion_6"
         },
         {
             "id": 7,
@@ -96,7 +96,7 @@
                 "status": "Regeneration",
                 "target": "self"
             },
-            "icon": "potion_heal"
+            "icon": "PotionIcon/Potion_7"
         },
         {
             "id": 8,
@@ -110,7 +110,7 @@
                 "status": "Weaken",
                 "target": "enemy"
             },
-            "icon": "potion_weaken"
+            "icon": "PotionIcon/Potion_8"
         },
         {
             "id": 9,
@@ -124,7 +124,7 @@
                 "status": "Vulnerable",
                 "target": "enemy"
             },
-            "icon": "potion_vulnerable"
+            "icon": "PotionIcon/Potion_9"
         },
         {
             "id": 10,
@@ -138,7 +138,7 @@
                 "status": "DefenseUp",
                 "target": "self"
             },
-            "icon": "potion_block"
+            "icon": "PotionIcon/Potion_10"
         },
         {
             "id": 11,
@@ -152,7 +152,7 @@
                 "status": null,
                 "target": null
             },
-            "icon": "potion_rank_up"
+            "icon": "PotionIcon/Potion_11"
         },
         {
             "id": 12,
@@ -166,7 +166,7 @@
                 "status": null,
                 "target": null
             },
-            "icon": "potion_rank_down"
+            "icon": "PotionIcon/Potion_12"
         },
         {
             "id": 13,
@@ -180,7 +180,7 @@
                 "status": null,
                 "target": null
             },
-            "icon": "potion_heart"
+            "icon": "PotionIcon/Potion_13"
         }
     ]
 }
