@@ -126,10 +126,10 @@ TextureImporter:
       name: 4_0
       rect:
         serializedVersion: 2
-        x: 0
-        y: 0
-        width: 175
-        height: 170
+        x: 50
+        y: 20
+        width: 70
+        height: 100
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -147,10 +147,10 @@ TextureImporter:
       name: 4_1
       rect:
         serializedVersion: 2
-        x: 175
-        y: 0
-        width: 175
-        height: 170
+        x: 225
+        y: 20
+        width: 70
+        height: 100
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -168,10 +168,10 @@ TextureImporter:
       name: 4_2
       rect:
         serializedVersion: 2
-        x: 350
-        y: 0
-        width: 175
-        height: 170
+        x: 400
+        y: 20
+        width: 70
+        height: 100
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -189,10 +189,10 @@ TextureImporter:
       name: 4_3
       rect:
         serializedVersion: 2
-        x: 525
-        y: 0
-        width: 175
-        height: 170
+        x: 575
+        y: 20
+        width: 70
+        height: 100
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -210,10 +210,10 @@ TextureImporter:
       name: 4_4
       rect:
         serializedVersion: 2
-        x: 700
-        y: 0
-        width: 175
-        height: 170
+        x: 750
+        y: 20
+        width: 70
+        height: 100
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -231,10 +231,10 @@ TextureImporter:
       name: 4_5
       rect:
         serializedVersion: 2
-        x: 875
-        y: 0
-        width: 175
-        height: 170
+        x: 925
+        y: 20
+        width: 70
+        height: 100
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -252,10 +252,10 @@ TextureImporter:
       name: 4_6
       rect:
         serializedVersion: 2
-        x: 1050
-        y: 0
-        width: 175
-        height: 170
+        x: 1100
+        y: 20
+        width: 70
+        height: 100
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -273,10 +273,10 @@ TextureImporter:
       name: 4_7
       rect:
         serializedVersion: 2
-        x: 1225
-        y: 0
-        width: 175
-        height: 170
+        x: 1275
+        y: 20
+        width: 70
+        height: 100
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -294,10 +294,10 @@ TextureImporter:
       name: 4_8
       rect:
         serializedVersion: 2
-        x: 1400
-        y: 0
-        width: 175
-        height: 170
+        x: 1450
+        y: 20
+        width: 70
+        height: 100
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -315,10 +315,10 @@ TextureImporter:
       name: 4_9
       rect:
         serializedVersion: 2
-        x: 1575
-        y: 0
-        width: 175
-        height: 170
+        x: 1625
+        y: 20
+        width: 70
+        height: 100
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}

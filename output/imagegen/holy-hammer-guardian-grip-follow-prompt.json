@@ -1,0 +1,11 @@
+{
+  "tool": "built-in image_gen",
+  "asset": "Assets/GameRes/Enemies/5.png",
+  "prompt": "Use case: precise-object-edit. Input image is the EDIT TARGET: existing Holy Hammer Guardian four-frame idle sprite sheet. Correct animation grip mechanics. Both gauntlets are permanently locked to their grip positions on a RIGID FIXED-LENGTH hammer. The HAMMER MUST MOVE TOGETHER WITH THE HANDS. DO NOT keep the hammer stationary while hands slide along it. Keep current breathing poses and the existing hand positions; move each frame's COMPLETE hammer head, shaft and gold bottom pommel together as one rigid object to match its hands. In particular frame 2 hands are about 20 original-image pixels HIGHER than frame 1: move the ENTIRE hammer in frame 2 UP by about 20 pixels, including BOTH the hammer head and bottom pommel. In frame 3 hands are about 6 pixels LOWER: move the ENTIRE hammer in frame 3 DOWN by about 6 pixels. Frame 4 close to frame 1. Thus head-to-upper-gauntlet distance, upper-to-lower-gauntlet grip spacing, and lower-gauntlet-to-pommel distance stay constant in ALL four frames. Copy the first frame hammer dimensions and relative grip points as the canonical geometry: translate only, NO stretching, resizing, telescoping, or sliding hands. Preserve the armor, face direction, tabard, pixel style and palette, feet locked at current height, four distinct subtle idle poses. Preserve 2172x724 canvas and four 543px wide cells; keep every sprite within current crop x=89+543*i..453+543*i, y=93..619. Keep genuinely transparent alpha background and gaps with no white haze or ground/shadows. No text or extra objects. Only repair hammer-hand binding; do not redesign character.",
+  "dimensions": [
+    2172,
+    724
+  ],
+  "frames": 4,
+  "validation": "Transparent background and no opaque pixels outside any of the four existing sprite slices."
+}

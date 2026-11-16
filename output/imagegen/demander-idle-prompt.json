@@ -1,0 +1,16 @@
+{
+  "tool": "built-in image_gen",
+  "enemyId": 17,
+  "asset": "Assets/GameRes/Enemies/DemanderIdle.png",
+  "frames": 6,
+  "frameRate": 6,
+  "layout": "3 columns x 2 rows, row-major",
+  "cellSize": 512,
+  "slice": {
+    "x": 64,
+    "yFromTop": 32,
+    "width": 336,
+    "height": 456
+  },
+  "prompt": "Use case: stylized-concept. Create production-ready SIX-frame idle animation sprite sheet for a minimalist pixel-art dark fantasy RPG enemy 'The Demander' (苛求者). EXACTLY 6 frames in a 3-column by 2-row grid, row-major order. 1536x1024 canvas, six equal 512x512 cells. No visible grid. Design: compact sinister hooded magistrate, deep burgundy angular hood and long robe, pale ivory expressionless mask with two narrow dark eye slits, a single muted antique-gold clasp and short gold belt, dark boots. One pale hand extended toward the LEFT in a stern demanding palm-up gesture, other hand rests against waist. No weapon or detached props. Facing LEFT in three-quarter side-view battle stance. Simple bold readable silhouette, mildly oversized head and hands, hood hides all hair. Authentic coarse 32x32 logical pixel art enlarged with large crisp square pixels, flat color clusters, only 7 or 8 colors: deep purple outline, burgundy shadow, dusty red cloth, ivory mask and hands, muted gold, dark boots. NO gradients, dithering, tiny intricate details, realism, antialiasing, blur or soft effects. SIX distinct but restrained idle poses: neutral, slight inhale rise of shoulders, inhale peak and tiny extended wrist tilt, return toward neutral, slight exhale settle with robe hem swaying one logical pixel, return nearly to frame1 for seamless loop. Face, costume, proportions and hand anatomy identical in every frame; feet remain planted at same image-local y and x; no walking, attack, turning or horizontal translation. All sprites centered at cell-local x=256, content must stay within x=80..432 and y=75..435 in EVERY cell. Same pixel grid and scale throughout. REAL transparent background with alpha=0 outside solid character silhouette and in gaps between arms and torso, NO glow, fog, ground, shadow, white haze, scenery, backdrop, text, numbers, labels or borders. Sparse simple sprite style matching classic low-resolution fantasy monsters, not a detailed illustration."
+}

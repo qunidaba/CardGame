@@ -140,3 +140,33 @@ public class InventoryBar : MonoBehaviour
         }
     }
 }
+
+/// <summary>战斗槽位与共用物品栏使用相同的透明像素边框。</summary>
+public static class InventorySlotFrame
+{
+    public static void Apply(Transform slot, string spritePath)
+    {
+        if (slot.Find("SlotFrame") != null) return;
+        var sprite = Res.Load<Sprite>(spritePath);
+        if (sprite == null) return;
+
+        var frame = new GameObject("SlotFrame", typeof(RectTransform), typeof(Image));
+        frame.layer = slot.gameObject.layer;
+        frame.transform.SetParent(slot, false);
+        var rt = frame.GetComponent<RectTransform>();
+        // Border 分别记录四条直边的内沿（不以角部装饰为准）。
+        // 各边独立外扩，使素材内沿准确落在槽位的四条边上。
+        var border = sprite.border;
+        float innerWidth = sprite.rect.width - border.x - border.z;
+        float innerHeight = sprite.rect.height - border.y - border.w;
+        rt.anchorMin = new Vector2(-border.x / innerWidth, -border.y / innerHeight);
+        rt.anchorMax = new Vector2(1f + border.z / innerWidth, 1f + border.w / innerHeight);
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        var image = frame.GetComponent<Image>();
+        image.sprite = sprite;
+        image.color = Color.white;
+        image.preserveAspect = false;
+        image.raycastTarget = false;
+    }
+}

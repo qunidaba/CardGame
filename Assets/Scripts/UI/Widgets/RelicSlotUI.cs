@@ -24,6 +24,11 @@ namespace Roguelike
         private float hoverTimer;
         private bool isHovering;
 
+        private void Start()
+        {
+            InventorySlotFrame.Apply(transform, "Battle/RelicSlotFrame");
+        }
+
         public void SetRelic(RelicData data)
         {
             currentRelic = data;

@@ -1,0 +1,21 @@
+{
+  "tool": "built-in image_gen",
+  "assets": [
+    {
+      "path": "Assets/GameRes/Effect/Meteor.png",
+      "prompt": "Production game VFX sprite, simple crisp PIXEL ART, transparent RGBA background. ONE shooting-star meteor projectile facing RIGHT: compact bright ivory four-point star head on the right, short tapered cyan and periwinkle comet flame sweeping LEFT, a few tiny gold square sparks. Horizontal silhouette centered on square canvas, fills 80 percent width and 40 percent height. Chunky 48x48 pixel aesthetic, limited palette, hard square pixels, no blur, no haze, no backdrop, no text, no sheet. Actual transparency outside sprite. Bright readable magical meteor for dark fantasy battle UI."
+    },
+    {
+      "path": "Assets/GameRes/Effect/StardustThread.png",
+      "prompt": "ONE production game VFX texture: STARDUST SILK THREAD ribbon trail, simple crisp pixel art, actual transparent RGBA background. Horizontal 2:1 image. Bright attached end at LEFT x=5 percent, thin cyan ivory threads flowing to the RIGHT, tapering and breaking into tiny periwinkle and golden square star dust at right edge x=90 percent. Three elegant fine parallel wavy pixel filaments, subtle small four-point sparkles. No large star head, no projectile. Slim silhouette centered vertically, occupies only 25 percent image height. Limited palette, chunky pixels, no blur, no fog cloud, no background, no text, ONE isolated trail texture. Left bright head, right fading tail essential for runtime rotation."
+    },
+    {
+      "path": "Assets/GameRes/Effect/Starburst.png",
+      "frames": 6,
+      "layout": "3x2 row-major,512px cells",
+      "fps": 18,
+      "prompt": "Production PIXEL ART game VFX sprite sheet: STARBURST impact explosion. Exactly SIX animation frames in 3 columns x 2 rows on 1536x1024 canvas, each cell512 square, row-major chronological order. Actual transparent background, no text, no grid. Flat crisp chunky pixel art, cyan blue periwinkle with golden ivory core, matching magical shooting star. Frame1 small concentrated ivory four-point star centered; frame2 rapidly expanding brilliant eight-point golden white star with cyan tips; frame3 largest dramatic starburst with short radial cyan shards; frame4 hollow broken star-shaped ring and scattered gold sparks moving outward; frame5 smaller fading sparse blue gold square sparks at outer positions; frame6 only 4 tiny dim residual pixels, nearly gone. All frames same local center256,256 and same scale, all content within local x60..452,y60..452. Real temporal expansion then dissipation, not six identical star icons. NO flame, no smoke, no filled background, no text, no numbers, no scenery, no soft haze; transparency in all empty areas. Minimal readable sprite effects for pixel RPG."
+    }
+  ],
+  "integration": "Assets/GameRes/UI/BattlePanel.prefab"
+}

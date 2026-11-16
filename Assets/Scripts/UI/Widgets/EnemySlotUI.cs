@@ -28,7 +28,7 @@ public class EnemySlotUI : MonoBehaviour, IPointerClickHandler
     public Action<int> OnClicked;
 
     private Image selectionBox;
-    private Sprite[] selectionFrames;      // Resources/Battle/UIS 的两帧（UIS_0 / UIS_1）
+    private Sprite[] selectionFrames;      // Battle/EnemySelection 的两帧像素选择框
     private float selectionAnimTime;
     private Image artwork;
     private Image hpFill;
@@ -93,7 +93,7 @@ public class EnemySlotUI : MonoBehaviour, IPointerClickHandler
         artwork.preserveAspect = true;
         artwork.raycastTarget = true;               // 点击区域 = 图片本身
 
-        // ---- 选中提示框（Resources/Battle/UIS 的两帧动画，画在立绘前面）----
+        // ---- 选中提示框（两帧像素动画，放在立绘背后）----
         var ringGo = new GameObject("SelectionBox", typeof(RectTransform), typeof(Image));
         ringGo.transform.SetParent(transform, false);
         var ringRt = ringGo.GetComponent<RectTransform>();

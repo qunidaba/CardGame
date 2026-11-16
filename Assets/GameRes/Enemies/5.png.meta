@@ -199,10 +199,10 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-$15_0: -6782302341368541446
-$15_1: -880257771379440607
-$15_2: -2528083772896966970
-$15_3: -1368239171755281494
+      5_0: -6782302341368541446
+      5_1: -880257771379440607
+      5_2: -2528083772896966970
+      5_3: -1368239171755281494
   spritePackingTag: 
   pSDRemoveMatte: 0
   pSDShowRemoveMatteOption: 0

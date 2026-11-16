@@ -50,7 +50,7 @@ public partial class BattlePanel : BasePanel
 
     [Header("图标资源路径（Resources 下，例如 shield/Wood Shield；留空则不改动已赋值的 Sprite）")]
     public string shieldIconPath = "";                  // 留空 = Resources/Battle/DefenseIcon（玩家/敌人共用）
-    public string selectionSpritePath = "Battle/UIS";   // 敌人选中提示框图集（多帧则逐帧播放）
+    public string selectionSpritePath = "Battle/EnemySelection";   // 像素风敌人选中提示框（两帧）
 
     [Header("分辨率自适应")]
     public Image backgroundImage;          // 背景图（留空则自动找子物体 "Background"）
@@ -214,6 +214,9 @@ public partial class BattlePanel : BasePanel
 
         battleManager = manager;
         ApplyChapterBackground();
+        BattleActionButtonStyle.Apply(playButton, 0);
+        BattleActionButtonStyle.Apply(mulliganButton, 1);
+        BattleActionButtonStyle.Apply(endTurnButton, 2);
 
         playButton.onClick.RemoveAllListeners();
         endTurnButton.onClick.RemoveAllListeners();
@@ -1620,8 +1623,9 @@ private void OnEnemyTurnStart()
             // 伤害/治疗/防御飘字（池化根节点 RectTransform：TextMeshProUGUI 可能挂在子节点上）
             Roguelike.Core.PoolManager.RegisterPool<RectTransform>("DamageText", damageTextPrefab, 10, 30, damageTextContainer);
 
-            // 命中特效（序列帧动画）
-            if (hitEffectFrames != null && hitEffectFrames.Length > 0)
+            // 命中特效（序列帧动画）：注意用 GetHitEffectFrames()，以支持「路径加载」的情况
+            var hitFrames = GetHitEffectFrames();
+            if (hitFrames != null && hitFrames.Length > 0)
             {
                 // 创建一个临时 GameObject 作为预制体（避免每次 new GameObject + AddComponent<Image>）
                 var hitEffectPrefab = CreateHitEffectPrefab();
@@ -1646,11 +1650,12 @@ private void OnEnemyTurnStart()
         // --- 预制体创建辅助（只执行一次，生成供池使用的预制体对象）---
         private GameObject CreateHitEffectPrefab()
         {
-            if (hitEffectFrames == null || hitEffectFrames.Length == 0) return null;
+            var frames = GetHitEffectFrames();
+            if (frames == null || frames.Length == 0) return null;
             var go = new GameObject("HitEffect_Prefab", typeof(RectTransform), typeof(Image));
             go.SetActive(false);
             var img = go.GetComponent<Image>();
-            img.sprite = hitEffectFrames[0];
+            img.sprite = frames[0];
             img.raycastTarget = false;
             img.color = Color.white;
             var rt = go.GetComponent<RectTransform>();
@@ -1773,7 +1778,7 @@ private void OnEnemyTurnStart()
     private Sprite[] selectionFramesCache;
     private bool selectionFramesLoaded;
 
-    /// <summary>选中提示框的两帧（Resources/Battle/UIS 里的 UIS_0 / UIS_1）</summary>
+    /// <summary>选中提示框的两帧（Battle/EnemySelection）</summary>
     private Sprite[] GetSelectionFrames()
     {
         if (!selectionFramesLoaded)
@@ -1782,7 +1787,7 @@ private void OnEnemyTurnStart()
             var all = Res.LoadAll<Sprite>(selectionSpritePath);
             if (all != null && all.Length > 0)
             {
-                // 按名字排序，保证 UIS_0 → UIS_1 的播放顺序
+                // 按名字排序，保证 EnemySelection_0 → EnemySelection_1 的播放顺序
                 System.Array.Sort(all, (a, b) => string.CompareOrdinal(a.name, b.name));
                 selectionFramesCache = all;
             }

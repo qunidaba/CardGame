@@ -19,6 +19,11 @@ public class PotionSlotUI : MonoBehaviour, IPointerClickHandler, IPointerEnterHa
     private float hoverTimer;
     private bool hovering;
 
+    private void Start()
+    {
+        InventorySlotFrame.Apply(transform, "Battle/PotionSlotFrame");
+    }
+
     public bool IsEmpty => potion == null;
 
     public void SetPotion(PotionData p)

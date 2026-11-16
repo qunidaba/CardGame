@@ -351,7 +351,7 @@ MonoBehaviour:
   enemyShieldIcon: {fileID: 1542221907824914787}
   turnCountText: {fileID: 0}
   shieldIconPath: 
-  selectionSpritePath: Battle/UIS
+  selectionSpritePath: Battle/EnemySelection
   backgroundImage: {fileID: 0}
   responsiveLayout: 1
   deckCountText: {fileID: 1809812519115771885}
@@ -418,38 +418,21 @@ MonoBehaviour:
   cardFlyTrail: 1
   cardFlyImpact: 1
   cardTrailSprite: {fileID: 0}
-  cardTrailSpritePath: 
-  cardTrailFrames:
-  - {fileID: -227452624, guid: 29999f654f9e21d479396172924bfe80, type: 3}
-  - {fileID: 156294483, guid: 29999f654f9e21d479396172924bfe80, type: 3}
-  - {fileID: 265108244, guid: 29999f654f9e21d479396172924bfe80, type: 3}
-  - {fileID: -2019859236, guid: 29999f654f9e21d479396172924bfe80, type: 3}
+  cardTrailSpritePath: Effect/StardustThread
+  cardTrailFrames: []
   cardTrailFramesPath: 
   cardTrailFrameRate: 16
-  cardTrailSize: {x: 256, y: 256}
-  cardProjectileSprite: {fileID: 21300000, guid: 04dcb5292a19d36449c0328c166c1435, type: 3}
-  cardProjectileSpritePath: 
-  cardProjectileSize: {x: 90, y: 90}
+  cardTrailSize: {x: 180, y: 120}
+  cardProjectileSprite: {fileID: 0}
+  cardProjectileSpritePath: Effect/Meteor
+  cardProjectileSize: {x: 120, y: 60}
   cardProjectileSpin: 1
   hitEffectPrefab: {fileID: 0}
   hitEffectWorldSpace: 0
   hitEffectLifetime: 2
-  hitEffectFrames:
-  - {fileID: 730302829, guid: 52095fde8c49c04458e34d737dc770e0, type: 3}
-  - {fileID: -1131745343, guid: 52095fde8c49c04458e34d737dc770e0, type: 3}
-  - {fileID: 1086344121, guid: 52095fde8c49c04458e34d737dc770e0, type: 3}
-  - {fileID: 23152326, guid: 52095fde8c49c04458e34d737dc770e0, type: 3}
-  - {fileID: -1008747045, guid: 52095fde8c49c04458e34d737dc770e0, type: 3}
-  - {fileID: 957509843, guid: 52095fde8c49c04458e34d737dc770e0, type: 3}
-  - {fileID: 1851179152, guid: 52095fde8c49c04458e34d737dc770e0, type: 3}
-  - {fileID: 924095093, guid: 52095fde8c49c04458e34d737dc770e0, type: 3}
-  - {fileID: 1458418193, guid: 52095fde8c49c04458e34d737dc770e0, type: 3}
-  - {fileID: -751671126, guid: 52095fde8c49c04458e34d737dc770e0, type: 3}
-  - {fileID: 1824822632, guid: 52095fde8c49c04458e34d737dc770e0, type: 3}
-  - {fileID: 1939606986, guid: 52095fde8c49c04458e34d737dc770e0, type: 3}
-  - {fileID: -1154236982, guid: 52095fde8c49c04458e34d737dc770e0, type: 3}
-  hitEffectFramesPath: 
-  hitEffectFrameRate: 20
+  hitEffectFrames: []
+  hitEffectFramesPath: Effect/Starburst
+  hitEffectFrameRate: 42
   hitEffectSize: {x: 160, y: 160}
   hitEffectRandomRotation: 1
   playerStatusBar: {fileID: 377565865209739330}

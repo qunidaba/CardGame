@@ -327,8 +327,8 @@
             "emergeFrames": [
 
 ],
-            "imageWidth": 175,
-            "imageHeight": 170,
+            "imageWidth": 0,
+            "imageHeight": 0,
             "imageScale": 0,
             "imageOffsetX": 0,
             "imageOffsetY": 0,
@@ -456,8 +456,8 @@
             "imageScale": 0,
             "imageOffsetX": 0,
             "imageOffsetY": 0,
-            "hp": 80,
-            "maxHp": 80,
+            "hp": 200,
+            "maxHp": 200,
             "intents": [
                 {
                     "type": "Multi",
@@ -472,7 +472,7 @@
                     "actions": [
                         {
                             "type": "Defense",
-                            "value": 10,
+                            "value": 15,
                             "multiHit": false,
                             "hitCount": 1,
                             "description": null,
@@ -510,7 +510,7 @@
                 },
                 {
                     "type": "Attack",
-                    "value": 10,
+                    "value": 15,
                     "multiHit": false,
                     "hitCount": 1,
                     "description": null,
@@ -537,11 +537,11 @@
         {
             "id": 6,
             "name": "锁匠的亡魂",
-            "image": "",
+            "image": "Enemies/6",
             "frames": [
 
 ],
-            "frameRate": 0,
+            "frameRate": 6,
             "burrowImage": null,
             "burrowFrames": [
 
@@ -555,12 +555,12 @@
             "imageScale": 0,
             "imageOffsetX": 0,
             "imageOffsetY": 0,
-            "hp": 50,
-            "maxHp": 50,
+            "hp": 100,
+            "maxHp": 100,
             "intents": [
                 {
                     "type": "Attack",
-                    "value": 8,
+                    "value": 15,
                     "multiHit": false,
                     "hitCount": 1,
                     "description": null,
@@ -571,20 +571,20 @@
                     "actions": null
                 },
                 {
-                    "type": "MultiAttack",
-                    "value": 5,
+                    "type": "Debuff",
+                    "value": 4,
                     "multiHit": false,
-                    "hitCount": 2,
+                    "hitCount": 1,
                     "description": null,
                     "weight": 30,
-                    "status": null,
+                    "status": "Vulnerable",
                     "duration": -1,
                     "battleStart": false,
                     "actions": null
                 },
                 {
                     "type": "Defense",
-                    "value": 8,
+                    "value": 23,
                     "multiHit": false,
                     "hitCount": 1,
                     "description": null,
@@ -1455,11 +1455,11 @@
         {
             "id": 15,
             "name": "缚茧蛛",
-            "image": null,
+            "image": "",
             "frames": [
 
 ],
-            "frameRate": 0,
+            "frameRate": 6,
             "burrowImage": null,
             "burrowFrames": [
 
@@ -1680,11 +1680,11 @@
         {
             "id": 17,
             "name": "苛求者",
-            "image": null,
+            "image": "",
             "frames": [
 
 ],
-            "frameRate": 0,
+            "frameRate": 6,
             "burrowImage": null,
             "burrowFrames": [
 
