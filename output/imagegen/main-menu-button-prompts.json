@@ -1,0 +1,26 @@
+{
+  "tool": "built-in image_gen",
+  "assets": [
+    {
+      "path": "Assets/GameRes/Battle/MenuButtonGold.png",
+      "prompt": "Use case: stylized-concept. Production game UI asset: ONE elegant horizontal MAIN MENU BUTTON plate, text-free, for a pixel-art poker dark fantasy roguelike. Wide 3:1 canvas1536x512. Long slim midnight indigo enamel plaque with thin champagne GOLD double hairline trim, clipped pointed ends and small symmetrical gold diamond sigils at far left and right tips. Refined tarot / fate / celestial design, sparse tiny corner engraving, huge calm dark flat central area completely blank for Chinese label. Authentic crisp 64x24 logical pixel-art aesthetic enlarged, restrained 6-color palette. This is an elegant ornamental nameplate, NOT a chunky rectangular beveled combat button. Opaque dark blue filled interior, actual transparent RGBA outside silhouette. Plate spans x3..97percent and y15..85percent, ample outer margins; all important ornaments confined to outer15percent width for 9-slicing, center70percent stretchable flat. No text, letters, cards, icons in center, numbers, backdrop, shadow, fog or blur. ONE button only, no sheet, no mockup."
+    },
+    {
+      "path": "Assets/GameRes/Battle/MenuButtonSilver.png",
+      "prompt": "Edit target: supplied indigo-and-gold elongated main-menu button plate. Create matching SECONDARY menu button variant by changing ONLY warm gold trim and bright end stars to subdued silver-blue / desaturated moonlit periwinkle. Make end diamond stars quieter and simplify fine corner engraving. Keep indigo dark filled center, exact same shape, positions, symmetry, canvas2172x724, transparent outside silhouette, crisp pixel art and blank central label area. No new objects, no text or background. Elegant silver-blue companion to gold main action button. Real transparent RGBA."
+    }
+  ],
+  "spriteCrop": {
+    "x": 32,
+    "y": 204,
+    "width": 2112,
+    "height": 328,
+    "border": [
+      280,
+      52,
+      280,
+      52
+    ]
+  },
+  "integration": "MainMenuPanel.CreateButton"
+}

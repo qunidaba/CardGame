@@ -30,11 +30,19 @@ public class RunHistoryPanel : BasePanel
     private GameObject deckButton;
     private Dictionary<string, List<string>> _currentDeckMap;
 
+    private void OnEnable()
+    {
+        if (!built) return;
+        ShowList();
+        MenuPanelTheme.Apply(transform);
+    }
+
     public override void Init()
     {
         base.Init();
         EnsureBuilt();
         ShowList();
+        MenuPanelTheme.Apply(transform);
         Show();
     }
 
@@ -312,6 +320,7 @@ public class RunHistoryPanel : BasePanel
         trt.anchorMax = Vector2.one;
         trt.offsetMin = new Vector2(18f, 0f);
         trt.offsetMax = new Vector2(-18f, 0f);
+        MenuPanelTheme.Button(btn);
     }
 
     private GameObject CreateButton(Transform parent, string name, string text, Vector2 anchor, Vector2 pivot, Vector2 size, Action onClick, Vector2 pos)

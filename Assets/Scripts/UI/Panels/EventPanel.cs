@@ -18,6 +18,14 @@ public class EventPanel : BasePanel
     private Action<int> onOptionChosen;
     private bool built;
     private InventoryBar inventoryBar;
+    private Image frameImage;
+    private Button deckButton;
+    private ScrollRect optionsScroll;
+    private readonly System.Collections.Generic.Dictionary<string, Sprite> skins = new System.Collections.Generic.Dictionary<string, Sprite>();
+    private Color accent;
+    private string suitGlyph;
+    private TextMeshProUGUI optionHint;
+    private int optionCount;
 
     /// <summary>
     /// 显示一个事件。onChosen 返回被点击的选项索引。
@@ -26,14 +34,19 @@ public class EventPanel : BasePanel
     {
         onOptionChosen = onChosen;
         EnsureBuilt();
+        ApplyEventTheme(ev != null ? ev.theme : null);
         inventoryBar?.Refresh();
 
         titleText.text = ev != null ? ev.title : "事件";
         descText.text = ev != null ? ev.description : "";
+        optionCount = 0;
 
         // 清空旧选项
         for (int i = optionContainer.childCount - 1; i >= 0; i--)
+        {
+            optionContainer.GetChild(i).gameObject.SetActive(false);
             Destroy(optionContainer.GetChild(i).gameObject);
+        }
 
         var runData = RunDirector.Instance != null ? RunDirector.Instance.RunData : null;
 
@@ -83,6 +96,9 @@ public class EventPanel : BasePanel
                 : "";
 
         Show();
+        optionHint.enabled = optionCount > 3;
+        Canvas.ForceUpdateCanvases();
+        optionsScroll.verticalNormalizedPosition = 1f;
     }
 
     private void OnOptionClicked(int idx)
@@ -129,25 +145,30 @@ public class EventPanel : BasePanel
         cardRt.anchorMin = new Vector2(0.5f, 0.5f);
         cardRt.anchorMax = new Vector2(0.5f, 0.5f);
         cardRt.pivot = new Vector2(0.5f, 0.5f);
-        cardRt.sizeDelta = new Vector2(820f, 620f);
+        cardRt.sizeDelta = new Vector2(920f, 800f);
         cardRt.anchoredPosition = Vector2.zero;
-        card.GetComponent<Image>().color = new Color(0.12f, 0.12f, 0.16f, 0.98f);
+        frameImage = card.GetComponent<Image>();
+        frameImage.color = Color.white;
+        // 框架素材的内部已经填满纯色，正文直接绘制在素材上。
 
         // 标题
-        titleText = CreateText(card.transform, "Title", font, 44, TextAlignmentOptions.Center, new Vector2(480, 70));
+        titleText = CreateText(card.transform, "Title", font, 40, TextAlignmentOptions.Center, new Vector2(700, 62));
+        titleText.enableAutoSizing = true;
+        titleText.fontSizeMin = 28; titleText.fontSizeMax = 40;
+        titleText.fontStyle = FontStyles.Bold;
         var titleRt = titleText.rectTransform;
         titleRt.anchorMin = new Vector2(0.5f, 1f);
         titleRt.anchorMax = new Vector2(0.5f, 1f);
         titleRt.pivot = new Vector2(0.5f, 1f);
-        titleRt.anchoredPosition = new Vector2(0, -25);
+        titleRt.anchoredPosition = new Vector2(0, -90);
 
         // 生命 / 金币（左上角）
-        infoText = CreateText(card.transform, "Info", font, 24, TextAlignmentOptions.TopLeft, new Vector2(300f, 70f));
+        infoText = CreateText(card.transform, "Info", font, 22, TextAlignmentOptions.TopLeft, new Vector2(340f, 58f));
         var infoRt = infoText.rectTransform;
         infoRt.anchorMin = new Vector2(0f, 1f);
         infoRt.anchorMax = new Vector2(0f, 1f);
         infoRt.pivot = new Vector2(0f, 1f);
-        infoRt.anchoredPosition = new Vector2(25f, -28f);
+        infoRt.anchoredPosition = new Vector2(110f, -164f);
         infoText.color = new Color(0.95f, 0.9f, 0.7f);
 
         // 「牌组附魔」按钮（右上角）
@@ -157,11 +178,12 @@ public class EventPanel : BasePanel
         dbrt.anchorMin = new Vector2(1f, 1f);
         dbrt.anchorMax = new Vector2(1f, 1f);
         dbrt.pivot = new Vector2(1f, 1f);
-        dbrt.anchoredPosition = new Vector2(-25f, -25f);
-        dbrt.sizeDelta = new Vector2(170f, 46f);
+        dbrt.anchoredPosition = new Vector2(-110f, -166f);
+        dbrt.sizeDelta = new Vector2(190f, 52f);
         var dbimg = deckBtnGo.GetComponent<Image>();
         dbimg.color = new Color(0.22f, 0.24f, 0.32f, 1f);
         var dbbtn = deckBtnGo.GetComponent<Button>();
+        deckButton = dbbtn;
         dbbtn.targetGraphic = dbimg;
         var dbcolors = dbbtn.colors;
         dbcolors.highlightedColor = new Color(0.32f, 0.36f, 0.48f, 1f);
@@ -182,30 +204,57 @@ public class EventPanel : BasePanel
         dblabel.text = "牌组附魔";
 
         // 描述
-        descText = CreateText(card.transform, "Desc", font, 26, TextAlignmentOptions.TopLeft, new Vector2(720, 140));
+        descText = CreateText(card.transform, "Desc", font, 25, TextAlignmentOptions.TopLeft, new Vector2(700, 136));
+        descText.enableWordWrapping = true;
+        descText.enableAutoSizing = true;
+        descText.fontSizeMin = 20; descText.fontSizeMax = 25;
+        descText.lineSpacing = 8f;
         var descRt = descText.rectTransform;
         descRt.anchorMin = new Vector2(0.5f, 1f);
         descRt.anchorMax = new Vector2(0.5f, 1f);
         descRt.pivot = new Vector2(0.5f, 1f);
-        descRt.anchoredPosition = new Vector2(0, -105);
+        descRt.anchoredPosition = new Vector2(0, -234);
 
         // 选项容器
-        var container = new GameObject("Options", typeof(RectTransform), typeof(VerticalLayoutGroup));
-        container.transform.SetParent(card.transform, false);
+        var scrollGo = new GameObject("ChoiceScroll", typeof(RectTransform), typeof(ScrollRect));
+        scrollGo.transform.SetParent(card.transform, false);
+        var scrollRt = scrollGo.GetComponent<RectTransform>();
+        scrollRt.anchorMin = Vector2.zero; scrollRt.anchorMax = Vector2.one;
+        scrollRt.offsetMin = new Vector2(106, 130); scrollRt.offsetMax = new Vector2(-106, -386);
+        var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
+        viewport.transform.SetParent(scrollGo.transform, false);
+        var vrt = viewport.GetComponent<RectTransform>();
+        vrt.anchorMin = Vector2.zero; vrt.anchorMax = Vector2.one;
+        vrt.offsetMin = Vector2.zero; vrt.offsetMax = Vector2.zero;
+        viewport.GetComponent<Image>().color = new Color(0, 0, 0, 0.001f);
+        var container = new GameObject("Options", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+        container.transform.SetParent(viewport.transform, false);
         optionContainer = container.transform;
         var cRt = container.GetComponent<RectTransform>();
-        cRt.anchorMin = new Vector2(0.5f, 0f);
-        cRt.anchorMax = new Vector2(0.5f, 0f);
-        cRt.pivot = new Vector2(0.5f, 0f);
-        cRt.sizeDelta = new Vector2(740, 430);
-        cRt.anchoredPosition = new Vector2(0, 30);
+        cRt.anchorMin = new Vector2(0, 1);
+        cRt.anchorMax = new Vector2(1, 1);
+        cRt.pivot = new Vector2(0.5f, 1);
+        cRt.sizeDelta = Vector2.zero;
+        cRt.anchoredPosition = Vector2.zero;
+        container.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        optionsScroll = scrollGo.GetComponent<ScrollRect>();
+        optionsScroll.viewport = vrt; optionsScroll.content = cRt;
+        optionsScroll.horizontal = false; optionsScroll.vertical = true;
+        optionsScroll.movementType = ScrollRect.MovementType.Clamped;
+        optionsScroll.scrollSensitivity = 35;
         var vlg = container.GetComponent<VerticalLayoutGroup>();
-        vlg.spacing = 16;
+        vlg.spacing = 12;
+        vlg.padding = new RectOffset(4, 4, 4, 4);
         vlg.childAlignment = TextAnchor.UpperCenter;
         vlg.childControlWidth = true;
         vlg.childControlHeight = false;
         vlg.childForceExpandWidth = true;
         vlg.childForceExpandHeight = false;
+
+        optionHint = CreateText(card.transform, "ScrollHint", font, 18, TextAlignmentOptions.Center, new Vector2(500, 28));
+        optionHint.rectTransform.anchorMin = optionHint.rectTransform.anchorMax = new Vector2(0.5f, 0);
+        optionHint.rectTransform.anchoredPosition = new Vector2(0, 104);
+        optionHint.text = "滚动查看更多选项";
 
         // 左上角：只读遗物栏 + 药水栏（布局同战斗面板）
         inventoryBar = InventoryBar.Build(transform);
@@ -213,10 +262,13 @@ public class EventPanel : BasePanel
 
     private void CreateOptionButton(string text, Action onClick, bool interactable = true)
     {
+        optionCount++;
         var go = new GameObject("OptionButton", typeof(RectTransform), typeof(Image), typeof(Button));
         go.transform.SetParent(optionContainer, false);
         var rt = go.GetComponent<RectTransform>();
         rt.sizeDelta = new Vector2(720, 84);
+        var layout = go.AddComponent<LayoutElement>();
+        layout.preferredHeight = 84; layout.minHeight = 84;
 
         var img = go.GetComponent<Image>();
         img.color = interactable ? new Color(0.22f, 0.24f, 0.32f, 1f) : new Color(0.16f, 0.16f, 0.2f, 1f);
@@ -229,6 +281,7 @@ public class EventPanel : BasePanel
         colors.pressedColor = new Color(0.16f, 0.18f, 0.24f, 1f);
         colors.disabledColor = new Color(0.16f, 0.16f, 0.2f, 0.8f);
         btn.colors = colors;
+        StyleEventButton(btn);
         btn.onClick.AddListener(() => onClick?.Invoke());
 
         var font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
@@ -236,11 +289,60 @@ public class EventPanel : BasePanel
         var lRt = label.rectTransform;
         lRt.anchorMin = Vector2.zero;
         lRt.anchorMax = Vector2.one;
-        lRt.offsetMin = new Vector2(12, 4);
-        lRt.offsetMax = new Vector2(-12, -4);
+        lRt.offsetMin = new Vector2(70, 10);
+        lRt.offsetMax = new Vector2(-26, -10);
         label.text = text;
         label.enableWordWrapping = true;
         if (!interactable) label.color = new Color(0.5f, 0.5f, 0.55f);
+        var seal = CreateText(go.transform, "SuitSeal", font, 27, TextAlignmentOptions.Center, new Vector2(40, 40));
+        seal.rectTransform.anchorMin = seal.rectTransform.anchorMax = new Vector2(0, 0.5f);
+        seal.rectTransform.anchoredPosition = new Vector2(26, 0);
+        seal.text = suitGlyph;
+        seal.color = interactable ? accent : Color.gray;
+    }
+
+    private Sprite Skin(string name)
+    {
+        if (!skins.TryGetValue(name, out var sprite))
+        {
+            var all = Res.LoadAll<Sprite>("Battle/" + name);
+            sprite = all != null && all.Length > 0 ? all[0] : null;
+            if (sprite != null) skins[name] = sprite;
+        }
+        return sprite;
+    }
+
+    private void ApplyEventTheme(string theme)
+    {
+        switch (theme)
+        {
+            case "Heart": suitGlyph = "♥"; accent = new Color(1f, 0.65f, 0.71f); break;
+            case "Club": suitGlyph = "♣"; accent = new Color(0.65f, 0.91f, 0.68f); break;
+            case "Diamond": suitGlyph = "♦"; accent = new Color(1f, 0.8f, 0.43f); break;
+            default: theme = "Spade"; suitGlyph = "♠"; accent = new Color(0.7f, 0.84f, 1f); break;
+        }
+        frameImage.sprite = Skin("Event" + theme);
+        frameImage.type = Image.Type.Simple;
+        titleText.color = accent;
+        optionHint.color = accent;
+        StyleEventButton(deckButton);
+    }
+
+    private void StyleEventButton(Button button)
+    {
+        var image = button.targetGraphic as Image;
+        image.sprite = Skin("EventChoice");
+        image.type = Image.Type.Sliced;
+        image.pixelsPerUnitMultiplier = 5f;
+        image.color = Color.white;
+        var colors = button.colors;
+        colors.normalColor = Color.white;
+        colors.highlightedColor = Color.Lerp(Color.white, accent, 0.3f) * 1.15f;
+        colors.pressedColor = new Color(0.7f, 0.7f, 0.75f);
+        colors.selectedColor = colors.highlightedColor;
+        colors.disabledColor = new Color(0.4f, 0.4f, 0.43f, 0.85f);
+        colors.fadeDuration = 0.1f;
+        button.colors = colors;
     }
 
     private TextMeshProUGUI CreateText(Transform parent, string name, TMP_FontAsset font, float size, TextAlignmentOptions align, Vector2 sizeDelta)
@@ -252,6 +354,7 @@ public class EventPanel : BasePanel
         t.fontSize = size;
         t.alignment = align;
         t.color = Color.white;
+        t.raycastTarget = false;
         t.rectTransform.sizeDelta = sizeDelta;
         return t;
     }

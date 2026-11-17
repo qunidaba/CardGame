@@ -997,9 +997,23 @@ public partial class BattlePanel : BasePanel
 
         MakeBackgroundCover();
 
-        // 顶部：遗物栏贴左上、金币贴右上
-        for (int i = 0; i < relicSlots.Length; i++)
-            SnapToEdge(Rt(relicSlots[i]), 0f, 1f);
+        // 顶部：遗物栏贴左上、金币贴右上（遗物槽 90×90，槽间距 10）
+        if (relicSlots != null && relicSlots.Length > 0)
+        {
+            var firstRt = Rt(relicSlots[0]);
+            float baseX = firstRt != null ? firstRt.anchoredPosition.x : 0f;
+            float baseY = firstRt != null ? firstRt.anchoredPosition.y : 0f;
+            const float slotSize = 90f;
+            const float gap = 20f;
+            for (int i = 0; i < relicSlots.Length; i++)
+            {
+                var rrt = Rt(relicSlots[i]);
+                if (rrt == null) continue;
+                rrt.sizeDelta = new Vector2(slotSize, slotSize);
+                rrt.anchoredPosition = new Vector2(baseX + i * (slotSize + gap), baseY);
+                SnapToEdge(rrt, 0f, 1f);
+            }
+        }
         SnapToEdge(Rt(goldText), 1f, 1f);
 
         // 底部按钮（居中贴底）——先摆好，下面要用它们的实际位置算安全边距
@@ -3454,8 +3468,8 @@ private void OnEnemyTurnStart()
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(100, 100);
-            rt.anchoredPosition = new Vector2(-900f + i * potionSlotSpacing, potionBarStart.y);
+            rt.sizeDelta = new Vector2(90, 90);
+            rt.anchoredPosition = new Vector2(-900f + i * (90f + 20f), potionBarStart.y);   // 90 槽 + 20 间距
 
             var img = go.GetComponent<Image>();
             img.color = new Color(0.20f, 0.20f, 0.25f, 0.60f);   // 背景框（始终保留）

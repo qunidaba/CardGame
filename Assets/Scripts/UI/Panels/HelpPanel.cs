@@ -1,3 +1,4 @@
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,6 +14,7 @@ public class HelpPanel : BasePanel
     {
         base.Init();
         EnsureBuilt();
+        MenuPanelTheme.Apply(transform);
     }
 
     private void EnsureBuilt()
@@ -43,7 +45,7 @@ public class HelpPanel : BasePanel
         crt.anchorMin = new Vector2(0.5f, 0.5f);
         crt.anchorMax = new Vector2(0.5f, 0.5f);
         crt.pivot = new Vector2(0.5f, 0.5f);
-        crt.sizeDelta = new Vector2(1000f, 820f);
+        crt.sizeDelta = new Vector2(1300f, 880f);
         crt.anchoredPosition = Vector2.zero;
         card.GetComponent<Image>().color = new Color(0.12f, 0.12f, 0.16f, 0.98f);
 
@@ -59,8 +61,8 @@ public class HelpPanel : BasePanel
         srt.anchorMin = new Vector2(0.5f, 1f);
         srt.anchorMax = new Vector2(0.5f, 1f);
         srt.pivot = new Vector2(0.5f, 1f);
-        srt.sizeDelta = new Vector2(900f, 640f);
-        srt.anchoredPosition = new Vector2(0f, -110f);
+        srt.sizeDelta = new Vector2(1200f, 700f);
+        srt.anchoredPosition = new Vector2(0f, -104f);
 
         var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
         viewport.transform.SetParent(scrollGo.transform, false);
@@ -101,15 +103,15 @@ public class HelpPanel : BasePanel
         scroll.movementType = ScrollRect.MovementType.Clamped;
         scroll.scrollSensitivity = 35f;
 
-        // 返回
+        // 返回（面板内底部，位于滚动文字区下方，不重叠）
         var btnGo = new GameObject("BackButton", typeof(RectTransform), typeof(Image), typeof(Button));
         btnGo.transform.SetParent(card.transform, false);
         var brt = btnGo.GetComponent<RectTransform>();
         brt.anchorMin = new Vector2(0.5f, 0f);
         brt.anchorMax = new Vector2(0.5f, 0f);
         brt.pivot = new Vector2(0.5f, 0f);
-        brt.anchoredPosition = new Vector2(0, 24);
-        brt.sizeDelta = new Vector2(220, 56);
+        brt.anchoredPosition = new Vector2(0, 16);
+        brt.sizeDelta = new Vector2(240, 56);
 
         var bimg = btnGo.GetComponent<Image>();
         bimg.color = new Color(0.22f, 0.24f, 0.32f, 1f);
@@ -146,14 +148,7 @@ public class HelpPanel : BasePanel
             "· 结束回合后敌人依次行动。\n\n" +
 
             "<b><size=30>牌型效果</size></b>\n" +
-            "一对：造成 6 伤害\n" +
-            "两连对：14 伤害 + 5 防御\n" +
-            "三条：9 伤害 + 4 防御\n" +
-            "顺子（3/4/5 张）：8/11/14 伤害，额外抽 1/2/3，防御 0/3/4\n" +
-            "同花（3/4/5 张）：12/15/18 伤害，防御 2/4/6\n" +
-            "葫芦：13 伤害 + 5 防御\n" +
-            "四条：20 伤害 + 回复 3 + 6 防御 + 抽 2\n" +
-            "同花顺（3/4/5 张）：12/15/20 伤害，抽 2/3/4，防御 4/5/6\n\n" +
+            BuildHandTypeSection() + "\n" +
 
             "<b><size=30>防御</size></b>\n" +
             "防御只在本回合抵挡伤害，回合结束时清零。\n\n" +
@@ -170,6 +165,38 @@ public class HelpPanel : BasePanel
             "· 附魔：给某张牌附加特殊效果，来自战斗奖励、事件或商店。\n" +
             "· 遗物：全局被动，最多持有 6 件。\n" +
             "· 药水：一次性道具，最多持有 3 瓶。\n";
+    }
+
+    /// <summary>按 HandEffectTable 的实际效果生成「牌型效果」段落（改数值后说明自动同步）</summary>
+    private static string BuildHandTypeSection()
+    {
+        var order = new HandType[]
+        {
+            HandType.OnePair, HandType.TwoConsecutivePairs, HandType.ThreeOfAKind,
+            HandType.Straight3, HandType.Straight4, HandType.Straight5,
+            HandType.Flush3, HandType.Flush4, HandType.Flush5,
+            HandType.FullHouse, HandType.FourOfAKind,
+            HandType.StraightFlush3, HandType.StraightFlush4, HandType.StraightFlush5,
+        };
+
+        var sb = new StringBuilder();
+        foreach (var t in order)
+        {
+            var effects = HandEffectTable.GetEffects(HandTypeResult.Create(t));
+            sb.Append(HandTypeNames.Full(t)).Append('：');
+            if (effects == null || effects.Count == 0)
+            {
+                sb.Append("（无）\n");
+                continue;
+            }
+            for (int i = 0; i < effects.Count; i++)
+            {
+                if (i > 0) sb.Append('，');
+                sb.Append(effects[i].description);
+            }
+            sb.Append('\n');
+        }
+        return sb.ToString();
     }
 
     private TextMeshProUGUI CreateText(Transform parent, string name, TMP_FontAsset font, float size, TextAlignmentOptions align)

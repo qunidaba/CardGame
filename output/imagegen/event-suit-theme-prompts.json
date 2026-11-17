@@ -1,0 +1,32 @@
+{
+  "tool": "built-in image_gen",
+  "assets": [
+    {
+      "path": "Assets/GameRes/Battle/EventSpade.png",
+      "prompt": "Production pixel-art UI asset, ONE SQUARE fantasy event panel border with opaque calm midnight-blue filled center. SPADE suit theme: cold silver-steel frame, sharp spearhead corner geometry, tiny stylized spade silhouettes confined to corners and top rim, restrained icy-blue accent. Elegant ominous fate-card look. Thin double border, all decoration confined to outer12percent, central76percent completely blank for UI text. Crisp chunky pixel-art clusters, no blur or glow. Square canvas, frame x2..98percent,y2..98percent, actual transparent alpha outside silhouette. No text, letters, numbers, scenery, title badge in center, no mockup. Designed for nine-slice stretching, consistent thin straight edges, compact corner decorations. This asset must differ from rose-ribbon Heart, jade-leaf Club and amber-faceted Diamond variants."
+    },
+    {
+      "path": "Assets/GameRes/Battle/EventHeart.png",
+      "prompt": "ONE SQUARE production pixel-art fantasy EVENT PANEL plate, HEART suit. Opaque near-black burgundy filled center, border built from dusty rose and antique-gold satin ribbon curls, compact heart-shaped garnet ornaments at four corners, romantic but ominous. Distinct rounded ribbon-loop geometry rather than sharp silver spears. All decoration in outer12percent, central76percent blank and quiet for Chinese UI text. No central top crest: keep middle of each edge a simple continuous thin ribbon. Crisp pixel art, muted restrained palette, actual transparent alpha outside frame silhouette. Square panel occupies96percent canvas, no text, no labels, no scenery, no blur, glow or mockup. One panel only."
+    },
+    {
+      "path": "Assets/GameRes/Battle/EventClub.png",
+      "prompt": "ONE SQUARE pixel-art fantasy event UI PANEL, CLUB suit theme. Dark forest-green opaque calm blank center, thin jade-and-aged-bronze frame formed from restrained interwoven vines, small three-lobed CLUB / clover emblems at corners, tiny paired leaves. Distinct organic curved branching outline, not ribbon hearts or sharp metal spears. Decorations compact within outer10percent, center80percent completely blank for text. No crest at edge centers, straight thin central edge stretches cleanly for9slice. Crisp limited-palette pixel art, no blur or glow, actual transparent alpha outside square silhouette, panel fills96percent canvas. No text, scenery, numbers, mockup, extra objects."
+    },
+    {
+      "path": "Assets/GameRes/Battle/EventDiamond.png",
+      "prompt": "ONE SQUARE production pixel-art event UI PANEL, DIAMOND suit theme. Deep near-black plum-brown opaque filled center, antique brass thin art-deco geometric frame with amber crystal diamond corner pieces. Distinct angular stepped zigzag edges and small faceted rhombus insets, no vines, no ribbons, no spades. Compact decoration only in outer10percent, center80percent blank for UI text, middle edges straight and simple. Elegant merchant / fortune / treasure aesthetic, restrained gold amber palette. Crisp pixel art, no blur, no glow. Transparent alpha outside frame silhouette, plate fills96percent of square canvas. No text, no letters, no mockup, no extra objects or scenery."
+    },
+    {
+      "path": "Assets/GameRes/Battle/EventChoice.png",
+      "prompt": "ONE horizontal pixel-art RPG EVENT CHOICE BUTTON skin, wide3:1 canvas. Unique torn-contract / sealed parchment strip design, not a menu plaque or metal combat button. Desaturated dark warm charcoal parchment filled center for bright Chinese option text, subtle ivory parchment edges and thin antique bronze stitch line, small plain circular dark wax seal at far LEFT with empty blank face, right end folded paper notch. LARGE quiet empty text area middle80percent, all decoration confined outer10percent width and15percent height for nine-slice. Long low rectangular silhouette, y25..75percent, x3..97percent, actual transparent alpha outside. Crisp restrained pixel art, 7colors, no letters, numbers, symbols on seal, no text, no mockup, no background, no drop shadow or glow. One button skin only. Edge restrained, text readability first."
+    }
+  ],
+  "integration": "EventPanel.ShowEvent uses EventData.theme",
+  "buttonCrop": {
+    "x": 8,
+    "y": 156,
+    "width": 2156,
+    "height": 368
+  }
+}

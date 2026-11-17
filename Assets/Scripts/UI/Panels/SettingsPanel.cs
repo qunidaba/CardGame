@@ -18,6 +18,7 @@ public class SettingsPanel : BasePanel
         base.Init();
         EnsureBuilt();
         RefreshLabels();
+        MenuPanelTheme.Apply(transform);
     }
 
     private void EnsureBuilt()

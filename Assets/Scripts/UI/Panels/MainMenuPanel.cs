@@ -2,6 +2,7 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.EventSystems;
 using Roguelike;
 
 /// <summary>
@@ -12,6 +13,8 @@ using Roguelike;
 public class MainMenuPanel : BasePanel
 {
     private bool built;
+    private Sprite goldButtonSkin;
+    private Sprite silverButtonSkin;
 
     public override void Init()
     {
@@ -25,6 +28,8 @@ public class MainMenuPanel : BasePanel
         built = true;
 
         var font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
+        goldButtonSkin = LoadButtonSkin("Battle/MenuButtonGold");
+        silverButtonSkin = LoadButtonSkin("Battle/MenuButtonSilver");
 
         // 全屏背景（同时拦截点击，挡住下面的东西）
         var bg = gameObject.GetComponent<Image>();
@@ -75,10 +80,10 @@ public class MainMenuPanel : BasePanel
         crt.anchorMin = new Vector2(0.5f, 0.5f);
         crt.anchorMax = new Vector2(0.5f, 0.5f);
         crt.pivot = new Vector2(0.5f, 0.5f);
-        crt.sizeDelta = new Vector2(420, 500);
-        crt.anchoredPosition = new Vector2(0, -40);
+        crt.sizeDelta = new Vector2(420, 660);
+        crt.anchoredPosition = new Vector2(0, -70);
         var vlg = container.GetComponent<VerticalLayoutGroup>();
-        vlg.spacing = 22;
+        vlg.spacing = 14;
         vlg.childAlignment = TextAnchor.MiddleCenter;
         vlg.childControlWidth = true;
         vlg.childControlHeight = false;
@@ -182,13 +187,20 @@ public class MainMenuPanel : BasePanel
         rt.sizeDelta = size;
 
         var img = go.GetComponent<Image>();
-        img.color = primary ? new Color(0.30f, 0.42f, 0.30f, 1f) : new Color(0.22f, 0.24f, 0.32f, 1f);
+        img.sprite = primary ? goldButtonSkin : silverButtonSkin;
+        img.type = Image.Type.Sliced;
+        img.pixelsPerUnitMultiplier = 6f;
+        img.color = Color.white;
 
         var btn = go.GetComponent<Button>();
         btn.targetGraphic = img;
         var colors = btn.colors;
-        colors.highlightedColor = primary ? new Color(0.40f, 0.55f, 0.40f, 1f) : new Color(0.32f, 0.36f, 0.48f, 1f);
-        colors.pressedColor = primary ? new Color(0.22f, 0.32f, 0.22f, 1f) : new Color(0.16f, 0.18f, 0.24f, 1f);
+        colors.normalColor = primary ? Color.white : new Color(0.85f, 0.87f, 0.96f);
+        colors.highlightedColor = new Color(1.25f, 1.25f, 1.25f);
+        colors.selectedColor = new Color(1.15f, 1.15f, 1.15f);
+        colors.pressedColor = new Color(0.7f, 0.73f, 0.84f);
+        colors.disabledColor = new Color(0.35f, 0.35f, 0.42f, 0.85f);
+        colors.fadeDuration = 0.12f;
         btn.colors = colors;
         btn.onClick.AddListener(() => { AudioManager.Instance?.Play(Sfx.Click); onClick?.Invoke(); });
 
@@ -199,8 +211,37 @@ public class MainMenuPanel : BasePanel
         lrt.offsetMin = Vector2.zero;
         lrt.offsetMax = Vector2.zero;
         label.text = text;
+        label.fontSize = size.x < 250f ? 25 : primary ? 30 : 28;
+        label.fontStyle = primary ? FontStyles.Bold : FontStyles.Normal;
+        label.characterSpacing = primary ? 5f : 3f;
+        label.color = primary ? new Color(1f, 0.91f, 0.7f) : new Color(0.85f, 0.89f, 1f);
+        lrt.offsetMin = new Vector2(32f, 4f);
+        lrt.offsetMax = new Vector2(-32f, -4f);
+        var shadow = label.gameObject.AddComponent<Shadow>();
+        shadow.effectColor = new Color(0.02f, 0.02f, 0.08f, 0.9f);
+        shadow.effectDistance = new Vector2(1f, -2f);
+        var events = go.AddComponent<EventTrigger>();
+        AddButtonFeedback(events, EventTriggerType.PointerDown, () =>
+        {
+            if (btn.IsInteractable()) lrt.anchoredPosition = new Vector2(0f, -2f);
+        });
+        AddButtonFeedback(events, EventTriggerType.PointerUp, () => lrt.anchoredPosition = Vector2.zero);
+        AddButtonFeedback(events, EventTriggerType.PointerExit, () => lrt.anchoredPosition = Vector2.zero);
 
         return btn;
+    }
+
+    private static Sprite LoadButtonSkin(string path)
+    {
+        var sprites = Res.LoadAll<Sprite>(path);
+        return sprites != null && sprites.Length > 0 ? sprites[0] : null;
+    }
+
+    private static void AddButtonFeedback(EventTrigger trigger, EventTriggerType type, Action action)
+    {
+        var entry = new EventTrigger.Entry { eventID = type };
+        entry.callback.AddListener(_ => action());
+        trigger.triggers.Add(entry);
     }
 
     private TextMeshProUGUI CreateText(Transform parent, string name, TMP_FontAsset font, float size, TextAlignmentOptions align, Vector2 sizeDelta)

@@ -12,8 +12,8 @@ using Roguelike.Data;
 /// </summary>
 public class InventoryBar : MonoBehaviour
 {
-    private const float SlotSize = 100f;
-    private const float SlotSpacing = 150f;
+    private const float SlotSize = 90f;
+    private const float SlotSpacing = 110f;   // 90 槽 + 20 间距
     private const float StartX = -900f;
     private const float RelicY = 450f;
     private const float PotionY = 300f;

@@ -47,6 +47,7 @@ public class CodexPanel : BasePanel
         base.Init();
         EnsureBuilt();
         Refresh();
+        MenuPanelTheme.Apply(transform);
     }
 
     private void EnsureBuilt()
@@ -351,9 +352,7 @@ public class CodexPanel : BasePanel
 
         // 分类高亮
         foreach (var kv in tabButtons)
-            kv.Value.GetComponent<Image>().color = kv.Key == section
-                ? new Color(0.30f, 0.42f, 0.30f, 1f)
-                : new Color(0.22f, 0.24f, 0.32f, 1f);
+            MenuPanelTheme.Button(kv.Value, kv.Key == section);
 
         // 药水没有诅咒：在药水分类下隐藏「诅咒」筛选，若当前正选中则回到「全部」
         if (section == Section.Potion && rarityFilter == "Curse") rarityFilter = "";
@@ -363,9 +362,7 @@ public class CodexPanel : BasePanel
         {
             bool visible = !(section == Section.Potion && kv.Key == "Curse");
             kv.Value.gameObject.SetActive(visible);
-            kv.Value.GetComponent<Image>().color = kv.Key == rarityFilter
-                ? new Color(0.30f, 0.42f, 0.30f, 1f)
-                : new Color(0.22f, 0.24f, 0.32f, 1f);
+            MenuPanelTheme.Button(kv.Value, kv.Key == rarityFilter);
         }
 
         for (int i = content.childCount - 1; i >= 0; i--)
@@ -487,6 +484,7 @@ public class CodexPanel : BasePanel
         go.transform.SetParent(gridContent, false);
         var bg = go.GetComponent<Image>();
         bg.color = new Color(0.15f, 0.16f, 0.20f, 1f);
+        MenuPanelTheme.Tile(bg);
         var btn = go.GetComponent<Button>();
         btn.targetGraphic = bg;
         var colors = btn.colors;
@@ -495,6 +493,7 @@ public class CodexPanel : BasePanel
         btn.colors = colors;
 
         var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
+        MenuPanelTheme.Button(btn);
         iconGo.transform.SetParent(go.transform, false);
         var irt = iconGo.GetComponent<RectTransform>();
         irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 1f);
