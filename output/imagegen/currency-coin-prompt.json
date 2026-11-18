@@ -1,0 +1,7 @@
+{
+  "tool": "built-in image_gen",
+  "asset": "Assets/GameRes/Battle/CurrencyCoin.png",
+  "prompt": "ONE isolated GOLD COIN icon for pixel-art fantasy RPG currency UI. Single chunky round antique gold coin seen straight-on, warm amber rim, pale gold highlight at upper-left, darker ochre lower-right, tiny simple embossed four-point star in center. Authentic minimalist 16x16 or24x24 logical pixelart enlarged, crisp hard square pixel clusters, 5flat colors, no gradient blur or glow. Clear silhouette readable at18px inline with Chinese text. Coin occupies90percent of square canvas with even small transparent margins. Actual alpha0 outside coin. No letters, numbers, currency text, extra coins, background, shadow or mockup. ONE coin only.",
+  "integration": "CurrencyUI: generated TMP inline coin sprite; UI-only money formatting; no persistent data changes",
+  "validation": "9 formatting cases and idempotence; compilation passed"
+}

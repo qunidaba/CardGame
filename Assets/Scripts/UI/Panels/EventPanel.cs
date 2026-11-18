@@ -34,6 +34,7 @@ public class EventPanel : BasePanel
     {
         onOptionChosen = onChosen;
         EnsureBuilt();
+        ChapterBackgroundUI.Apply(transform, RunDirector.Instance?.RunData?.actId ?? 1);
         ApplyEventTheme(ev != null ? ev.theme : null);
         inventoryBar?.Refresh();
 
@@ -91,9 +92,9 @@ public class EventPanel : BasePanel
 
         // 生命 / 金币
         if (infoText != null)
-            infoText.text = runData != null
+            CurrencyUI.Set(infoText, runData != null
                 ? $"生命 {runData.CurrentHp}/{runData.MaxHp}\n金币 {runData.Gold}"
-                : "";
+                : "");
 
         Show();
         optionHint.enabled = optionCount > 3;
@@ -118,15 +119,8 @@ public class EventPanel : BasePanel
         // 全屏遮罩（拦截点击）
         var overlay = gameObject.GetComponent<Image>();
         if (overlay == null) overlay = gameObject.AddComponent<Image>();
-        // 背景和战斗面板一致：同一张 BackGround 图
-        var bgSprite = Res.Load<Sprite>("BackGrounds/BackGround");
-        if (bgSprite != null)
-        {
-            overlay.sprite = bgSprite;
-            overlay.type = Image.Type.Simple;
-            overlay.preserveAspect = false;
-        }
-        overlay.color = Color.white;
+        overlay.sprite = null;
+        overlay.color = Color.black;
         overlay.raycastTarget = true;
 
         var rootRt = gameObject.GetComponent<RectTransform>();

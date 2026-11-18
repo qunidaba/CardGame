@@ -25,13 +25,234 @@ public class RewardPanel : BasePanel
     private int enchantmentSelectionCount = 0;
     private int maxEnchantmentSelections = 1;
 
+    // 奖励面板出现时：挡住对下层战斗面板的所有点击
+    private GameObject rewardBlocker;
+
+    private void OnEnable() { EnsureRewardBlocker(); }
+    private void OnDisable()
+    {
+        if (rewardBlocker != null) { Destroy(rewardBlocker); rewardBlocker = null; }
+    }
+
+    /// <summary>在画布上、奖励面板之下放一个全屏透明拦截层（拦截对战斗面板的点击）</summary>
+    private void EnsureRewardBlocker()
+    {
+        if (rewardBlocker != null) return;
+        var parent = transform.parent as RectTransform;
+        if (parent == null) return;
+
+        var go = new GameObject("RewardBlocker", typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(parent, false);
+        var rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        rt.SetAsLastSibling();
+
+        var img = go.GetComponent<Image>();
+        img.color = new Color(0f, 0f, 0f, 0f);   // 透明，但拦截点击
+        img.raycastTarget = true;
+
+        // 奖励面板本身要盖在拦截层之上，才能正常点它的按钮
+        transform.SetAsLastSibling();
+        rewardBlocker = go;
+    }
+
     // 自适应高度参数
     private const float ContentWidth = 900f;
-    private const float TopAreaHeight = 104f;   // 标题 / 金币区域高度
-    private const float BottomPadding = 36f;
+    private float contentWidth = ContentWidth;
+    private const float TopAreaHeight = 240f;
+    private const float BottomPadding = 64f;
     private const float MinPanelHeight = 500f;
     private const float FallbackRowHeight = 150f;
-    private const float RowSpacing = 22f;       // 内容行之间的间距（含「选择一个附魔:」与卡牌之间）
+    private const float RowSpacing = 18f;
+    private ScrollRect rewardScroll;
+    private Button collectButton;
+    private static Sprite panelSkin, choiceSkin, lootSkin;
+    private static Sprite[] framePieces;
+    private const float FrameTopHeight = 150f;
+    private const float FrameEmblemWidth = 345f;
+    private const float FrameCornerWidth = 160f * 5f / 6f;
+
+    private void EnsureTheme()
+    {
+        if (rewardScroll != null) return;
+        panelSkin = Res.Load<Sprite>("Battle/RewardFrame");
+        var choiceSprites = Res.LoadAll<Sprite>("Battle/RewardChoice");
+        choiceSkin = choiceSprites != null && choiceSprites.Length > 0 ? choiceSprites[0] : null;
+        lootSkin = Res.Load<Sprite>("Battle/RewardLoot");
+        var rootImage = GetComponent<Image>();
+        rootImage.sprite = null;
+        rootImage.color = Color.clear;
+
+        var interior = new GameObject("Interior", typeof(RectTransform), typeof(Image));
+        interior.transform.SetParent(transform, false);
+        var interiorRt = interior.GetComponent<RectTransform>();
+        Stretch(interiorRt, new Vector2(48, 48), new Vector2(-48, -80));
+        interior.GetComponent<Image>().color = new Color32(20, 30, 48, 255);
+        interior.GetComponent<Image>().raycastTarget = false;
+        interior.transform.SetAsFirstSibling();
+        var frame = new GameObject("RewardFrame", typeof(RectTransform));
+        frame.transform.SetParent(transform, false);
+        Stretch(frame.GetComponent<RectTransform>(), Vector2.zero, Vector2.zero);
+        BuildFrameSprites();
+        frame.transform.SetSiblingIndex(1);
+        // 只绘制边框切片，底色始终在外框下方；四角与徽记使用统一比例。
+        float corner = FrameCornerWidth;
+        AddFramePiece(frame.transform, "TopLeftCorner", 0, Vector2.up, Vector2.up,
+            new Vector2(0, -FrameTopHeight), new Vector2(corner, 0));
+        AddFramePiece(frame.transform, "TopRightCorner", 1, Vector2.one, Vector2.one,
+            new Vector2(-corner, -FrameTopHeight), Vector2.zero);
+        AddFramePiece(frame.transform, "BottomLeftCorner", 2, Vector2.zero, Vector2.zero,
+            Vector2.zero, new Vector2(corner, corner));
+        AddFramePiece(frame.transform, "BottomRightCorner", 3, Vector2.right, Vector2.right,
+            new Vector2(-corner, 0), new Vector2(0, corner));
+        AddFramePiece(frame.transform, "LeftEdge", 4, Vector2.zero, Vector2.up,
+            new Vector2(0, corner), new Vector2(75, -FrameTopHeight));
+        AddFramePiece(frame.transform, "RightEdge", 5, Vector2.right, Vector2.one,
+            new Vector2(-75, corner), new Vector2(0, -FrameTopHeight));
+        AddFramePiece(frame.transform, "BottomEdge", 6, Vector2.zero, Vector2.right,
+            new Vector2(corner, 0), new Vector2(-corner, 100f * 5f / 6f));
+        AddFramePiece(frame.transform, "TopLeftEdge", 7, Vector2.up, new Vector2(0.5f, 1),
+            new Vector2(corner, -FrameTopHeight), new Vector2(-FrameEmblemWidth / 2, 0));
+        AddFramePiece(frame.transform, "TopRightEdge", 8, new Vector2(0.5f, 1), Vector2.one,
+            new Vector2(FrameEmblemWidth / 2, -FrameTopHeight), new Vector2(-corner, 0));
+        AddFramePiece(frame.transform, "TopEmblem", 9, new Vector2(0.5f, 1), new Vector2(0.5f, 1),
+            new Vector2(-FrameEmblemWidth / 2, -FrameTopHeight), new Vector2(FrameEmblemWidth / 2, 0));
+
+        Place(titleText.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -140), new Vector2(700, 56));
+        titleText.fontSize = 38;
+        titleText.alignment = TextAlignmentOptions.Center;
+        titleText.fontStyle = FontStyles.Bold;
+        titleText.characterSpacing = 5;
+        titleText.color = new Color32(246, 219, 157, 255);
+        Place(goldText.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -196), new Vector2(460, 44));
+        goldText.fontSize = 36;
+        goldText.enableAutoSizing = false;
+        goldText.alignment = TextAlignmentOptions.Center;
+
+        var scroll = new GameObject("RewardScroll", typeof(RectTransform), typeof(ScrollRect));
+        scroll.transform.SetParent(transform, false);
+        Stretch(scroll.GetComponent<RectTransform>(), new Vector2(54, BottomPadding), new Vector2(-54, -TopAreaHeight));
+        var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
+        viewport.transform.SetParent(scroll.transform, false);
+        Stretch(viewport.GetComponent<RectTransform>(), Vector2.zero, Vector2.zero);
+        viewport.GetComponent<Image>().color = new Color(0, 0, 0, 0.001f);
+        rewardContainer.SetParent(viewport.transform, false);
+        rewardScroll = scroll.GetComponent<ScrollRect>();
+        rewardScroll.viewport = viewport.GetComponent<RectTransform>();
+        rewardScroll.content = (RectTransform)rewardContainer;
+        rewardScroll.horizontal = false;
+        rewardScroll.movementType = ScrollRect.MovementType.Clamped;
+        rewardScroll.scrollSensitivity = 35;
+        var contentFitter = rewardContainer.GetComponent<ContentSizeFitter>();
+        if (contentFitter == null) contentFitter = rewardContainer.gameObject.AddComponent<ContentSizeFitter>();
+        contentFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        var collect = new GameObject("Collect", typeof(RectTransform), typeof(Image), typeof(Button));
+        collect.transform.SetParent(transform, false);
+        Place(collect.GetComponent<RectTransform>(), new Vector2(0.5f, 0), new Vector2(0, 47), new Vector2(260, 48));
+        var footerSkins = Res.LoadAll<Sprite>("Battle/ShopFooterButton");
+        Skin(collect.GetComponent<Image>(), footerSkins != null && footerSkins.Length > 0 ? footerSkins[0] : lootSkin);
+        collect.GetComponent<Image>().pixelsPerUnitMultiplier = 12f;
+        collectButton = collect.GetComponent<Button>();
+        collectButton.onClick.AddListener(ConfirmReward);
+        var label = MakeLabel(collect.transform, "收下战利品", 23);
+        Stretch(label.rectTransform, Vector2.zero, Vector2.zero);
+    }
+
+    private static void Stretch(RectTransform rt, Vector2 min, Vector2 max)
+    {
+        rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+        rt.offsetMin = min; rt.offsetMax = max;
+    }
+
+    private static void BuildFrameSprites()
+    {
+        if (panelSkin == null || framePieces != null) return;
+        var rect = panelSkin.rect;
+        float unitX = rect.width / 1254f, unitY = rect.height / 1254f;
+        framePieces = new[]
+        {
+            FrameSlice(rect, 0, 1074, 160, 180, unitX, unitY),
+            FrameSlice(rect, 1094, 1074, 160, 180, unitX, unitY),
+            FrameSlice(rect, 0, 0, 160, 160, unitX, unitY),
+            FrameSlice(rect, 1094, 0, 160, 160, unitX, unitY),
+            FrameSlice(rect, 0, 160, 90, 914, unitX, unitY),
+            FrameSlice(rect, 1164, 160, 90, 914, unitX, unitY),
+            FrameSlice(rect, 160, 0, 934, 100, unitX, unitY),
+            FrameSlice(rect, 160, 1074, 260, 180, unitX, unitY),
+            FrameSlice(rect, 834, 1074, 260, 180, unitX, unitY),
+            FrameSlice(rect, 420, 1074, 414, 180, unitX, unitY)
+        };
+    }
+
+    private static Sprite FrameSlice(Rect source, float x, float y, float width, float height, float unitX, float unitY)
+    {
+        return Sprite.Create(panelSkin.texture,
+            new Rect(source.x + x * unitX, source.y + y * unitY, width * unitX, height * unitY),
+            new Vector2(0.5f, 0.5f), panelSkin.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+    }
+
+    private static void AddFramePiece(Transform parent, string name, int index, Vector2 min, Vector2 max, Vector2 offsetMin, Vector2 offsetMax)
+    {
+        var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(parent, false);
+        var rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = min; rt.anchorMax = max;
+        rt.offsetMin = offsetMin; rt.offsetMax = offsetMax;
+        var image = go.GetComponent<Image>();
+        image.sprite = framePieces != null ? framePieces[index] : null;
+        image.raycastTarget = false;
+    }
+
+    private static void Place(RectTransform rt, Vector2 anchor, Vector2 pos, Vector2 size)
+    {
+        rt.anchorMin = rt.anchorMax = anchor;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = pos; rt.sizeDelta = size;
+    }
+
+    private static TextMeshProUGUI MakeLabel(Transform parent, string text, float size)
+    {
+        var go = new GameObject("Label", typeof(RectTransform), typeof(TextMeshProUGUI));
+        go.transform.SetParent(parent, false);
+        var label = go.GetComponent<TextMeshProUGUI>();
+        label.font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
+        label.text = text; label.fontSize = size;
+        label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false;
+        return label;
+    }
+
+    private static void Skin(Image image, Sprite sprite)
+    {
+        image.sprite = sprite; image.type = Image.Type.Sliced;
+        image.pixelsPerUnitMultiplier = 4f; image.color = Color.white;
+    }
+
+    private void StyleLoot(GameObject go)
+    {
+        ((RectTransform)go.transform).sizeDelta = new Vector2(ContentWidth, 110);
+        var image = go.GetComponent<Image>() ?? go.AddComponent<Image>();
+        Skin(image, lootSkin);
+        var icon = go.transform.Find("IconImage") as RectTransform;
+        if (icon != null) Place(icon, new Vector2(0, 0.5f), new Vector2(48, 0), new Vector2(58, 58));
+        var name = go.transform.Find("NameText")?.GetComponent<TextMeshProUGUI>();
+        if (name != null)
+        {
+            Place(name.rectTransform, new Vector2(0, 0.5f), new Vector2(484, 28), new Vector2(680, 32));
+            name.fontSize = 25; name.alignment = TextAlignmentOptions.Left;
+        }
+        var desc = go.transform.Find("DescriptionText")?.GetComponent<TextMeshProUGUI>();
+        if (desc != null)
+        {
+            Place(desc.rectTransform, new Vector2(0, 0.5f), new Vector2(484, -17), new Vector2(680, 54));
+            desc.enableAutoSizing = true; desc.fontSizeMin = 16; desc.fontSizeMax = 21;
+            desc.alignment = TextAlignmentOptions.Left;
+            desc.color = new Color32(210, 220, 228, 255);
+        }
+    }
 
     public override void Init()
     {
@@ -56,12 +277,17 @@ public class RewardPanel : BasePanel
     /// </summary>
     public void ShowCombatReward(CombatReward reward, System.Action<CombatReward> callback)
     {
+        EnsureTheme();
         currentReward = reward;
+        int optionCount = reward.enchantmentOptions.Count;
+        contentWidth = Mathf.Max(ContentWidth, optionCount * 276f + Mathf.Max(0, optionCount - 1) * 24f + 24f);
         onRewardConfirmed = callback;
         selectedEnchantments.Clear();
 
         titleText.text = "战斗胜利!";
-        goldText.text = $"获得金币: <color=#FFD700>{reward.gold}</color>";
+        CurrencyUI.Set(goldText, $"金币：<color=#FFD700>+{reward.gold}</color>");
+        bool hasOptions = reward.enchantmentOptions.Count > 0;
+        collectButton.gameObject.SetActive(!hasOptions);
 
         // 清空旧按钮：先脱离父级再销毁，否则 Destroy 延迟到帧末，
         // 本次高度统计会把上一批还没销毁的子物体也算进去（面板会越来越长）
@@ -94,6 +320,8 @@ public class RewardPanel : BasePanel
         UpdatePanelHeight();
 
         Show();
+        Canvas.ForceUpdateCanvases();
+        rewardScroll.verticalNormalizedPosition = 1f;
     }
 
     /// <summary>按奖励内容量调整面板高度（遗物 / 药水 / 附魔 各自占用不同高度）</summary>
@@ -103,49 +331,33 @@ public class RewardPanel : BasePanel
         var containerRt = rewardContainer as RectTransform;
         if (box == null || containerRt == null) return;
 
-        // 内容容器：顶部对齐、固定宽度、高度由内容决定
+        // 内容容器随单行选项加宽，高度由内容决定。
         containerRt.anchorMin = new Vector2(0.5f, 1f);
         containerRt.anchorMax = new Vector2(0.5f, 1f);
         containerRt.pivot = new Vector2(0.5f, 1f);
-        containerRt.anchoredPosition = new Vector2(0f, -TopAreaHeight);
-        containerRt.sizeDelta = new Vector2(ContentWidth, 0f);
+        containerRt.anchoredPosition = Vector2.zero;
+        containerRt.sizeDelta = new Vector2(contentWidth, 0f);
 
         var vlg = rewardContainer.GetComponent<VerticalLayoutGroup>();
         if (vlg != null)
         {
             vlg.childForceExpandHeight = false;
+            vlg.childForceExpandWidth = false;
+            vlg.childAlignment = TextAnchor.UpperCenter;
             vlg.spacing = RowSpacing;   // 预制体默认 50，标题与卡牌之间空隙太大
         }
 
         float contentH = MeasureContentHeight(vlg != null ? vlg.spacing : 50f);
-        float totalH = Mathf.Max(MinPanelHeight, TopAreaHeight + contentH + BottomPadding);
+        float bottomPadding = collectButton.gameObject.activeSelf ? 92f : BottomPadding;
+        ((RectTransform)rewardScroll.transform).offsetMin = new Vector2(54, bottomPadding);
+        float totalH = Mathf.Max(MinPanelHeight, TopAreaHeight + contentH + bottomPadding);
 
-        box.sizeDelta = new Vector2(box.sizeDelta.x, totalH);
-    }
-
-    /// <summary>
-    /// 附魔选项行的高度：取按钮本体高度与「牌面下方附魔说明」的垂直占用范围的较大值，
-    /// 否则说明文字会跑到框外（RewardButton 的 EnchantmentText 比按钮本身高）。
-    /// </summary>
-    private float GetRewardRowHeight()
-    {
-        float rowHeight = 200f;
-        if (rewardButtonPrefab == null) return rowHeight;
-
-        var prt = rewardButtonPrefab.transform as RectTransform;
-        if (prt != null && prt.sizeDelta.y > 0f) rowHeight = prt.sizeDelta.y;
-
-        var et = rewardButtonPrefab.transform.Find("EnchantmentText") as RectTransform;
-        if (et != null)
-        {
-            float bottom = et.anchoredPosition.y - et.pivot.y * et.sizeDelta.y;
-            float top = et.anchoredPosition.y + (1f - et.pivot.y) * et.sizeDelta.y;
-
-            float extent = Mathf.Max(top, rowHeight * 0.5f) - Mathf.Min(bottom, -rowHeight * 0.5f);
-            rowHeight = Mathf.Max(rowHeight, extent);
-        }
-
-        return rowHeight;
+        var parent = box.parent as RectTransform;
+        float panelWidth = contentWidth > ContentWidth ? contentWidth + 180f : 1040f;
+        float scale = parent != null ? Mathf.Clamp(parent.rect.width / (panelWidth + 80f), 0.1f, 1f) : 1f;
+        box.localScale = Vector3.one * scale;
+        float maxHeight = parent != null ? Mathf.Max(300f, (parent.rect.height - 24f) / scale) : totalH;
+        box.sizeDelta = new Vector2(panelWidth, Mathf.Min(totalH, maxHeight));
     }
 
     /// <summary>累加内容区子物体的高度（含间距）</summary>
@@ -178,6 +390,7 @@ public class RewardPanel : BasePanel
 
         GameObject prefab = relicRewardPrefab != null ? relicRewardPrefab : rewardButtonPrefab;
         var btnObj = Instantiate(prefab, rewardContainer);
+        StyleLoot(btnObj);
 
         // 设置遗物图标
         var iconImage = btnObj.transform.Find("IconImage")?.GetComponent<Image>();
@@ -220,6 +433,7 @@ public class RewardPanel : BasePanel
 
         GameObject prefab = relicRewardPrefab != null ? relicRewardPrefab : rewardButtonPrefab;
         var btnObj = Instantiate(prefab, rewardContainer);
+        StyleLoot(btnObj);
 
         var iconImage = btnObj.transform.Find("IconImage")?.GetComponent<Image>();
         if (iconImage != null)
@@ -252,38 +466,50 @@ public class RewardPanel : BasePanel
         sepObj.GetComponent<RectTransform>().sizeDelta = new Vector2(ContentWidth, 32f);
         var sepText = sepObj.AddComponent<TextMeshProUGUI>();
         sepText.font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
-        sepText.text = "选择一个附魔:";
-        sepText.fontSize = 28;
-        sepText.color = Color.white;
+        sepText.text = "选择一项附魔";
+        sepText.fontSize = 24;
+        sepText.color = new Color32(222, 200, 149, 255);
         sepText.alignment = TextAlignmentOptions.Center;
-        sepText.margin = new Vector4(0, 10, 0, 5);
+        sepText.margin = Vector4.zero;
 
-        // 创建横向容器放三个附魔按钮
+        // 所有选项保持单行，面板随选项数量加宽。
         var horizObj = new GameObject("EnchantmentHorizontalContainer", typeof(RectTransform));
         horizObj.transform.SetParent(rewardContainer, false);
         var hRt = horizObj.GetComponent<RectTransform>();
-        float rowHeight = GetRewardRowHeight();
-        hRt.sizeDelta = new Vector2(ContentWidth, rowHeight);
-        var hLayout = horizObj.AddComponent<HorizontalLayoutGroup>();
-        hLayout.spacing = 250;
-        // 顶部对齐：按钮贴行顶，牌面下方的附魔说明才能完整落在行高内
-        hLayout.childAlignment = TextAnchor.UpperCenter;
-        hLayout.childControlWidth = true;
-        hLayout.childControlHeight = true;
-        hLayout.childForceExpandWidth = true;
-        hLayout.childForceExpandHeight = true;
-        var fitter = horizObj.AddComponent<ContentSizeFitter>();
-        fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        float rowHeight = 422f;
+        int columns = Mathf.Max(1, options.Count);
+        hRt.sizeDelta = new Vector2(contentWidth, rowHeight + 24f);
+        var grid = horizObj.AddComponent<GridLayoutGroup>();
+        grid.cellSize = new Vector2(276, rowHeight);
+        grid.spacing = new Vector2(24, 24);
+        grid.padding = new RectOffset(12, 12, 12, 12);
+        grid.childAlignment = TextAnchor.UpperCenter;
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+        grid.constraintCount = columns;
 
         foreach (var opt in options)
         {
-            var btnObj = Instantiate(rewardButtonPrefab, horizObj.transform);
+            var cell = new GameObject("ChoiceCell", typeof(RectTransform));
+            cell.transform.SetParent(horizObj.transform, false);
+            var btnObj = Instantiate(rewardButtonPrefab, cell.transform);
             var btn = btnObj.GetComponent<Button>();
+            Place((RectTransform)btnObj.transform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(276, rowHeight));
+            var mount = btnObj.GetComponent<Image>() ?? btnObj.AddComponent<Image>();
+            Skin(mount, choiceSkin);
+            btn.targetGraphic = mount;
+            var colors = btn.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.12f, 1.12f, 1.12f);
+            colors.pressedColor = new Color(0.75f, 0.72f, 0.65f);
+            btn.colors = colors;
+            btnObj.AddComponent<RewardChoiceFeedback>();
 
             // 设置卡牌图片
             var artworkImage = btnObj.transform.Find("ArtworkImage")?.GetComponent<Image>();
             if (artworkImage != null)
             {
+                Place(artworkImage.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -150), new Vector2(138, 184));
+                artworkImage.preserveAspect = true;
                 var card = ParseCardKey(opt.cardKey);
                 if (card.HasValue)
                 {
@@ -305,7 +531,15 @@ public class RewardPanel : BasePanel
             var enchantmentText = btnObj.transform.Find("EnchantmentText")?.GetComponent<TextMeshProUGUI>();
             if (enchantmentText != null && ench != null)
             {
-                enchantmentText.text = $"<color=#FFD700>{ench.name}</color>\n<size=70%>{ench.description}</size>";
+                Place(enchantmentText.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 106), new Vector2(212, 148));
+                enchantmentText.text = $"<b>{ench.name}</b>\n<size=80%>{ench.description}</size>";
+                enchantmentText.color = new Color32(58, 43, 40, 255);
+                enchantmentText.enableAutoSizing = true;
+                enchantmentText.fontSizeMin = 17;
+                enchantmentText.fontSizeMax = 25;
+                enchantmentText.alignment = TextAlignmentOptions.Top;
+                enchantmentText.overflowMode = TextOverflowModes.Ellipsis;
+                enchantmentText.raycastTarget = false;
             }
 
             var optData = opt;
@@ -342,6 +576,7 @@ public class RewardPanel : BasePanel
     {
         // 将选中的附魔加入奖励
         currentReward.enchantmentOptions = selectedEnchantments;
+        TooltipManager.Instance?.Hide();
         Hide();
         onRewardConfirmed?.Invoke(currentReward);
     }

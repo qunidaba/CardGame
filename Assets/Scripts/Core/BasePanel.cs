@@ -13,6 +13,7 @@ public abstract class BasePanel : MonoBehaviour
     protected virtual void Awake()
     {
         panelRoot = gameObject;
+        CurrencyUI.Initialize();
     }
 
     /// <summary>

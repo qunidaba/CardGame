@@ -1,0 +1,19 @@
+{
+  "tool": "built-in image_gen",
+  "assets": [
+    {
+      "path": "Assets/GameRes/Battle/ShopCabinet.png",
+      "prompt": "Use case: stylized-concept. ONE production game UI SHOP PANEL asset for a PIXEL ART fantasy traveling merchant stall, square canvas. Distinctive chunky walnut timber cabinet frame with visible simple plank joins, old brass corner braces and rivets, narrow striped faded burgundy canvas valance attached along TOP EDGE only, tiny hanging brass coin charms at top corners. Quiet charcoal-teal fabric backing filling entire interior with ONE flat opaque color RGB(22,30,29), NO stains, gradient, texture or shadow on the central reading area. All wood, brass and cloth decoration confined to outer10percent, central80percent completely empty flat solid for UI. Front-facing flat UI cabinet, NOT a scene or mockup; no shelves dividing center, no products, characters, lettering or text. Actual transparent alpha outside cabinet silhouette. Crisp chunky 64x64-inspired pixel art, restrained earthy colors, warm highlights. Square cabinet occupies96percentcanvas. No text, numbers, background or glow. Ready for nine-slice stretching, corners stay compact and middle edges are regular and straight."
+    },
+    {
+      "path": "Assets/GameRes/Battle/ShopTray.png",
+      "prompt": "ONE production pixel-art UI asset: SQUARE MERCHANT DISPLAY TRAY for a fantasy RPG shop item icon. Distinct walnut wood shallow tray with small brass screw corner brackets, dark plum felt lining fully OPAQUE inside, narrow raised wooden rim and tiny brass price-label clip centered on BOTTOM rim. Center75percent is perfectly flat single dark-plum color RGB(39,28,39), no texture, no stains or shadow gradients, no item inside. Designed to display relic/potion icon on top. Crisp chunky pixel-art clusters, warm walnut brown and old brass palette. Frame occupies96percent square canvas, actual transparent RGBA outside tray silhouette. All decorations outer12percent, uncluttered center, no text, labels, symbols or mockups. One tray only, front facing flat orthographic."
+    },
+    {
+      "path": "Assets/GameRes/Battle/ShopPriceTag.png",
+      "prompt": "ONE horizontal production pixel-art UI SHOP PURCHASE BUTTON / merchant price tag. Wide3:1canvas. Warm cream parchment tag on a thin dark leather backing, small punched brass eyelet on far LEFT tied with a short knotted burgundy cord, RIGHT end clipped angled like a physical merchandise tag. Entire center blank and flat opaque warm cream for DARK text, no writing, stamps, coins or icons in center. Sparse tiny paper edge chips, restrained 6color palette, crisp chunky pixel art, not a combat button, not an ornate menu nameplate. All ornament in outer12percentwidth, center76percent plain and horizontally stretchable via9slice. Actual transparent alpha outside tag silhouette. Main tag fills x3..97percent,y15..85percent. No background, no shadows, no mockup, no text or numbers. One tag only."
+    }
+  ],
+  "integration": "ShopPanel.EnsureSkins",
+  "importPreparation": "Flat opaque center fill for cabinet and tray; nine-slice sprite borders; tag crops transparent margins."
+}

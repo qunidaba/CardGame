@@ -25,6 +25,8 @@ public class ShopPanel : BasePanel
     private InventoryBar inventoryBar;
     private ScrollRect productScroll;
     private static Sprite panelSkin, rowSkin, buttonSkin, slotSkin;
+    private static Sprite priceSkin, footerSkin;
+    private static readonly Dictionary<Sprite, Sprite> grayIcons = new Dictionary<Sprite, Sprite>();
 
     public void ShowShop(ShopInventory inv, RunData rd, RelicSystem rs, Action onClose, Action onChanged = null)
     {
@@ -36,6 +38,7 @@ public class ShopPanel : BasePanel
         shopSystem = new ShopSystem();
 
         EnsureBuilt();
+        ChapterBackgroundUI.Apply(transform, runData?.actId ?? 1);
         Refresh();
         Show();
         Canvas.ForceUpdateCanvases();
@@ -46,7 +49,7 @@ public class ShopPanel : BasePanel
     {
         if (runData == null || inventory == null) return;
 
-        goldText.text = $"金币：{runData.Gold}";
+        CurrencyUI.Set(goldText, $"金币：{runData.Gold}");
         inventoryBar?.Refresh();
 
         for (int i = content.childCount - 1; i >= 0; i--)
@@ -174,7 +177,7 @@ public class ShopPanel : BasePanel
         var img = slot.GetComponent<Image>();
         img.sprite = slotSkin;
         img.type = Image.Type.Sliced;
-        img.pixelsPerUnitMultiplier = 0.5f;
+        img.pixelsPerUnitMultiplier = 10f;
         img.color = Color.white;
 
         bool canBuy = !e.sold && runData.Gold >= e.price;
@@ -205,10 +208,10 @@ public class ShopPanel : BasePanel
             irt.anchoredPosition = Vector2.zero;
             irt.sizeDelta = new Vector2(92f, 92f);
             var iimg = iconGo.GetComponent<Image>();
-            iimg.sprite = sprite;
+            iimg.sprite = canBuy ? sprite : GrayscaleIcon(sprite);
             iimg.preserveAspect = true;
             iimg.raycastTarget = false;
-            iimg.color = new Color(1, 1, 1, e.sold ? 0.25f : 1f);
+            iimg.color = new Color(1, 1, 1, e.sold ? 0.45f : 1f);
         }
         else
         {
@@ -229,14 +232,23 @@ public class ShopPanel : BasePanel
         nrtLabel.anchoredPosition = new Vector2(0, 34);
         nrtLabel.sizeDelta = new Vector2(160, 26);
         nameLabel.enableAutoSizing = true; nameLabel.fontSizeMin = 14; nameLabel.fontSizeMax = 18;
-        var priceText = MakeText(item.transform, e.sold ? "已售出" : canBuy ? $"{e.price} 金" : $"{e.price} 金 · 不足", 18f, TextAlignmentOptions.Center, 160f);
+        var priceTag = new GameObject("PriceTag", typeof(RectTransform), typeof(Image));
+        priceTag.transform.SetParent(item.transform, false);
+        var tagRt = priceTag.GetComponent<RectTransform>();
+        tagRt.anchorMin = tagRt.anchorMax = new Vector2(0.5f, 0);
+        tagRt.pivot = new Vector2(0.5f, 0);
+        tagRt.anchoredPosition = Vector2.zero; tagRt.sizeDelta = new Vector2(160, 28);
+        var tagImage = priceTag.GetComponent<Image>();
+        tagImage.sprite = priceSkin; tagImage.type = Image.Type.Sliced;
+        tagImage.pixelsPerUnitMultiplier = 20f; tagImage.raycastTarget = false;
+        var priceText = MakeText(item.transform, e.sold ? "已售出" : canBuy ? $"{e.price} 金" : $"{e.price} 金 · 不足", 17f, TextAlignmentOptions.Center, 160f);
         var prt = priceText.rectTransform;
         prt.anchorMin = new Vector2(0.5f, 0f);
         prt.anchorMax = new Vector2(0.5f, 0f);
         prt.pivot = new Vector2(0.5f, 0f);
         prt.anchoredPosition = Vector2.zero;
         prt.sizeDelta = new Vector2(160f, 28f);
-        priceText.color = e.sold ? new Color(0.55f, 0.55f, 0.6f) : canBuy ? new Color(1f, 0.82f, 0.4f) : new Color(0.9f, 0.53f, 0.49f);
+        priceText.color = e.sold ? new Color(0.58f, 0.55f, 0.48f) : canBuy ? new Color(1f, 0.85f, 0.51f) : new Color(1f, 0.61f, 0.52f);
         if (e.sold)
         {
             var sold = MakeText(slot.transform, "已售出", 22, TextAlignmentOptions.Center, 130);
@@ -343,7 +355,7 @@ public class ShopPanel : BasePanel
         go.GetComponent<LayoutElement>().preferredHeight = 94;
         var background = go.GetComponent<Image>();
         background.sprite = rowSkin; background.type = Image.Type.Sliced;
-        background.pixelsPerUnitMultiplier = 0.5f; background.raycastTarget = false;
+        background.pixelsPerUnitMultiplier = 10f; background.raycastTarget = false;
         var hlg = go.GetComponent<HorizontalLayoutGroup>();
         hlg.spacing = 12;
         hlg.padding = new RectOffset(16, 16, 8, 8);
@@ -365,7 +377,7 @@ public class ShopPanel : BasePanel
         t.fontSize = size;
         t.alignment = align;
         t.color = Color.white;
-        t.text = text;
+        CurrencyUI.Set(t, text);
         t.raycastTarget = false;
         t.enableWordWrapping = true;
         t.color = new Color(0.9f, 0.87f, 0.81f);
@@ -375,7 +387,7 @@ public class ShopPanel : BasePanel
         return t;
     }
 
-    private Button MakeButton(Transform parent, string label, float width, Action onClick)
+    private Button MakeButton(Transform parent, string label, float width, Action onClick, int style = 0)
     {
         var font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
         var go = new GameObject("Btn", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -385,9 +397,9 @@ public class ShopPanel : BasePanel
         layout.preferredWidth = width; layout.preferredHeight = 64;
 
         var img = go.GetComponent<Image>();
-        img.sprite = buttonSkin;
+        img.sprite = style == 0 ? buttonSkin : footerSkin;
         img.type = Image.Type.Sliced;
-        img.pixelsPerUnitMultiplier = 0.5f;
+        img.pixelsPerUnitMultiplier = style == 0 ? 12f : 10f;
         img.color = Color.white;
         var btn = go.GetComponent<Button>();
         btn.targetGraphic = img;
@@ -404,9 +416,11 @@ public class ShopPanel : BasePanel
         var trt = t.rectTransform;
         trt.anchorMin = Vector2.zero;
         trt.anchorMax = Vector2.one;
-        trt.offsetMin = new Vector2(10, 5);
-        trt.offsetMax = new Vector2(-10, -5);
+        trt.offsetMin = new Vector2(style == 0 ? 44 : 18, 5);
+        trt.offsetMax = new Vector2(style == 0 ? -25 : -18, -5);
         t.fontStyle = FontStyles.Bold;
+        t.color = style == 0 ? new Color(0.24f, 0.14f, 0.1f) : new Color(1f, 0.9f, 0.7f);
+        t.enableAutoSizing = true; t.fontSizeMin = 16; t.fontSizeMax = 20;
         return btn;
     }
 
@@ -422,15 +436,8 @@ public class ShopPanel : BasePanel
 
         var overlay = gameObject.GetComponent<Image>();
         if (overlay == null) overlay = gameObject.AddComponent<Image>();
-        // 背景和战斗面板一致：同一张 BackGround 图
-        var bgSprite = Res.Load<Sprite>("BackGrounds/BackGround");
-        if (bgSprite != null)
-        {
-            overlay.sprite = bgSprite;
-            overlay.type = Image.Type.Simple;
-            overlay.preserveAspect = false;
-        }
-        overlay.color = Color.white;
+        overlay.sprite = null;
+        overlay.color = Color.black;
         overlay.raycastTarget = true;
 
         var rootRt = gameObject.GetComponent<RectTransform>();
@@ -442,7 +449,7 @@ public class ShopPanel : BasePanel
             rootRt.offsetMax = Vector2.zero;
         }
 
-        var card = new GameObject("ShopCard", typeof(RectTransform), typeof(Image));
+        var card = new GameObject("ShopCard", typeof(RectTransform));
         card.transform.SetParent(transform, false);
         var crt = card.GetComponent<RectTransform>();
         crt.anchorMin = new Vector2(0.5f, 0.5f);
@@ -450,46 +457,54 @@ public class ShopPanel : BasePanel
         crt.pivot = new Vector2(0.5f, 0.5f);
         crt.sizeDelta = new Vector2(1060, 840);
         crt.anchoredPosition = new Vector2(180f, -20f);
-        var cardImage = card.GetComponent<Image>();
+        // 底色铺到木框内侧，框架素材中的透明区域也不会透出章节背景。
+        var backing = new GameObject("Interior", typeof(RectTransform), typeof(Image));
+        backing.transform.SetParent(card.transform, false);
+        var backingRt = backing.GetComponent<RectTransform>();
+        backingRt.anchorMin = Vector2.zero;
+        backingRt.anchorMax = Vector2.one;
+        backingRt.offsetMin = new Vector2(24f, 24f);
+        backingRt.offsetMax = new Vector2(-24f, -24f);
+        var backingImage = backing.GetComponent<Image>();
+        backingImage.color = new Color32(22, 30, 29, 255);
+        backingImage.raycastTarget = false;
+
+        var frame = new GameObject("Frame", typeof(RectTransform), typeof(Image));
+        frame.transform.SetParent(card.transform, false);
+        var frameRt = frame.GetComponent<RectTransform>();
+        frameRt.anchorMin = Vector2.zero;
+        frameRt.anchorMax = Vector2.one;
+        frameRt.offsetMin = frameRt.offsetMax = Vector2.zero;
+        var cardImage = frame.GetComponent<Image>();
         cardImage.sprite = panelSkin; cardImage.type = Image.Type.Sliced;
-        cardImage.pixelsPerUnitMultiplier = 0.5f; cardImage.color = Color.white;
+        cardImage.pixelsPerUnitMultiplier = 4f; cardImage.color = Color.white;
 
         var title = MakeText(card.transform, "旅途商行", 40, TextAlignmentOptions.Left, 700);
         title.rectTransform.anchorMin = title.rectTransform.anchorMax = new Vector2(0, 1);
         title.rectTransform.pivot = new Vector2(0, 1);
-        title.rectTransform.anchoredPosition = new Vector2(40, -30);
+        title.rectTransform.anchoredPosition = new Vector2(64, -68);
         title.rectTransform.sizeDelta = new Vector2(600, 54);
         title.fontStyle = FontStyles.Bold; title.characterSpacing = 5;
         title.color = new Color(0.96f, 0.82f, 0.55f);
         var subtitle = MakeText(card.transform, "附魔工坊  /  遗物珍藏  /  随身药剂", 19, TextAlignmentOptions.Left, 600);
         subtitle.rectTransform.anchorMin = subtitle.rectTransform.anchorMax = new Vector2(0, 1);
         subtitle.rectTransform.pivot = new Vector2(0, 1);
-        subtitle.rectTransform.anchoredPosition = new Vector2(43, -88);
+        subtitle.rectTransform.anchoredPosition = new Vector2(67, -124);
         subtitle.rectTransform.sizeDelta = new Vector2(600, 30);
         subtitle.color = new Color(0.65f, 0.59f, 0.48f);
 
-        var purse = new GameObject("GoldBadge", typeof(RectTransform), typeof(Image));
-        purse.transform.SetParent(card.transform, false);
-        var purseRt = purse.GetComponent<RectTransform>();
-        purseRt.anchorMin = purseRt.anchorMax = new Vector2(1, 1);
-        purseRt.pivot = new Vector2(1, 1);
-        purseRt.anchoredPosition = new Vector2(-40, -38);
-        purseRt.sizeDelta = new Vector2(260, 54);
-        var purseImage = purse.GetComponent<Image>();
-        purseImage.sprite = buttonSkin; purseImage.type = Image.Type.Sliced;
-        purseImage.pixelsPerUnitMultiplier = 0.5f; purseImage.raycastTarget = false;
         goldText = MakeText(card.transform, "", 26, TextAlignmentOptions.Center, 700);
         goldText.rectTransform.anchorMin = goldText.rectTransform.anchorMax = new Vector2(1, 1);
         goldText.rectTransform.pivot = new Vector2(1, 1);
-        goldText.rectTransform.anchoredPosition = new Vector2(-40, -38);
+        goldText.rectTransform.anchoredPosition = new Vector2(-64, -80);
         goldText.rectTransform.sizeDelta = new Vector2(260, 54);
-        goldText.color = new Color(1f, 0.85f, 0.4f);
+        goldText.color = new Color(1f, 0.85f, 0.49f);
 
         var scrollGo = new GameObject("Products", typeof(RectTransform), typeof(ScrollRect));
         scrollGo.transform.SetParent(card.transform, false);
         var scrollRt = scrollGo.GetComponent<RectTransform>();
         scrollRt.anchorMin = Vector2.zero; scrollRt.anchorMax = Vector2.one;
-        scrollRt.offsetMin = new Vector2(32, 108); scrollRt.offsetMax = new Vector2(-32, -140);
+        scrollRt.offsetMin = new Vector2(60, 126); scrollRt.offsetMax = new Vector2(-60, -184);
         var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
         viewport.transform.SetParent(scrollGo.transform, false);
         var vpRt = viewport.GetComponent<RectTransform>();
@@ -544,21 +559,21 @@ public class ShopPanel : BasePanel
         var footerRt = footer.GetComponent<RectTransform>();
         footerRt.anchorMin = footerRt.anchorMax = new Vector2(0.5f, 0);
         footerRt.pivot = new Vector2(0.5f, 0);
-        footerRt.anchoredPosition = new Vector2(0, 24);
-        footerRt.sizeDelta = new Vector2(980, 60);
+        footerRt.anchoredPosition = new Vector2(0, 40);
+        footerRt.sizeDelta = new Vector2(920, 60);
         var footerLayout = footer.GetComponent<HorizontalLayoutGroup>();
         footerLayout.spacing = 18; footerLayout.childAlignment = TextAnchor.MiddleRight;
         footerLayout.childControlWidth = false; footerLayout.childControlHeight = true;
         footerLayout.childForceExpandWidth = footerLayout.childForceExpandHeight = false;
-        MakeButton(footer.transform, "查看牌组附魔", 210, () => UIManager.Instance?.ShowPanel<CardPickerPanel>()?.ShowViewer("牌组附魔", null));
+        MakeButton(footer.transform, "查看牌组附魔", 210, () => UIManager.Instance?.ShowPanel<CardPickerPanel>()?.ShowViewer("牌组附魔", null), 1);
         MakeButton(footer.transform, "离开商店", 190, () =>
         {
             var cb = onCloseCb; onCloseCb = null; Hide(); cb?.Invoke();
-        });
+        }, 1);
         var hint = MakeText(card.transform, "滚动浏览商品 · 悬停图标查看详情", 17, TextAlignmentOptions.Left, 500);
         hint.rectTransform.anchorMin = hint.rectTransform.anchorMax = new Vector2(0, 0);
         hint.rectTransform.pivot = new Vector2(0, 0);
-        hint.rectTransform.anchoredPosition = new Vector2(42, 38);
+        hint.rectTransform.anchoredPosition = new Vector2(64, 54);
         hint.rectTransform.sizeDelta = new Vector2(480, 30);
         hint.color = new Color(0.65f, 0.59f, 0.48f);
 
@@ -569,35 +584,65 @@ public class ShopPanel : BasePanel
     private static void EnsureSkins()
     {
         if (panelSkin != null) return;
-        panelSkin = MakePlate(new Color32(28, 24, 28, 255), new Color32(155, 116, 64, 255), true);
-        rowSkin = MakePlate(new Color32(39, 32, 34, 255), new Color32(82, 65, 52, 255), false);
-        buttonSkin = MakePlate(new Color32(74, 49, 33, 255), new Color32(174, 127, 65, 255), true);
-        slotSkin = MakePlate(new Color32(32, 29, 35, 255), new Color32(132, 104, 68, 255), true);
+        panelSkin = LoadShopSkin("ShopCabinet");
+        rowSkin = LoadShopSkin("ShopClothRow");
+        buttonSkin = LoadShopSkin("ShopPriceTag");
+        slotSkin = LoadShopSkin("ShopTray");
+        priceSkin = LoadShopSkin("ShopBronzePrice");
+        footerSkin = LoadShopSkin("ShopFooterButton");
     }
 
-    // 纯色底与细铜边直接绘制，九宫格缩放保持边框粗细一致。
-    private static Sprite MakePlate(Color fill, Color rim, bool corners)
+    private static Sprite LoadShopSkin(string name)
     {
-        var texture = new Texture2D(32, 32, TextureFormat.RGBA32, false);
-        texture.filterMode = FilterMode.Point;
-        texture.wrapMode = TextureWrapMode.Clamp;
-        var pixels = new Color[32 * 32];
-        for (int y = 0; y < 32; y++)
-        for (int x = 0; x < 32; x++)
+        var all = Res.LoadAll<Sprite>("Battle/" + name);
+        return all != null && all.Length > 0 ? all[0] : null;
+    }
+
+    // 单独缓存灰度缩略图，不修改原素材；兼容未开启 Read/Write 的图标。
+    private static Sprite GrayscaleIcon(Sprite source)
+    {
+        if (grayIcons.TryGetValue(source, out var cached)) return cached;
+        var rect = source.textureRect;
+        float scale = Mathf.Min(1f, 128f / Mathf.Max(rect.width, rect.height));
+        int width = Mathf.Max(1, Mathf.RoundToInt(rect.width * scale));
+        int height = Mathf.Max(1, Mathf.RoundToInt(rect.height * scale));
+        var target = RenderTexture.GetTemporary(width, height, 0, RenderTextureFormat.ARGB32);
+        target.filterMode = FilterMode.Point;
+        var previous = RenderTexture.active;
+        Texture2D texture = null;
+        try
         {
-            int edge = Mathf.Min(Mathf.Min(x, 31 - x), Mathf.Min(y, 31 - y));
-            bool corner = (x < 4 || x > 27) && (y < 4 || y > 27);
-            Color color = fill;
-            if (edge == 0) color = new Color(0.07f, 0.05f, 0.06f);
-            else if (edge == 1) color = rim;
-            else if (edge == 2) color = Color.Lerp(fill, rim, 0.18f);
-            if (corners && corner && edge == 3) color = Color.Lerp(rim, Color.white, 0.25f);
-            color.a = 1f;
-            pixels[y * 32 + x] = color;
+            Graphics.Blit(source.texture, target,
+                new Vector2(rect.width / source.texture.width, rect.height / source.texture.height),
+                new Vector2(rect.x / source.texture.width, rect.y / source.texture.height));
+            RenderTexture.active = target;
+            texture = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            texture.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            var pixels = texture.GetPixels32();
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                byte gray = (byte)((pixels[i].r * 77 + pixels[i].g * 150 + pixels[i].b * 29) >> 8);
+                pixels[i] = new Color32(gray, gray, gray, pixels[i].a);
+            }
+            texture.SetPixels32(pixels);
+            texture.filterMode = FilterMode.Point;
+            texture.wrapMode = TextureWrapMode.Clamp;
+            texture.Apply(false, true);
+            var sprite = Sprite.Create(texture, new Rect(0, 0, width, height), Vector2.one * 0.5f, 100f);
+            sprite.name = source.name + "_Unavailable";
+            grayIcons[source] = sprite;
+            return sprite;
         }
-        texture.SetPixels(pixels); texture.Apply(false, true);
-        return Sprite.Create(texture, new Rect(0, 0, 32, 32), Vector2.one * 0.5f,
-            100f, 0, SpriteMeshType.FullRect, new Vector4(5, 5, 5, 5));
+        catch
+        {
+            if (texture != null) Destroy(texture);
+            throw;
+        }
+        finally
+        {
+            RenderTexture.active = previous;
+            RenderTexture.ReleaseTemporary(target);
+        }
     }
 
     private static string SuitSymbol(Suit s)

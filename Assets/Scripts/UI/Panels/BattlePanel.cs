@@ -1107,8 +1107,7 @@ public partial class BattlePanel : BasePanel
     private void ApplyChapterBackground()
     {
         int actId = battleManager.GetRunData()?.actId ?? 1;
-        string key = actId == 2 ? "BackGrounds/DarkCavern" : "BackGrounds/Wilderness";
-        var sprite = Res.Load<Sprite>(key);
+        var sprite = ChapterBackgroundUI.Load(actId);
         if (sprite == null) return;
 
         if (backgroundImage == null)
@@ -1725,7 +1724,7 @@ private void OnEnemyTurnStart()
 
         RefreshPileCounts();
 
-        goldText.text = $"金币: {runData.Gold}";
+        CurrencyUI.Set(goldText, $"金币: {runData.Gold}");
         RefreshRelics();
         RefreshPotions();
         RefreshHandCards();

@@ -1,0 +1,22 @@
+{
+  "tool": "built-in image_gen",
+  "assets": [
+    {
+      "path": "Assets/GameRes/Battle/ShopBronzePrice.png",
+      "prompt": "ONE pixel-art SHOP PRICE INFORMATION PLAQUE, a wide3:1 isolated blank bronze metal nameplate, NOT a button and NOT a paper tag. Dark aged bronze flat opaque center for light price text, thin brushed antique-gold rim, tiny round rivets near each end, shallow clipped corners. No rope, cloth, large ornaments, symbols, coin, lettering or numbers. Entirecenter80percent clear and uniformly dark warm bronze. Crisp chunky pixel art matching a walnut merchant cabinet. Plaque fills x3..97percent,y20..80percent, actual transparent alpha outside silhouette, no background, no shadow or mockup. Flat front view, symmetric, minimal, suitable for160x28 UI price label."
+    },
+    {
+      "path": "Assets/GameRes/Battle/ShopWallet.png",
+      "prompt": "ONE production pixel-art UI MONEY BALANCE DISPLAY, wide3:1 canvas. A compact dark chestnut LEATHER wallet counter strip with softly stepped rounded corners, visible tan dashed stitching inset from edge, small antique GOLD COIN embossed on farLEFT. Right75percent is completely blank uniform dark leather for bright currency text. Passive information display, not a button; no paper tag, no rope, no riveted metal border, no wood. Chunky crisp pixelart matching traveling walnut merchant shop. Main strip fillsx3..97percent,y18..82percent. Opaque filled inside, real transparent alpha outside. No text, numbers, symbols except simple blank coin relief, no background or shadow. All decorative details in outer12percent for nine-slice stretching; center flat and clear."
+    },
+    {
+      "path": "Assets/GameRes/Battle/ShopFooterButton.png",
+      "prompt": "ONE horizontal production pixel-art fantasy shop FOOTER ACTION BUTTON skin, wide3:1canvas. Walnut wooden signboard with irregular clipped ends, small old brass corner nails, a narrow deep desaturated green painted inlay filling the center for light Chinese label. Distinct flat timber sign silhouette, no paper tag, no rope, no coin, no arrow or icons, no text or numbers. Center80percent blank and clear, detailed endcaps confined outer10percent so it can stretch as a9slice. Matching traveling merchant cabinet, wood grains only on rim, calm flat dark-green interior. Crisp restrained pixel art, actual transparent alpha outside, button fills x3..97percent,y20..80percent. No background, shadow or mockup. This same button will be used for both view deck and leave shop."
+    },
+    {
+      "path": "Assets/GameRes/Battle/ShopClothRow.png",
+      "prompt": "ONE production pixel-art UI ENCHANTMENT INFORMATION ROW background for a traveling merchant shop, wide3:1 canvas. Dark charcoal-violet cloth rectangle held by slim plain leather side tabs and tiny bronze corner pins, subtle stitched thin outline. Calm opaque flat dark charcoal center for dense bright text and two overlay purchase buttons. Very restrained decoration, no big symbols or sigils, no paper, no wood frame, no coin, no text or numbers. All details outer8percent; center84percent blank flat and stretchable by9slice. Crisp chunky pixel art, actual transparent alpha outside row silhouette, row fillsx3..97percent,y15..85percent. No background, fog, blur or mockup. This is a passive content strip, not a button."
+    }
+  ],
+  "integration": "ShopPanel; same footer skin for both actions; grayscale cached from original icon when !canBuy"
+}
