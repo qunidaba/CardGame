@@ -15,6 +15,7 @@ using Roguelike.Data;
 public class DiscardPickerPanel : BasePanel
 {
     private TextMeshProUGUI titleText;
+    private TextMeshProUGUI summaryText;
     private Transform grid;
     private Action<CardData> onPick;
     private Action onClose;
@@ -84,7 +85,7 @@ public class DiscardPickerPanel : BasePanel
         crt.anchorMin = new Vector2(0.5f, 0.5f);
         crt.anchorMax = new Vector2(0.5f, 0.5f);
         crt.pivot = new Vector2(0.5f, 0.5f);
-        crt.sizeDelta = new Vector2(1240f, 660f);
+        crt.sizeDelta = new Vector2(1480f, 900f);
         card.GetComponent<Image>().color = new Color(0.12f, 0.12f, 0.16f, 0.99f);
 
         titleText = CreateText(card.transform, "Title", font, 32, TextAlignmentOptions.Center, new Vector2(1160f, 50f));
@@ -92,17 +93,17 @@ public class DiscardPickerPanel : BasePanel
         trt.anchorMin = new Vector2(0.5f, 1f);
         trt.anchorMax = new Vector2(0.5f, 1f);
         trt.pivot = new Vector2(0.5f, 1f);
-        trt.anchoredPosition = new Vector2(0f, -20f);
+        trt.anchoredPosition = new Vector2(0f, -24f);
+        titleText.rectTransform.sizeDelta = new Vector2(1000, 50);
 
         // 滚动区域（牌多时不会溢出）
         var scrollGo = new GameObject("Scroll", typeof(RectTransform), typeof(ScrollRect));
         scrollGo.transform.SetParent(card.transform, false);
         var srt = scrollGo.GetComponent<RectTransform>();
-        srt.anchorMin = new Vector2(0.5f, 0.5f);
-        srt.anchorMax = new Vector2(0.5f, 0.5f);
-        srt.pivot = new Vector2(0.5f, 0.5f);
-        srt.sizeDelta = new Vector2(1180f, 510f);
-        srt.anchoredPosition = new Vector2(0f, 15f);
+        srt.anchorMin = srt.anchorMax = new Vector2(0.5f, 1f);
+        srt.pivot = new Vector2(0.5f, 1f);
+        srt.sizeDelta = new Vector2(1316f, 580f);
+        srt.anchoredPosition = new Vector2(26f, -154f);
 
         var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
         viewport.transform.SetParent(scrollGo.transform, false);
@@ -124,9 +125,9 @@ public class DiscardPickerPanel : BasePanel
         grt.offsetMin = Vector2.zero;
         grt.offsetMax = Vector2.zero;
         var glg = gridGo.GetComponent<GridLayoutGroup>();
-        glg.cellSize = new Vector2(84f, 118f);
-        glg.spacing = new Vector2(6f, 6f);
-        glg.padding = new RectOffset(8, 8, 8, 8);
+        glg.cellSize = new Vector2(92f, 136f);
+        glg.spacing = new Vector2(10f, 12f);
+        glg.padding = new RectOffset(0, 0, 0, 0);
         glg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         glg.constraintCount = 13;
         glg.childAlignment = TextAnchor.UpperCenter;
@@ -169,6 +170,11 @@ public class DiscardPickerPanel : BasePanel
         clrt.offsetMax = Vector2.zero;
         clabel.text = "关闭";
         closeGo.SetActive(false);
+        CardViewerTheme.Board(card, 2);
+        BattlePanelTheme.Button(closeButton, 2);
+        CardViewerTheme.Scrollbar(scrollRect);
+        summaryText = CardViewerTheme.Text(card.transform, "Summary", 20, TextAlignmentOptions.Center);
+        BattlePanelTheme.Place(summaryText.rectTransform, new Vector2(0.5f, 0), new Vector2(26, 116), new Vector2(1200, 36));
     }
 
     private static readonly Suit[] SuitOrder = { Suit.Spade, Suit.Heart, Suit.Club, Suit.Diamond };
@@ -176,9 +182,14 @@ public class DiscardPickerPanel : BasePanel
     private void BuildGrid(List<CardData> cards)
     {
         for (int i = grid.childCount - 1; i >= 0; i--)
+        {
+            grid.GetChild(i).gameObject.SetActive(false);
             Destroy(grid.GetChild(i).gameObject);
+        }
 
-        if (cards == null) return;
+        cards = cards ?? new List<CardData>();
+        int enchanted = cards.FindAll(c => c != null && c.GetEnchantmentNames().Count > 0).Count;
+        summaryText.text = cards.Count == 0 ? "当前牌堆为空" : $"共 {cards.Count} 张牌  ·  {enchanted} 张已附魔  ·  空槽表示该牌不在此牌堆中";
 
         var font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
 
@@ -194,7 +205,7 @@ public class DiscardPickerPanel : BasePanel
                 int idx = pool.FindIndex(c => c != null && c.rank == rank && c.suit == suit);
                 if (idx < 0)
                 {
-                    new GameObject("Empty", typeof(RectTransform)).transform.SetParent(grid, false);
+                    CardViewerTheme.EmptySlot(grid);
                     continue;
                 }
 
@@ -206,7 +217,7 @@ public class DiscardPickerPanel : BasePanel
 
         // 兜底：判定坐标重复 / 越界的牌直接追加，避免漏显示或相互覆盖
         foreach (var c in pool)
-            CreateCell(c, font);
+            if (c != null) CreateCell(c, font);
     }
 
     private void CreateCell(CardData c, TMP_FontAsset font)
@@ -273,6 +284,7 @@ public class DiscardPickerPanel : BasePanel
             label.raycastTarget = false;
             label.enableWordWrapping = false;
         }
+        CardViewerTheme.Cell(btn, names.Count > 0);
     }
 
     private static void ShowDetail(CardData c)

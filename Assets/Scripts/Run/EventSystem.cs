@@ -331,10 +331,15 @@ namespace Roguelike
         {
             var outcome = new EventOutcome();
             if (option == null || option.results == null) return outcome;
+            int goldBefore = runData.Gold;
+            var relicsBefore = new List<int>(runData.RelicIds);
+            var potionsBefore = new List<int>(runData.PotionIds);
+            var enchantsBefore = JourneyLootRecord.CopyEnchantments(runData.cardEnchantmentIds);
 
             for (int i = 0; i < option.results.Count; i++)
                 ExecuteResult(option.results[i], runData, relicSystem, outcome, ctx, option, i);
 
+            RecordOutcome(runData, outcome, goldBefore, relicsBefore, potionsBefore, enchantsBefore);
             return outcome;
         }
 
@@ -343,11 +348,32 @@ namespace Roguelike
         {
             var outcome = new EventOutcome();
             if (results == null) return outcome;
+            int goldBefore = runData.Gold;
+            var relicsBefore = new List<int>(runData.RelicIds);
+            var potionsBefore = new List<int>(runData.PotionIds);
+            var enchantsBefore = JourneyLootRecord.CopyEnchantments(runData.cardEnchantmentIds);
 
             for (int i = 0; i < results.Count; i++)
                 ExecuteResult(results[i], runData, relicSystem, outcome, null, null, i);
 
+            RecordOutcome(runData, outcome, goldBefore, relicsBefore, potionsBefore, enchantsBefore);
             return outcome;
+        }
+
+        private static void RecordOutcome(RunData run, EventOutcome outcome, int goldBefore,
+            List<int> relicsBefore, List<int> potionsBefore, Dictionary<string, List<int>> enchantsBefore)
+        {
+            // 空记录也标记该类奖励已经结算，旧文本中的预告不再被当作掉落。
+            foreach (string kind in new[] { "gold", "relic", "potion", "enchantment" })
+                run.LogBattle(JourneyLootRecord.Encode(kind, amount: 0));
+            int gold = run.Gold - goldBefore;
+            if (gold != 0) run.LogBattle(JourneyLootRecord.Encode("gold", amount: gold));
+            foreach (int id in run.RelicIds)
+                if (!relicsBefore.Remove(id)) run.LogBattle(JourneyLootRecord.Encode("relic", id));
+            foreach (int id in run.PotionIds)
+                if (!potionsBefore.Remove(id)) run.LogBattle(JourneyLootRecord.Encode("potion", id));
+            foreach (var enchantment in JourneyLootRecord.AddedEnchantments(enchantsBefore, run.cardEnchantmentIds))
+                run.LogBattle(JourneyLootRecord.Encode("enchantment", enchantment.Id, cardKey: enchantment.CardKey));
         }
 
         /// <summary>该事件是否为「拍卖会」类型（含 result.type = Auction）</summary>

@@ -16,13 +16,17 @@ public class CardDetailPanel : BasePanel
     private Transform enchantList;
     private Action onBack;
     private bool built;
+    private ScrollRect detailScroll;
+    private TextMeshProUGUI enchantTitle;
 
-    public void Show(int rank, Suit suit, Action back)
+    public void Show(int rank, Suit suit, Action back, List<string> recordedEnchantments = null)
     {
         onBack = back;
         EnsureBuilt();
-        Refresh(rank, suit);
+        Refresh(rank, suit, recordedEnchantments);
         Show();
+        Canvas.ForceUpdateCanvases();
+        detailScroll.verticalNormalizedPosition = 1f;
     }
 
     private void EnsureBuilt()
@@ -52,8 +56,11 @@ public class CardDetailPanel : BasePanel
         crt.anchorMin = new Vector2(0.5f, 0.5f);
         crt.anchorMax = new Vector2(0.5f, 0.5f);
         crt.pivot = new Vector2(0.5f, 0.5f);
-        crt.sizeDelta = new Vector2(1000f, 640f);
+        crt.sizeDelta = new Vector2(1080f, 740f);
         card.GetComponent<Image>().color = new Color(0.12f, 0.12f, 0.16f, 0.99f);
+        var heading = CardViewerTheme.Text(card.transform, "Title", 34, TextAlignmentOptions.Center);
+        BattlePanelTheme.Place(heading.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -48), new Vector2(700, 50));
+        heading.text = "卡牌详情";
 
         // ===== 左侧：牌面 =====
         var imgGo = new GameObject("CardImage", typeof(RectTransform), typeof(Image));
@@ -62,32 +69,55 @@ public class CardDetailPanel : BasePanel
         irt.anchorMin = new Vector2(0f, 0.5f);
         irt.anchorMax = new Vector2(0f, 0.5f);
         irt.pivot = new Vector2(0f, 0.5f);
-        irt.anchoredPosition = new Vector2(40f, 30f);
-        irt.sizeDelta = new Vector2(300f, 420f);
+        irt.anchoredPosition = new Vector2(66f, 0f);
+        irt.sizeDelta = new Vector2(280f, 392f);
         cardImage = imgGo.GetComponent<Image>();
         cardImage.preserveAspect = true;
         cardImage.raycastTarget = false;
 
         // ===== 右侧：附魔列表 =====
-        var title = CreateText(card.transform, "EnchTitle", font, 28, TextAlignmentOptions.Left, new Vector2(540f, 40f));
+        var title = CreateText(card.transform, "EnchTitle", font, 26, TextAlignmentOptions.Left, new Vector2(570f, 40f));
+        enchantTitle = title;
+        title.color = BattlePanelTheme.Accent(1);
         var trt = title.rectTransform;
         trt.anchorMin = new Vector2(0f, 1f);
         trt.anchorMax = new Vector2(0f, 1f);
         trt.pivot = new Vector2(0f, 1f);
-        trt.anchoredPosition = new Vector2(390f, -30f);
+        trt.anchoredPosition = new Vector2(420f, -104f);
         title.text = "附魔";
 
-        var listGo = new GameObject("EnchantList", typeof(RectTransform), typeof(VerticalLayoutGroup));
-        listGo.transform.SetParent(card.transform, false);
+        var scrollGo = new GameObject("EnchantScroll", typeof(RectTransform), typeof(ScrollRect));
+        scrollGo.transform.SetParent(card.transform, false);
+        var scrollRt = scrollGo.GetComponent<RectTransform>();
+        scrollRt.anchorMin = scrollRt.anchorMax = new Vector2(0, 1);
+        scrollRt.pivot = new Vector2(0, 1);
+        scrollRt.anchoredPosition = new Vector2(420, -156);
+        scrollRt.sizeDelta = new Vector2(600, 450);
+        var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
+        viewport.transform.SetParent(scrollGo.transform, false);
+        var vrt = viewport.GetComponent<RectTransform>();
+        vrt.anchorMin = Vector2.zero; vrt.anchorMax = Vector2.one;
+        vrt.offsetMin = vrt.offsetMax = Vector2.zero;
+        viewport.GetComponent<Image>().color = new Color(0, 0, 0, 0.001f);
+        var listGo = new GameObject("EnchantList", typeof(RectTransform), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
+        listGo.transform.SetParent(viewport.transform, false);
         enchantList = listGo.transform;
         var lrt = listGo.GetComponent<RectTransform>();
-        lrt.anchorMin = new Vector2(0f, 0f);
-        lrt.anchorMax = new Vector2(0f, 1f);
-        lrt.pivot = new Vector2(0f, 1f);
-        lrt.anchoredPosition = new Vector2(390f, -80f);
-        lrt.sizeDelta = new Vector2(570f, 460f);
+        lrt.anchorMin = new Vector2(0f, 1f);
+        lrt.anchorMax = Vector2.one;
+        lrt.pivot = new Vector2(0.5f, 1f);
+        lrt.anchoredPosition = Vector2.zero;
+        lrt.sizeDelta = Vector2.zero;
+        listGo.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        detailScroll = scrollGo.GetComponent<ScrollRect>();
+        detailScroll.viewport = vrt; detailScroll.content = lrt;
+        detailScroll.horizontal = false;
+        detailScroll.movementType = ScrollRect.MovementType.Clamped;
+        detailScroll.scrollSensitivity = 32;
+        CardViewerTheme.Scrollbar(detailScroll);
         var vlg = listGo.GetComponent<VerticalLayoutGroup>();
         vlg.spacing = 12f;
+        vlg.padding = new RectOffset(4, 4, 4, 4);
         vlg.childAlignment = TextAnchor.UpperLeft;
         vlg.childControlWidth = true;
         vlg.childControlHeight = false;
@@ -119,9 +149,11 @@ public class CardDetailPanel : BasePanel
         blrt.offsetMin = Vector2.zero;
         blrt.offsetMax = Vector2.zero;
         blabel.text = "返回";
+        BattlePanelTheme.Panel(card, 1);
+        BattlePanelTheme.Button(btn, 1);
     }
 
-    private void Refresh(int rank, Suit suit)
+    private void Refresh(int rank, Suit suit, List<string> recordedEnchantments)
     {
         var sprite = Res.Load<Sprite>($"Poker/{ResourceName(rank, suit)}");
         if (cardImage != null)
@@ -131,14 +163,17 @@ public class CardDetailPanel : BasePanel
         }
 
         for (int i = enchantList.childCount - 1; i >= 0; i--)
+        {
+            enchantList.GetChild(i).gameObject.SetActive(false);
             Destroy(enchantList.GetChild(i).gameObject);
+        }
 
-        var runData = RunDirector.Instance != null ? RunDirector.Instance.RunData : null;
-        var ids = runData != null ? runData.GetCardEnchantments(rank, suit) : new List<int>();
+        var entries = ResolveEnchantments(rank, suit, recordedEnchantments);
+        enchantTitle.text = $"附魔  ·  {entries.Count}";
 
         var font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
 
-        if (ids == null || ids.Count == 0)
+        if (entries.Count == 0)
         {
             var none = CreateText(enchantList, "None", font, 22, TextAlignmentOptions.Left, new Vector2(560f, 40f));
             none.text = "无附魔";
@@ -146,15 +181,11 @@ public class CardDetailPanel : BasePanel
             return;
         }
 
-        foreach (var id in ids)
+        foreach (var e in entries)
         {
-            var e = ConfigLoader.GetEnchantment(id);
-            if (e == null) continue;
-
             var row = new GameObject("Row", typeof(RectTransform), typeof(Image));
             row.transform.SetParent(enchantList, false);
-            row.GetComponent<Image>().color = new Color(0.18f, 0.19f, 0.25f, 1f);
-            row.GetComponent<Image>().raycastTarget = false;
+            BattlePanelTheme.Surface(row.GetComponent<Image>(), 1);
 
             var rowText = CreateText(row.transform, "Text", font, 21, TextAlignmentOptions.TopLeft, new Vector2(550f, 60f));
             var rrt = rowText.rectTransform;
@@ -162,35 +193,45 @@ public class CardDetailPanel : BasePanel
             rrt.anchorMax = Vector2.one;
             rrt.offsetMin = new Vector2(12f, 8f);
             rrt.offsetMax = new Vector2(-12f, -8f);
-            rowText.text = $"<color=#FFD700>{e.name}</color>（{RarityUtil.Name(e.rarity)}）\n{e.description}";
+            string rarity = string.IsNullOrEmpty(e.rarity) ? "" : $"（{RarityUtil.Name(e.rarity)}）";
+            rowText.text = $"<color=#FFD700>{e.name}</color>{rarity}\n{e.description}";
             rowText.raycastTarget = false;
 
-            // 行高按文字自适应
-            var fitter = row.AddComponent<ContentSizeFitter>();
-            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            // 在固定阅读宽度下按实际文字计算高度，附魔多时滚动查看。
+            float rowHeight = Mathf.Ceil(rowText.GetPreferredValues(rowText.text, 568, Mathf.Infinity).y) + 16;
+            row.GetComponent<RectTransform>().sizeDelta = new Vector2(592, rowHeight);
         }
     }
 
-    private static string CardName(int rank, Suit suit)
+    private static List<EnchantmentData> ResolveEnchantments(int rank, Suit suit, List<string> recordedEnchantments)
     {
-        string r;
-        switch (rank)
+        var result = new List<EnchantmentData>();
+        if (recordedEnchantments != null)
         {
-            case 11: r = "J"; break;
-            case 12: r = "Q"; break;
-            case 13: r = "K"; break;
-            case 14: r = "A"; break;
-            default: r = rank.ToString(); break;
+            // 空列表也代表明确的历史状态，不能回退到当前对局。
+            var config = ConfigLoader.Config;
+            foreach (string name in recordedEnchantments)
+            {
+                var entry = config?.enchantments?.Find(e => e.name == name);
+                result.Add(entry ?? new EnchantmentData
+                {
+                    name = name,
+                    description = "此附魔已不在当前配置中，仅保留战绩记录的名称。"
+                });
+            }
+            return result;
         }
-        string s;
-        switch (suit)
+        var runData = RunDirector.Instance != null ? RunDirector.Instance.RunData : null;
+        var ids = runData?.GetCardEnchantments(rank, suit);
+        if (ids != null)
         {
-            case Suit.Spade: s = "♠"; break;
-            case Suit.Heart: s = "♥"; break;
-            case Suit.Club: s = "♣"; break;
-            default: s = "♦"; break;
+            foreach (int id in ids)
+            {
+                var entry = ConfigLoader.GetEnchantment(id);
+                if (entry != null) result.Add(entry);
+            }
         }
-        return r + s;
+        return result;
     }
 
     private static string ResourceName(int rank, Suit suit)
@@ -224,6 +265,7 @@ public class CardDetailPanel : BasePanel
         t.fontSize = size;
         t.alignment = align;
         t.color = Color.white;
+        t.raycastTarget = false;
         t.rectTransform.sizeDelta = sizeDelta;
         return t;
     }

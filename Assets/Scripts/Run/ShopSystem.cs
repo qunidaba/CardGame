@@ -107,6 +107,8 @@ namespace Roguelike
         {
             if (e == null || e.sold) return false;
             if (runData.Gold < e.price) return false;
+            int goldBefore = runData.Gold;
+            var enchantsBefore = JourneyLootRecord.CopyEnchantments(runData.cardEnchantmentIds);
 
             if (replacedId > 0)
             {
@@ -120,6 +122,8 @@ namespace Roguelike
 
             runData.Gold -= e.price;
             e.sold = true;
+            RecordPurchase(runData, "relic", e.id, e.price, goldBefore, replacedId: replacedId);
+            RecordExtraEnchantments(runData, enchantsBefore);
             return true;
         }
 
@@ -128,6 +132,8 @@ namespace Roguelike
         {
             if (e == null || e.sold) return false;
             if (runData.Gold < e.price) return false;
+            int goldBefore = runData.Gold;
+            var enchantsBefore = JourneyLootRecord.CopyEnchantments(runData.cardEnchantmentIds);
 
             if (replacedId > 0)
             {
@@ -141,6 +147,8 @@ namespace Roguelike
 
             runData.Gold -= e.price;
             e.sold = true;
+            RecordPurchase(runData, "potion", e.id, e.price, goldBefore, replacedId: replacedId);
+            RecordExtraEnchantments(runData, enchantsBefore);
             return true;
         }
 
@@ -154,6 +162,8 @@ namespace Roguelike
 
             int price = custom ? entry.priceCustom : entry.priceRandom;
             if (runData.Gold < price) return false;
+            int goldBefore = runData.Gold;
+            var enchantsBefore = JourneyLootRecord.CopyEnchantments(runData.cardEnchantmentIds);
 
             if (custom)
             {
@@ -168,7 +178,26 @@ namespace Roguelike
 
             runData.Gold -= price;
             entry.sold = true;
+            RecordPurchase(runData, "enchantment", entry.enchantmentId, price, goldBefore,
+                RunData.GetCardKey(resultRank, resultSuit));
+            RecordExtraEnchantments(runData, enchantsBefore, entry.enchantmentId, RunData.GetCardKey(resultRank, resultSuit));
             return true;
+        }
+
+        private static void RecordPurchase(RunData run, string kind, int id, int price, int goldBefore,
+            string cardKey = "", int replacedId = 0)
+        {
+            run.LogBattle(JourneyLootRecord.Encode(kind, id, 1, price, cardKey, true, replacedId));
+            int bonus = run.Gold - goldBefore + price;
+            if (bonus != 0) run.LogBattle(JourneyLootRecord.Encode("gold", amount: bonus));
+        }
+
+        private static void RecordExtraEnchantments(RunData run, Dictionary<string, List<int>> before,
+            int purchasedId = 0, string purchasedCard = "")
+        {
+            foreach (var item in JourneyLootRecord.AddedEnchantments(before, run.cardEnchantmentIds))
+                if (item.Id != purchasedId || item.CardKey != purchasedCard)
+                    run.LogBattle(JourneyLootRecord.Encode("enchantment", item.Id, cardKey: item.CardKey));
         }
 
         // ===== 价格（原先读 shop.json，现已内置）=====

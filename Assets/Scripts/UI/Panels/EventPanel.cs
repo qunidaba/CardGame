@@ -34,12 +34,14 @@ public class EventPanel : BasePanel
     {
         onOptionChosen = onChosen;
         EnsureBuilt();
+        frameImage.gameObject.SetActive(true);
         ChapterBackgroundUI.Apply(transform, RunDirector.Instance?.RunData?.actId ?? 1);
         ApplyEventTheme(ev != null ? ev.theme : null);
         inventoryBar?.Refresh();
 
         titleText.text = ev != null ? ev.title : "事件";
         descText.text = ev != null ? ev.description : "";
+        LayoutDescription();
         optionCount = 0;
 
         // 清空旧选项
@@ -97,16 +99,65 @@ public class EventPanel : BasePanel
                 : "");
 
         Show();
-        optionHint.enabled = optionCount > 3;
         Canvas.ForceUpdateCanvases();
+        optionHint.enabled = optionCount > 0 && optionsScroll.content.rect.height > optionsScroll.viewport.rect.height + 1f;
         optionsScroll.verticalNormalizedPosition = 1f;
+    }
+
+    private void LayoutDescription()
+    {
+        var descRt = descText.rectTransform;
+        float height = string.IsNullOrWhiteSpace(descText.text) ? 0f
+            : Mathf.Ceil(descText.GetPreferredValues(descText.text, descRt.rect.width, Mathf.Infinity).y);
+        descRt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+        // 选项紧跟正文，空描述不保留占位，剩余高度全部交给选项列表。
+        var scrollRt = (RectTransform)optionsScroll.transform;
+        var offset = scrollRt.offsetMax;
+        offset.y = descRt.anchoredPosition.y - height - (height > 0 ? 16f : 0f);
+        scrollRt.offsetMax = offset;
     }
 
     private void OnOptionClicked(int idx)
     {
         var cb = onOptionChosen;
         onOptionChosen = null;
+        if (cb != null) HideEventCard();
         cb?.Invoke(idx);
+    }
+
+    /// <summary>只隐藏中间事件卡，背景和原有槽位保持原位。</summary>
+    public void HideEventCard()
+    {
+        if (frameImage != null) frameImage.gameObject.SetActive(false);
+    }
+
+    public void PrepareOutcome(EventData ev)
+    {
+        bool needsBackdrop = !built || !gameObject.activeSelf;
+        EnsureBuilt();
+        if (needsBackdrop)
+            ChapterBackgroundUI.Apply(transform, RunDirector.Instance?.RunData?.actId ?? 1);
+        if (needsBackdrop || frameImage.sprite == null) ApplyEventTheme(ev?.theme);
+        HideEventCard();
+        Show();
+        inventoryBar?.Refresh();
+    }
+
+    public Color OutcomeAccent => accent;
+
+    public void StyleOutcome(RectTransform card, Image frame, TMP_Text heading, Button confirm)
+    {
+        var source = frameImage.rectTransform;
+        card.anchorMin = source.anchorMin; card.anchorMax = source.anchorMax;
+        card.pivot = source.pivot; card.sizeDelta = source.sizeDelta;
+        card.anchoredPosition = source.anchoredPosition;
+        card.localScale = source.localScale;
+        card.localRotation = source.localRotation;
+        frame.sprite = frameImage.sprite;
+        frame.type = frameImage.type;
+        frame.color = Color.white;
+        heading.color = accent;
+        EventUtilityButtonStyle.Apply(confirm, accent, true);
     }
 
     private void EnsureBuilt()
@@ -198,10 +249,9 @@ public class EventPanel : BasePanel
         dblabel.text = "牌组附魔";
 
         // 描述
-        descText = CreateText(card.transform, "Desc", font, 25, TextAlignmentOptions.TopLeft, new Vector2(700, 136));
+        descText = CreateText(card.transform, "Desc", font, 25, TextAlignmentOptions.TopLeft, new Vector2(700, 0));
         descText.enableWordWrapping = true;
-        descText.enableAutoSizing = true;
-        descText.fontSizeMin = 20; descText.fontSizeMax = 25;
+        descText.enableAutoSizing = false;
         descText.lineSpacing = 8f;
         var descRt = descText.rectTransform;
         descRt.anchorMin = new Vector2(0.5f, 1f);
@@ -214,7 +264,8 @@ public class EventPanel : BasePanel
         scrollGo.transform.SetParent(card.transform, false);
         var scrollRt = scrollGo.GetComponent<RectTransform>();
         scrollRt.anchorMin = Vector2.zero; scrollRt.anchorMax = Vector2.one;
-        scrollRt.offsetMin = new Vector2(106, 130); scrollRt.offsetMax = new Vector2(-106, -386);
+        // 向下扩展 40px，四个 84px 按钮连同间距可完整显示。
+        scrollRt.offsetMin = new Vector2(106, 90); scrollRt.offsetMax = new Vector2(-106, -386);
         var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(RectMask2D));
         viewport.transform.SetParent(scrollGo.transform, false);
         var vrt = viewport.GetComponent<RectTransform>();
@@ -247,7 +298,7 @@ public class EventPanel : BasePanel
 
         optionHint = CreateText(card.transform, "ScrollHint", font, 18, TextAlignmentOptions.Center, new Vector2(500, 28));
         optionHint.rectTransform.anchorMin = optionHint.rectTransform.anchorMax = new Vector2(0.5f, 0);
-        optionHint.rectTransform.anchoredPosition = new Vector2(0, 104);
+        optionHint.rectTransform.anchoredPosition = new Vector2(0, 64);
         optionHint.text = "滚动查看更多选项";
 
         // 左上角：只读遗物栏 + 药水栏（布局同战斗面板）
@@ -319,7 +370,7 @@ public class EventPanel : BasePanel
         frameImage.type = Image.Type.Simple;
         titleText.color = accent;
         optionHint.color = accent;
-        StyleEventButton(deckButton);
+        EventUtilityButtonStyle.Apply(deckButton, accent, false);
     }
 
     private void StyleEventButton(Button button)

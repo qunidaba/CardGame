@@ -44,7 +44,7 @@ public class HandTypePanel : BasePanel
         crt.anchorMin = new Vector2(0.5f, 0.5f);
         crt.anchorMax = new Vector2(0.5f, 0.5f);
         crt.pivot = new Vector2(0.5f, 0.5f);
-        crt.sizeDelta = new Vector2(920f, 780f);
+        crt.sizeDelta = new Vector2(1000f, 860f);
         crt.anchoredPosition = Vector2.zero;
         card.GetComponent<Image>().color = new Color(0.12f, 0.12f, 0.16f, 0.98f);
 
@@ -60,7 +60,7 @@ public class HandTypePanel : BasePanel
         srt.anchorMin = new Vector2(0.5f, 1f);
         srt.anchorMax = new Vector2(0.5f, 1f);
         srt.pivot = new Vector2(0.5f, 1f);
-        srt.sizeDelta = new Vector2(840f, 600f);
+        srt.sizeDelta = new Vector2(900f, 650f);
         srt.anchoredPosition = new Vector2(0f, -100f);
 
         var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
@@ -83,15 +83,12 @@ public class HandTypePanel : BasePanel
         ccr.offsetMax = Vector2.zero;
         contentGo.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
-        var body = contentGo.AddComponent<TextMeshProUGUI>();
-        if (font != null) body.font = font;
-        body.fontSize = 26;
-        body.alignment = TextAlignmentOptions.TopLeft;
-        body.color = new Color(0.9f, 0.9f, 0.94f);
-        body.enableWordWrapping = true;
-        body.richText = true;
-        body.margin = new Vector4(12, 8, 12, 8);
-        body.text = BuildText();
+        var list = contentGo.AddComponent<VerticalLayoutGroup>();
+        list.padding = new RectOffset(6, 22, 6, 6);
+        list.spacing = 10;
+        list.childControlWidth = list.childControlHeight = true;
+        list.childForceExpandHeight = false;
+        BuildEntries(contentGo.transform, font);
 
         var scroll = scrollGo.GetComponent<ScrollRect>();
         scroll.viewport = vrt;
@@ -100,6 +97,27 @@ public class HandTypePanel : BasePanel
         scroll.vertical = true;
         scroll.movementType = ScrollRect.MovementType.Clamped;
         scroll.scrollSensitivity = 35f;
+        var track = BattlePanelTheme.Graphic(scrollGo.transform, "ScrollTrack");
+        track.color = new Color(0.025f, 0.045f, 0.06f);
+        var trackRt = track.rectTransform;
+        trackRt.anchorMin = new Vector2(1, 0);
+        trackRt.anchorMax = Vector2.one;
+        trackRt.pivot = new Vector2(1, 0.5f);
+        trackRt.sizeDelta = new Vector2(8, 0);
+        trackRt.anchoredPosition = Vector2.zero;
+        var thumb = BattlePanelTheme.Graphic(track.transform, "Handle");
+        thumb.color = BattlePanelTheme.Accent(3);
+        thumb.rectTransform.anchorMin = Vector2.zero;
+        thumb.rectTransform.anchorMax = Vector2.one;
+        thumb.rectTransform.offsetMin = thumb.rectTransform.offsetMax = Vector2.zero;
+        var bar = track.gameObject.AddComponent<Scrollbar>();
+        bar.direction = Scrollbar.Direction.BottomToTop;
+        bar.handleRect = thumb.rectTransform;
+        bar.targetGraphic = thumb;
+        thumb.raycastTarget = true;
+        track.raycastTarget = true;
+        scroll.verticalScrollbar = bar;
+        scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
 
         // 关闭
         var btnGo = new GameObject("Close", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -130,16 +148,43 @@ public class HandTypePanel : BasePanel
         blabel.rectTransform.offsetMin = Vector2.zero;
         blabel.rectTransform.offsetMax = Vector2.zero;
         blabel.text = "返回";
+        BattlePanelTheme.Panel(card, 3);
+        BattlePanelTheme.Button(btn, 3);
     }
 
-    private static string BuildText()
+    private void BuildEntries(Transform parent, TMP_FontAsset font)
     {
-        var sb = new StringBuilder();
+        int index = 0;
         foreach (HandType t in System.Enum.GetValues(typeof(HandType)))
         {
+            var row = new GameObject(t.ToString(), typeof(RectTransform), typeof(Image), typeof(LayoutElement));
+            row.transform.SetParent(parent, false);
+            row.GetComponent<LayoutElement>().preferredHeight = 108;
+            BattlePanelTheme.Surface(row.GetComponent<Image>(), 3);
+            var number = CreateText(row.transform, "Number", font, 22, TextAlignmentOptions.Center);
+            BattlePanelTheme.Place(number.rectTransform, new Vector2(0, 0.5f), new Vector2(35, 0), new Vector2(50, 60));
+            number.text = (++index).ToString("00");
+            number.color = BattlePanelTheme.Accent(3);
+            var name = CreateText(row.transform, "Name", font, 25, TextAlignmentOptions.TopLeft);
+            name.color = new Color(0.91f, 0.87f, 0.71f);
+            name.fontStyle = FontStyles.Bold;
+            name.text = HandTypeNames.Full(t);
+            name.rectTransform.anchorMin = new Vector2(0, 1);
+            name.rectTransform.anchorMax = Vector2.one;
+            name.rectTransform.pivot = new Vector2(0.5f, 1);
+            name.rectTransform.offsetMin = new Vector2(76, -42);
+            name.rectTransform.offsetMax = new Vector2(-18, -12);
+            var body = CreateText(row.transform, "Effects", font, 22, TextAlignmentOptions.TopLeft);
+            body.rectTransform.anchorMin = Vector2.zero;
+            body.rectTransform.anchorMax = Vector2.one;
+            body.rectTransform.offsetMin = new Vector2(76, 10);
+            body.rectTransform.offsetMax = new Vector2(-20, -48);
+            body.enableAutoSizing = true;
+            body.fontSizeMin = 18;
+            body.fontSizeMax = 22;
+            body.color = new Color(0.79f, 0.85f, 0.87f);
+            var sb = new StringBuilder();
             var effects = HandEffectTable.GetEffects(HandTypeResult.Create(t));
-
-            sb.Append("<b>").Append(HandTypeNames.Full(t)).Append("</b>：");
             if (effects == null || effects.Count == 0)
             {
                 sb.Append("无");
@@ -152,9 +197,8 @@ public class HandTypePanel : BasePanel
                     sb.Append(HandEffectTable.Describe(effects[i].effectType, effects[i].value));
                 }
             }
-            sb.Append('\n');
+            body.text = sb.ToString();
         }
-        return sb.ToString();
     }
 
     private TextMeshProUGUI CreateText(Transform parent, string name, TMP_FontAsset font, float size, TextAlignmentOptions align)

@@ -3,7 +3,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>三个战斗操作按钮共用的像素九宫格和交互反馈。</summary>
+/// <summary>战斗操作按钮共用的像素九宫格和交互反馈。</summary>
 public sealed class BattleActionButtonStyle : MonoBehaviour,
     IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler, IPointerUpHandler,
     ISelectHandler, IDeselectHandler, ISubmitHandler

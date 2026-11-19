@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -18,6 +19,14 @@ public class CardModifierPanel : BasePanel
     private TextMeshProUGUI titleText;
     private TextMeshProUGUI infoText;
     private Transform controls;
+    private Transform actions;
+    private GameObject panel;
+    private Image previewImage;
+    private TextMeshProUGUI previewTitle;
+    private TextMeshProUGUI enchantText;
+    private TextMeshProUGUI statusText;
+    private int theme;
+    private ScrollRect mirrorScroll;
     private bool built;
 
     // 镜牌：选中的复制目标
@@ -29,6 +38,7 @@ public class CardModifierPanel : BasePanel
         battleManager = bm;
         onCloseCb = onClose;
         mirrorTarget = null;
+        mirrorScroll = null;
         EnsureBuilt();
         Refresh();
         Show();
@@ -37,36 +47,61 @@ public class CardModifierPanel : BasePanel
     private void Refresh()
     {
         if (card == null) return;
+        float mirrorPosition = mirrorScroll != null ? mirrorScroll.verticalNormalizedPosition : 1f;
 
-        titleText.text = "改造牌";
-        var names = card.GetEnchantmentNames();
-        infoText.text = $"当前：{card.DisplayName}    附魔：{(names.Count > 0 ? string.Join("、", names) : "无")}";
+        theme = card.CanWildcard ? 0 : card.CanMirror ? 1 : 3;
+        BattlePanelTheme.Panel(panel, theme);
+        int modes = (card.CanWildcard || card.CanSuitShift ? 1 : 0) + (card.CanMirror ? 1 : 0);
+        titleText.text = modes > 1 ? "卡牌改造" : card.CanWildcard ? "万能牌" : card.CanMirror ? "镜牌" : "变色";
+        infoText.text = card.CanMirror
+            ? modes > 1 ? "花色与点数选择立即生效  ·  镜牌需选中目标后确认复制" : "选择另一张手牌，复制它的花色、点数与附魔"
+            : card.CanWildcard ? "自由选择花色与点数  ·  更改立即生效" : "保留点数与附魔，自由更换判定花色";
+        var preview = mirrorTarget ?? card;
+        previewImage.sprite = Res.Load<Sprite>($"Poker/{ResourceName(preview.EffectiveRank, preview.EffectiveSuit)}");
+        previewImage.enabled = previewImage.sprite != null;
+        previewTitle.text = mirrorTarget != null ? "待复制的牌面" : "当前牌面";
+        previewTitle.color = BattlePanelTheme.Accent(theme);
+        var previewNames = preview.GetEnchantmentNames();
+        enchantText.text = previewNames.Count > 0 ? "附魔\n" + string.Join("、", previewNames) : "暂无附魔";
+        statusText.text = mirrorTarget != null ? "已选中复制目标，确认后生效" : card.CanMirror ? "尚未选择复制目标" : card.HasOverrides ? "已应用改造" : "请选择改造后的牌面";
 
         for (int i = controls.childCount - 1; i >= 0; i--)
+        {
+            controls.GetChild(i).gameObject.SetActive(false);
             Destroy(controls.GetChild(i).gameObject);
+        }
+        for (int i = actions.childCount - 1; i >= 0; i--)
+        {
+            actions.GetChild(i).gameObject.SetActive(false);
+            Destroy(actions.GetChild(i).gameObject);
+        }
 
         if (card.CanWildcard || card.CanSuitShift)
         {
-            MakeLabel("选择花色");
-            var row = MakeRow();
+            MakeLabel(card.CanWildcard ? "万能牌  /  选择花色" : "变色  /  选择花色");
+            var row = MakeRow(84);
             foreach (Suit s in new[] { Suit.Spade, Suit.Heart, Suit.Club, Suit.Diamond })
             {
                 var suit = s;
-                MakeButton(row, SuitSymbol(suit), () =>
+                var button = MakeButton(row, SuitName(suit), () =>
                 {
                     if (card.CanWildcard)
                         card.SetJudgeOverride(card.EffectiveRank, (int)suit);
                     else
                         card.SetSuitOverride((int)suit);
                     AfterChange();
-                });
+                }, width: 188, height: 76, selected: card.EffectiveSuit == suit);
+                BattlePanelTheme.SuitBadge(button.transform, suit, new Vector2(0, 0.5f), new Vector2(38, 0), 48);
+                var labelRt = button.transform.Find("Label").GetComponent<RectTransform>();
+                labelRt.offsetMin = new Vector2(66, 6);
+                labelRt.offsetMax = new Vector2(-12, -6);
             }
         }
 
         if (card.CanWildcard)
         {
-            MakeLabel("选择点数");
-            var row = MakeRow();
+            MakeLabel("万能牌  /  选择点数");
+            var row = MakeRow(56);
             for (int r = 2; r <= 14; r++)
             {
                 int rank = r;
@@ -74,26 +109,30 @@ public class CardModifierPanel : BasePanel
                 {
                     card.SetJudgeOverride(rank, (int)card.EffectiveSuit);
                     AfterChange();
-                });
+                }, width: 52, selected: card.EffectiveRank == rank);
             }
         }
 
         if (card.CanMirror)
         {
-            MakeLabel("复制手牌中的另一张（花色 / 点数 / 附魔一致）　左键选中 · 右键查看详情");
+            MakeLabel("镜牌  /  选择复制目标    <size=75%>右键查看附魔</size>");
             BuildMirrorGrid();
         }
 
-        var btnRow = MakeRow();
         if (card.CanMirror)
-            MakeButton(btnRow, "确认", ConfirmMirror, mirrorTarget != null);
-        MakeButton(btnRow, "重置", () =>
+            MakeButton(actions, "确认复制", ConfirmMirror, mirrorTarget != null, 200, 56, primary: true);
+        MakeButton(actions, "恢复原牌", () =>
         {
             card.ClearOverrides();
             mirrorTarget = null;
             AfterChange();
-        });
-        MakeButton(btnRow, "关闭", ClosePanel);
+        }, width: 184, height: 56);
+        MakeButton(actions, card.CanMirror ? "返回" : "完成改造", ClosePanel, width: 184, height: 56, primary: !card.CanMirror);
+        if (mirrorScroll != null)
+        {
+            Canvas.ForceUpdateCanvases();
+            mirrorScroll.verticalNormalizedPosition = mirrorPosition;
+        }
     }
 
     private void AfterChange()
@@ -134,12 +173,16 @@ public class CardModifierPanel : BasePanel
     private void BuildMirrorGrid()
     {
         var hand = battleManager?.GetHandArea();
-        if (hand == null) return;
+        if (hand == null || !hand.HandCards.Any(c => c != null && c != card))
+        {
+            MakeLabel("没有可以复制的其他手牌");
+            return;
+        }
 
         var scrollGo = new GameObject("MirrorScroll", typeof(RectTransform), typeof(ScrollRect));
         scrollGo.transform.SetParent(controls, false);
         var srt = scrollGo.GetComponent<RectTransform>();
-        srt.sizeDelta = new Vector2(840f, 320f);
+        srt.sizeDelta = new Vector2(820f, card.CanWildcard || card.CanSuitShift ? 280f : 440f);
 
         var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(Image), typeof(Mask));
         viewport.transform.SetParent(scrollGo.transform, false);
@@ -160,27 +203,29 @@ public class CardModifierPanel : BasePanel
         crt.offsetMin = Vector2.zero;
         crt.offsetMax = Vector2.zero;
         var glg = content.GetComponent<GridLayoutGroup>();
-        glg.cellSize = new Vector2(88f, 124f);
-        glg.spacing = new Vector2(5f, 5f);
-        glg.padding = new RectOffset(6, 6, 6, 6);
+        glg.cellSize = new Vector2(90f, 126f);
+        glg.spacing = new Vector2(10f, 12f);
+        glg.padding = new RectOffset(10, 10, 10, 10);
         glg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
-        glg.constraintCount = 9;
+        glg.constraintCount = 8;
         glg.childAlignment = TextAnchor.UpperCenter;
         content.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
 
         var scroll = scrollGo.GetComponent<ScrollRect>();
+        mirrorScroll = scroll;
         scroll.content = crt;
         scroll.viewport = vrt;
         scroll.horizontal = false;
         scroll.vertical = true;
         scroll.movementType = ScrollRect.MovementType.Clamped;
         scroll.scrollSensitivity = 30f;
+        CardViewerTheme.Scrollbar(scroll);
 
         var font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
 
         foreach (var c in hand.HandCards)
         {
-            if (c == card) continue;   // 不能复制自己
+            if (c == null || c == card) continue;   // 不能复制自己
             var target = c;
 
             var go = new GameObject("Cell", typeof(RectTransform), typeof(Image), typeof(Button));
@@ -194,7 +239,7 @@ public class CardModifierPanel : BasePanel
                 img.preserveAspect = true;
             }
             // 选中高亮
-            img.color = (mirrorTarget == target) ? new Color(0.65f, 1f, 0.65f) : Color.white;
+            img.color = Color.white;
 
             var btn = go.GetComponent<Button>();
             btn.targetGraphic = img;
@@ -209,7 +254,7 @@ public class CardModifierPanel : BasePanel
             rc.OnRightClick = () =>
             {
                 if (UIManager.Instance == null) return;
-                UIManager.Instance.ShowPanel<CardDetailPanel>()?.Show(target.EffectiveRank, target.EffectiveSuit, null);
+                UIManager.Instance.ShowPanel<CardDetailPanel>()?.Show(target.EffectiveRank, target.EffectiveSuit, null, target.GetEnchantmentNames());
             };
 
             // 附魔名条
@@ -241,6 +286,13 @@ public class CardModifierPanel : BasePanel
                 label.color = new Color(1f, 0.92f, 0.55f);
                 label.raycastTarget = false;
                 label.enableWordWrapping = false;
+            }
+            CardViewerTheme.Cell(btn, names.Count > 0);
+            if (mirrorTarget == target)
+            {
+                var mark = CreateText(go.transform, "Selected", font, 15, TextAlignmentOptions.Center);
+                BattlePanelTheme.Place(mark.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -12), new Vector2(82, 24));
+                mark.text = "<mark=#241E3EF0><color=#FFE5A3>已选中</color></mark>";
             }
         }
     }
@@ -291,12 +343,13 @@ public class CardModifierPanel : BasePanel
         }
 
         var cardPanel = new GameObject("ModifierCard", typeof(RectTransform), typeof(Image));
+        panel = cardPanel;
         cardPanel.transform.SetParent(transform, false);
         var cardRt = cardPanel.GetComponent<RectTransform>();
         cardRt.anchorMin = new Vector2(0.5f, 0.5f);
         cardRt.anchorMax = new Vector2(0.5f, 0.5f);
         cardRt.pivot = new Vector2(0.5f, 0.5f);
-        cardRt.sizeDelta = new Vector2(1200, 820);
+        cardRt.sizeDelta = new Vector2(1280, 900);
         cardRt.anchoredPosition = Vector2.zero;
         cardPanel.GetComponent<Image>().color = new Color(0.12f, 0.12f, 0.16f, 0.98f);
 
@@ -308,48 +361,70 @@ public class CardModifierPanel : BasePanel
         trt.anchoredPosition = new Vector2(0, -24);
         trt.sizeDelta = new Vector2(860, 56);
 
-        infoText = CreateText(cardPanel.transform, "Info", font, 24, TextAlignmentOptions.Center);
+        infoText = CreateText(cardPanel.transform, "Info", font, 21, TextAlignmentOptions.Center);
         var irt = infoText.rectTransform;
         irt.anchorMin = new Vector2(0.5f, 1f);
         irt.anchorMax = new Vector2(0.5f, 1f);
         irt.pivot = new Vector2(0.5f, 1f);
         irt.anchoredPosition = new Vector2(0, -88);
-        irt.sizeDelta = new Vector2(860, 40);
-        infoText.color = new Color(1f, 0.9f, 0.4f);
+        irt.sizeDelta = new Vector2(1120, 40);
+        infoText.color = new Color(0.66f, 0.73f, 0.81f);
+
+        var previewWell = BattlePanelTheme.Graphic(cardPanel.transform, "PreviewWell");
+        BattlePanelTheme.Surface(previewWell, 2);
+        BattlePanelTheme.Place(previewWell.rectTransform, new Vector2(0, 0.5f), new Vector2(178, 24), new Vector2(268, 596));
+        previewTitle = CreateText(cardPanel.transform, "PreviewTitle", font, 23, TextAlignmentOptions.Center);
+        BattlePanelTheme.Place(previewTitle.rectTransform, new Vector2(0, 0.5f), new Vector2(178, 280), new Vector2(238, 38));
+        previewImage = BattlePanelTheme.Graphic(cardPanel.transform, "PreviewCard");
+        previewImage.preserveAspect = true;
+        BattlePanelTheme.Place(previewImage.rectTransform, new Vector2(0, 0.5f), new Vector2(178, 70), new Vector2(220, 308));
+        enchantText = CreateText(cardPanel.transform, "Enchantments", font, 20, TextAlignmentOptions.TopLeft);
+        BattlePanelTheme.Place(enchantText.rectTransform, new Vector2(0, 0.5f), new Vector2(178, -184), new Vector2(224, 160));
+        enchantText.enableAutoSizing = true; enchantText.fontSizeMin = 15; enchantText.fontSizeMax = 20;
+        enchantText.color = new Color(0.85f, 0.79f, 0.64f);
 
         var container = new GameObject("Controls", typeof(RectTransform), typeof(VerticalLayoutGroup));
         container.transform.SetParent(cardPanel.transform, false);
         controls = container.transform;
         var crt = container.GetComponent<RectTransform>();
-        crt.anchorMin = new Vector2(0.5f, 0.5f);
-        crt.anchorMax = new Vector2(0.5f, 0.5f);
-        crt.pivot = new Vector2(0.5f, 0.5f);
-        crt.sizeDelta = new Vector2(860, 660);
-        crt.anchoredPosition = new Vector2(0, -60);
+        BattlePanelTheme.Place(crt, new Vector2(0.5f, 1), new Vector2(166, -458), new Vector2(820, 610));
         var vlg = container.GetComponent<VerticalLayoutGroup>();
         vlg.spacing = 10;
-        vlg.childAlignment = TextAnchor.UpperCenter;
+        vlg.childAlignment = TextAnchor.MiddleCenter;
         vlg.childControlWidth = true;
         vlg.childControlHeight = false;
         vlg.childForceExpandWidth = true;
         vlg.childForceExpandHeight = false;
+        var actionGo = new GameObject("Actions", typeof(RectTransform), typeof(HorizontalLayoutGroup));
+        actionGo.transform.SetParent(cardPanel.transform, false);
+        actions = actionGo.transform;
+        BattlePanelTheme.Place((RectTransform)actions, new Vector2(0.5f, 0), new Vector2(0, 52), new Vector2(1100, 56));
+        var actionLayout = actionGo.GetComponent<HorizontalLayoutGroup>();
+        actionLayout.spacing = 20;
+        actionLayout.childAlignment = TextAnchor.MiddleCenter;
+        actionLayout.childControlWidth = actionLayout.childControlHeight = false;
+        actionLayout.childForceExpandWidth = actionLayout.childForceExpandHeight = false;
+        statusText = CreateText(cardPanel.transform, "Status", font, 18, TextAlignmentOptions.Center);
+        BattlePanelTheme.Place(statusText.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 104), new Vector2(1080, 28));
+        statusText.color = new Color(0.68f, 0.72f, 0.8f);
     }
 
     private void MakeLabel(string text)
     {
         var font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
-        var t = CreateText(controls, "Label", font, 22, TextAlignmentOptions.Center);
-        t.rectTransform.sizeDelta = new Vector2(840, 32);
-        t.color = new Color(0.85f, 0.85f, 0.9f);
+        var t = CreateText(controls, "SectionLabel", font, 22, TextAlignmentOptions.Left);
+        t.rectTransform.sizeDelta = new Vector2(820, 32);
+        t.color = BattlePanelTheme.Accent(theme);
+        t.fontStyle = FontStyles.Bold;
         t.text = text;
     }
 
-    private Transform MakeRow()
+    private Transform MakeRow(float height = 54)
     {
         var go = new GameObject("Row", typeof(RectTransform), typeof(HorizontalLayoutGroup));
         go.transform.SetParent(controls, false);
         var rt = go.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(840, 54);
+        rt.sizeDelta = new Vector2(820, height);
         var hlg = go.GetComponent<HorizontalLayoutGroup>();
         hlg.spacing = 8;
         hlg.childAlignment = TextAnchor.MiddleCenter;
@@ -360,13 +435,14 @@ public class CardModifierPanel : BasePanel
         return go.transform;
     }
 
-    private void MakeButton(Transform parent, string label, Action onClick, bool interactable = true)
+    private Button MakeButton(Transform parent, string label, Action onClick, bool interactable = true,
+        float width = 72, float height = 48, bool selected = false, bool primary = false)
     {
         var font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
         var go = new GameObject("Btn", typeof(RectTransform), typeof(Image), typeof(Button));
         go.transform.SetParent(parent, false);
         var rt = go.GetComponent<RectTransform>();
-        rt.sizeDelta = new Vector2(72, 48);
+        rt.sizeDelta = new Vector2(width, height);
 
         var img = go.GetComponent<Image>();
         img.color = interactable ? new Color(0.22f, 0.24f, 0.32f, 1f) : new Color(0.16f, 0.16f, 0.2f, 1f);
@@ -387,7 +463,16 @@ public class CardModifierPanel : BasePanel
         trt.offsetMin = Vector2.zero;
         trt.offsetMax = Vector2.zero;
         t.text = label;
+        BattlePanelTheme.Button(btn, theme, primary: primary || selected);
+        if (selected)
+        {
+            var rim = go.AddComponent<Outline>();
+            rim.effectColor = BattlePanelTheme.Accent(theme);
+            rim.effectDistance = new Vector2(1, -1);
+            t.color = new Color(1, 0.89f, 0.61f);
+        }
         if (!interactable) t.color = new Color(0.5f, 0.5f, 0.55f);
+        return btn;
     }
 
     private TextMeshProUGUI CreateText(Transform parent, string name, TMP_FontAsset font, float size, TextAlignmentOptions align)
@@ -399,17 +484,18 @@ public class CardModifierPanel : BasePanel
         t.fontSize = size;
         t.alignment = align;
         t.color = Color.white;
+        t.raycastTarget = false;
         return t;
     }
 
-    private static string SuitSymbol(Suit s)
+    private static string SuitName(Suit s)
     {
         switch (s)
         {
-            case Suit.Spade: return "♠";
-            case Suit.Heart: return "♥";
-            case Suit.Club: return "♣";
-            case Suit.Diamond: return "♦";
+            case Suit.Spade: return "黑桃";
+            case Suit.Heart: return "红桃";
+            case Suit.Club: return "梅花";
+            case Suit.Diamond: return "方块";
             default: return "?";
         }
     }

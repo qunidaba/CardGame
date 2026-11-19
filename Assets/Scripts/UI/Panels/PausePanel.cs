@@ -49,7 +49,7 @@ public class PausePanel : BasePanel
         crt.anchorMin = new Vector2(0.5f, 0.5f);
         crt.anchorMax = new Vector2(0.5f, 0.5f);
         crt.pivot = new Vector2(0.5f, 0.5f);
-        crt.sizeDelta = new Vector2(620f, 520f);
+        crt.sizeDelta = new Vector2(660f, 580f);
         crt.anchoredPosition = Vector2.zero;
         card.GetComponent<Image>().color = new Color(0.12f, 0.12f, 0.16f, 0.98f);
 
@@ -66,7 +66,7 @@ public class PausePanel : BasePanel
         brt.anchorMax = new Vector2(0.5f, 0.5f);
         brt.pivot = new Vector2(0.5f, 0.5f);
         brt.anchoredPosition = new Vector2(0, -30);
-        brt.sizeDelta = new Vector2(420f, 320f);
+        brt.sizeDelta = new Vector2(440f, 344f);
         var vlg = buttons.GetComponent<VerticalLayoutGroup>();
         vlg.spacing = 18;
         vlg.childAlignment = TextAnchor.MiddleCenter;
@@ -96,6 +96,7 @@ public class PausePanel : BasePanel
             if (UIManager.Instance != null) UIManager.Instance.Hide<PausePanel>();
             RunDirector.Instance?.SaveAndReturnToMainMenu();
         }, false);
+        BattlePanelTheme.Panel(card, 2);
     }
 
     private void AddButton(Transform parent, string text, TMP_FontAsset font, Action onClick, bool primary)
@@ -120,6 +121,8 @@ public class PausePanel : BasePanel
         label.rectTransform.offsetMin = Vector2.zero;
         label.rectTransform.offsetMax = Vector2.zero;
         label.text = text;
+        int theme = primary ? 3 : text == "保存并返回主菜单" ? 0 : 2;
+        BattlePanelTheme.Button(btn, theme, primary ? "Play" : text == "牌型效果" ? "Book" : "", primary);
     }
 
     private TextMeshProUGUI CreateText(Transform parent, string name, TMP_FontAsset font, float size, TextAlignmentOptions align)

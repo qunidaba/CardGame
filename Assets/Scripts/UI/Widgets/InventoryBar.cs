@@ -6,8 +6,8 @@ using Roguelike;
 using Roguelike.Data;
 
 /// <summary>
-/// 只读的「遗物栏 + 药水栏」，布局与战斗面板一致（中心为基准）：
-/// 遗物 6 格在 (-900 + i*150, 450)，药水在 (-900 + i*150, 300)，都是 100×100。
+/// 只读的「遗物栏 + 药水栏」，尺寸与位置跟随战斗栏。
+/// 战斗面板尚未创建时，使用相同的默认槽位和图标尺寸。
 /// 槽位背景独立（空槽也可见），图标/名字在子对象上。
 /// </summary>
 public class InventoryBar : MonoBehaviour
@@ -72,10 +72,9 @@ public class InventoryBar : MonoBehaviour
         var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
         iconGo.transform.SetParent(go.transform, false);
         var irt = iconGo.GetComponent<RectTransform>();
-        irt.anchorMin = Vector2.zero;
-        irt.anchorMax = Vector2.one;
-        irt.offsetMin = new Vector2(4, 4);
-        irt.offsetMax = new Vector2(-4, -4);
+        irt.anchorMin = irt.anchorMax = new Vector2(0.5f, 0.5f);
+        irt.sizeDelta = Vector2.one * (name.StartsWith("Potion") ? 78f : 100f);
+        irt.anchoredPosition = Vector2.zero;
         var icon = iconGo.GetComponent<Image>();
         icon.enabled = false;
 
@@ -138,6 +137,47 @@ public class InventoryBar : MonoBehaviour
             if (i < run.PotionIds.Count) potionSlots[i].SetPotion(ConfigLoader.GetPotion(run.PotionIds[i]));
             else potionSlots[i].Clear();
         }
+        MatchBattleLayout();
+    }
+
+    private void MatchBattleLayout()
+    {
+        var battle = UIManager.Instance?.GetPanel<BattlePanel>();
+        if (battle == null) return;
+        for (int i = 0; i < relicSlots.Length; i++)
+        {
+            var source = battle.relicSlots != null && i < battle.relicSlots.Length ? battle.relicSlots[i] : null;
+            if (source != null && relicSlots[i] != null)
+                MatchSlot(relicSlots[i].transform as RectTransform, relicSlots[i].iconImage,
+                    source.transform as RectTransform, source.iconImage);
+        }
+        var sources = battle.GetComponentsInChildren<PotionSlotUI>(true);
+        for (int i = 0; i < potionSlots.Count && i < sources.Length; i++)
+            if (sources[i] != null && potionSlots[i] != null)
+                MatchSlot(potionSlots[i].transform as RectTransform, potionSlots[i].iconImage,
+                    sources[i].transform as RectTransform, sources[i].iconImage);
+    }
+
+    private void MatchSlot(RectTransform target, Image icon, RectTransform source, Image sourceIcon)
+    {
+        if (target == null || source == null) return;
+        // 换算到当前物品栏坐标，保留战斗面板父级缩放后的实际显示大小。
+        target.localScale = Vector3.one;
+        var parentScale = target.parent.lossyScale;
+        var sourceScale = source.lossyScale;
+        target.sizeDelta = new Vector2(source.rect.width * Mathf.Abs(sourceScale.x / parentScale.x),
+            source.rect.height * Mathf.Abs(sourceScale.y / parentScale.y));
+        var center = transform.InverseTransformPoint(source.TransformPoint(source.rect.center));
+        target.anchoredPosition = new Vector2(center.x, center.y);
+        if (icon == null || sourceIcon == null) return;
+        var iconRt = icon.rectTransform;
+        var original = sourceIcon.rectTransform;
+        iconRt.anchorMin = iconRt.anchorMax = new Vector2(0.5f, 0.5f);
+        var scale = original.lossyScale;
+        iconRt.sizeDelta = new Vector2(original.rect.width * Mathf.Abs(scale.x / target.lossyScale.x),
+            original.rect.height * Mathf.Abs(scale.y / target.lossyScale.y));
+        var iconCenter = target.InverseTransformPoint(original.TransformPoint(original.rect.center));
+        iconRt.anchoredPosition = new Vector2(iconCenter.x, iconCenter.y);
     }
 }
 

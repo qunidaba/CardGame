@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -22,13 +21,8 @@ public class RunHistoryPanel : BasePanel
     private GameObject listRoot;
     private Transform listContent;
 
-    private GameObject detailRoot;
-    private TextMeshProUGUI detailText;
 
-    private GameObject backButton;
     private GameObject clearButton;
-    private GameObject deckButton;
-    private Dictionary<string, List<string>> _currentDeckMap;
 
     private void OnEnable()
     {
@@ -97,31 +91,6 @@ public class RunHistoryPanel : BasePanel
         lfitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
         listContent = listContentRt;
 
-        // 详情（可滚动文本）
-        CreateScroll(cardRt, "DetailScroll",
-            new Vector2(0.04f, 0.14f), new Vector2(0.96f, 0.90f), out detailRoot);
-        var dscroll = detailRoot.GetComponent<ScrollRect>();
-        detailText = CreateText(dscroll.viewport, "DetailText", 23, TextAlignmentOptions.TopLeft);
-        detailText.color = new Color(0.90f, 0.90f, 0.94f);
-        detailText.enableWordWrapping = true;
-        var drt = detailText.rectTransform;
-        drt.anchorMin = new Vector2(0f, 1f);
-        drt.anchorMax = new Vector2(1f, 1f);
-        drt.pivot = new Vector2(0.5f, 1f);
-        drt.offsetMin = new Vector2(10f, 0f);
-        drt.offsetMax = new Vector2(-10f, 0f);
-        drt.sizeDelta = new Vector2(0f, 100f);
-        var dfitter = detailText.gameObject.AddComponent<ContentSizeFitter>();
-        dfitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-        dfitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-        dscroll.content = drt;
-        detailRoot.SetActive(false);
-
-        // 返回列表（仅详情时显示）
-        backButton = CreateButton(cardRt, "返回列表", "返回列表", new Vector2(0f, 0f), new Vector2(0f, 0f), new Vector2(170, 52),
-            () => ShowList(), new Vector2(60, 24));
-        backButton.SetActive(false);
-
         // 关闭
         CreateButton(cardRt, "CloseButton", "关闭", new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(200, 52),
             () => Hide(), new Vector2(0, 24));
@@ -130,28 +99,19 @@ public class RunHistoryPanel : BasePanel
         clearButton = CreateButton(cardRt, "ClearButton", "清空战绩", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(170, 52),
             () => { RunHistory.Clear(); ShowList(); }, new Vector2(-60, 24));
 
-        // 牌组附魔（仅详情时显示；打开牌组面板查看该局牌组附魔）
-        deckButton = CreateButton(cardRt, "DeckButton", "牌组附魔", new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(170, 52),
-            () =>
-            {
-                if (UIManager.Instance == null) return;
-                var v = UIManager.Instance.ShowPanel<CardPickerPanel>();
-                v?.ShowViewerMap("牌组附魔", _currentDeckMap, () => UIManager.Instance.Hide<CardPickerPanel>());
-            }, new Vector2(-60, 24));
-        deckButton.SetActive(false);
     }
 
     private void ShowList()
     {
         if (titleText != null) titleText.text = "战绩查看";
-        if (detailRoot != null) detailRoot.SetActive(false);
-        if (backButton != null) backButton.SetActive(false);
         if (clearButton != null) clearButton.SetActive(true);
-        if (deckButton != null) deckButton.SetActive(false);
         if (listRoot != null) listRoot.SetActive(true);
 
         for (int i = listContent.childCount - 1; i >= 0; i--)
+        {
+            listContent.GetChild(i).gameObject.SetActive(false);
             Destroy(listContent.GetChild(i).gameObject);
+        }
 
         int n = RunHistory.Count;
         if (n <= 0)
@@ -176,40 +136,16 @@ public class RunHistoryPanel : BasePanel
 
     private void ShowDetail(int index)
     {
-        var rec = RunHistory.Get(index);
-        if (titleText != null) titleText.text = "战绩详情";
-        if (listRoot != null) listRoot.SetActive(false);
-        if (backButton != null) backButton.SetActive(true);
-        if (clearButton != null) clearButton.SetActive(false);
-        if (deckButton != null) deckButton.SetActive(true);
-        if (detailRoot != null) detailRoot.SetActive(true);
-        _currentDeckMap = ParseDeck(rec.deck);
-        if (detailText != null) detailText.text = BuildDetail(rec);
-    }
-
-    private static string BuildDetail(RunHistory.Record r)
-    {
-        var sb = new StringBuilder();
-
-        // 一局回顾摘要（与结算面板一致）
-        if (!string.IsNullOrEmpty(r.summary))
+        var result = UIManager.Instance?.ShowPanel<ResultPanel>();
+        if (result == null) return;
+        var record = RunHistory.Get(index);
+        result.ShowHistory(record, ParseDeck(record.deck), () =>
         {
-            sb.Append(r.summary);
-        }
-        else
-        {
-            // 旧记录：没有摘要时退回最基本信息
-            sb.AppendLine($"结果：{r.result}");
-            sb.AppendLine($"章节：第 {r.actId} 章    到达：第 {r.battleIndex} 场    胜场：{r.battlesWon}");
-            sb.AppendLine($"金币：{r.gold}    时间：{FormatTime(r.timeUnix)}");
-        }
-
-        sb.AppendLine();
-        sb.AppendLine("<color=#FFD700>──────────── 战斗轨迹 ────────────</color>");
-        AppendTrajectory(sb, r.log);
-        return sb.ToString();
+            Show();
+            transform.SetAsLastSibling();
+        });
+        Hide();
     }
-
     /// <summary>把持久化的牌组（cardKey|名1,名2 每行一条）解析成 cardKey → 附魔名列表</summary>
     private static Dictionary<string, List<string>> ParseDeck(string deck)
     {
@@ -228,18 +164,6 @@ public class RunHistoryPanel : BasePanel
             if (names.Count > 0) map[key] = names;
         }
         return map;
-    }
-
-    private static void AppendTrajectory(StringBuilder sb, string log)
-    {
-        if (string.IsNullOrEmpty(log)) { sb.AppendLine("（无记录）"); return; }
-
-        foreach (var line in log.Split('\n'))
-        {
-            if (line.Length == 0) continue;
-            bool groupStart = line.StartsWith("遭遇：") || line.StartsWith("进入事件");
-            sb.AppendLine(groupStart ? ("· " + line) : ("    " + line));
-        }
     }
 
     private static string FormatTime(long unix)

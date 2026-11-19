@@ -242,6 +242,7 @@ public class ShopPanel : BasePanel
         tagImage.sprite = priceSkin; tagImage.type = Image.Type.Sliced;
         tagImage.pixelsPerUnitMultiplier = 20f; tagImage.raycastTarget = false;
         var priceText = MakeText(item.transform, e.sold ? "已售出" : canBuy ? $"{e.price} 金" : $"{e.price} 金 · 不足", 17f, TextAlignmentOptions.Center, 160f);
+        CurrencyUI.Set(priceText, priceText.text);
         var prt = priceText.rectTransform;
         prt.anchorMin = new Vector2(0.5f, 0f);
         prt.anchorMax = new Vector2(0.5f, 0f);
@@ -290,7 +291,7 @@ public class ShopPanel : BasePanel
                     if (shopSystem.BuyPotion(pEntry, runData, replacedId)) { Refresh(); onChangedCb?.Invoke(); }
                 },
                 () => { },
-                "取消购买");
+                "取消购买", newItemIcon: potion.icon, potion: true);
             return;
         }
 
@@ -316,7 +317,7 @@ public class ShopPanel : BasePanel
                 if (shopSystem.BuyRelic(entry, runData, relicSystem, replacedId)) { Refresh(); onChangedCb?.Invoke(); }
             },
             () => { },
-            "取消购买");
+            "取消购买", newItemIcon: relic.iconPath);
     }
 
     /// <summary>商店条目的效果说明（遗物 / 药水）</summary>
@@ -377,7 +378,7 @@ public class ShopPanel : BasePanel
         t.fontSize = size;
         t.alignment = align;
         t.color = Color.white;
-        CurrencyUI.Set(t, text);
+        t.text = text;
         t.raycastTarget = false;
         t.enableWordWrapping = true;
         t.color = new Color(0.9f, 0.87f, 0.81f);
@@ -413,6 +414,7 @@ public class ShopPanel : BasePanel
         btn.onClick.AddListener(() => onClick?.Invoke());
 
         var t = MakeText(go.transform, label, 20, TextAlignmentOptions.Center, width - 8);
+        CurrencyUI.Set(t, label);
         var trt = t.rectTransform;
         trt.anchorMin = Vector2.zero;
         trt.anchorMax = Vector2.one;

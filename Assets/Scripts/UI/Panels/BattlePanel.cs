@@ -252,6 +252,18 @@ public partial class BattlePanel : BasePanel
         EnsureModifyButton();
         EnsurePauseButton();
         EnsureDestinyHud();
+        BattlePanelTheme.Button(fateButton, 0);
+        BattleActionButtonStyle.Apply(modifyButton, 2);
+        var modifyLabel = modifyButton.GetComponentInChildren<TMP_Text>();
+        var endTurnLabel = endTurnButton.GetComponentInChildren<TMP_Text>();
+        if (modifyLabel != null && endTurnLabel != null)
+        {
+            modifyLabel.fontSize = endTurnLabel.fontSize;
+            modifyLabel.characterSpacing = endTurnLabel.characterSpacing;
+        }
+        BattlePanelTheme.Button(pauseButton, 2, "Pause");
+        BattlePanelTheme.Button(destinyButton, 1);
+        BattlePanelTheme.Button(activeSkillButton, 1, primary: true);
         EnsurePileTextClicks();
         EnsurePotionBar();
         ApplyShieldIcon();
@@ -261,6 +273,7 @@ public partial class BattlePanel : BasePanel
 
         // 分辨率自适应：把写死的位置改成贴边（只做一次）
         ApplyResponsiveLayout();
+        LayoutBattleControls();
 
         // 玩家状态栏图标：从中间向两边排开（与敌人状态栏一致）
         CenterStatusBar(playerStatusBar);
@@ -388,7 +401,7 @@ public partial class BattlePanel : BasePanel
         battleManager.OnDiscardCountChanged += count => RefreshPileCounts();
         battleManager.OnHandChanged += OnHandChanged;
 
-        battleManager.OnGoldChanged += gold => { goldText.text = $"金币: {gold}"; AudioManager.Instance?.Play(Sfx.Coin); };
+        battleManager.OnGoldChanged += gold => { CurrencyUI.Set(goldText, $"金币: {gold}"); AudioManager.Instance?.Play(Sfx.Coin); };
         battleManager.OnRelicsChanged += RefreshRelics;
         battleManager.OnPotionsChanged += RefreshPotions;
 
@@ -1021,9 +1034,6 @@ public partial class BattlePanel : BasePanel
         SnapToEdge(Rt(endTurnButton), 0.5f, 0f);
         SnapToEdge(Rt(mulliganButton), 0.5f, 0f);
 
-        // 牌堆/弃牌计数：16:9 保持设计位置；窄屏时按按钮边缘往角落让位，避免被压住
-        PinPileCounters();
-
         SnapToEdge(Rt(playerHpText), 0.5f, 0f);
         SnapToEdge(Rt(playerHpFill), 0.5f, 0f);
         SnapToEdge(Rt(playerDefenseText), 0.5f, 0f);
@@ -1056,51 +1066,43 @@ public partial class BattlePanel : BasePanel
             anchorY <= 0f ? bottom : (anchorY >= 1f ? -top : d.y));
     }
 
-    /// <summary>
-    /// 牌堆 / 弃牌计数：
-    ///   16:9（或更宽）保持预制体里的设计位置（正好和按钮留 20px 间距）；
-    ///   屏幕变窄时按钮会相对边缘往中间靠，所以按按钮边缘把计数文字往角落让位。
-    /// </summary>
-    private void PinPileCounters()
+    /// <summary>生命条两侧镜像排列：牌堆 / 重抽 / 出牌，改造 / 结束 / 弃牌。</summary>
+    private void LayoutBattleControls()
     {
-        float w = transform is RectTransform panelRt ? panelRt.rect.width : DesignW;
-        if (w <= 1f) w = DesignW;
-
-        const float textW = 150f;   // DeckCountText / DiscardCountText 宽
-        const float btnHalf = 75f;  // 按钮半宽
-        const float gap = 20f;      // 与按钮之间的最小间距
-        const float bottom = 340f;  // 距底边（= 设计 y -200 换算）
-
-        float mulliganX = -459.47f, endTurnX = 300f;
-        var mrt = Rt(mulliganButton); if (mrt != null) mulliganX = mrt.anchoredPosition.x;
-        var ert = Rt(endTurnButton); if (ert != null) endTurnX = ert.anchoredPosition.x;
-
-        // 重抽按钮的左边缘 / 结束回合按钮的右边缘（相对面板左边）
-        float mulliganLeft = w * 0.5f + mulliganX - btnHalf;
-        float endTurnRight = w * 0.5f + endTurnX + btnHalf;
-
-        // 设计位置：牌堆文字左边缘距左 256，弃牌文字右边缘距右 415
-        float deckMargin = Mathf.Min(256f, mulliganLeft - textW - gap);
-        float discMargin = Mathf.Min(415f, w - endTurnRight - textW - gap);
-
-        PinToCorner(Rt(deckCountText), 0f, 0f, Mathf.Max(40f, deckMargin), bottom);
-        PinToCorner(Rt(discardCountText), 1f, 0f, Mathf.Max(40f, discMargin), bottom);
+        var panel = transform as RectTransform;
+        if (panel == null) return;
+        float width = panel.rect.width > 1 ? panel.rect.width : DesignW;
+        float halfHp = 150f;
+        float bottom = 340f;
+        var hp = Rt(playerHpFill);
+        if (hp != null)
+        {
+            halfHp = hp.rect.width * Mathf.Abs(hp.lossyScale.x / panel.lossyScale.x) * 0.5f;
+            bottom = panel.InverseTransformPoint(hp.TransformPoint(hp.rect.center)).y - panel.rect.yMin;
+        }
+        const float gap = 20f;
+        const float outwardOffset = 50f;
+        float itemWidth = Mathf.Clamp((width * 0.5f - halfHp - outwardOffset - 40f - gap * 3f) / 3f, 80f, 150f);
+        float inner = halfHp + gap + outwardOffset + itemWidth * 0.5f;
+        float middle = inner + itemWidth + gap;
+        float outer = middle + itemWidth + gap;
+        PlaceBattleControl(Rt(playButton), -inner, bottom, itemWidth);
+        PlaceBattleControl(Rt(modifyButton), inner, bottom, itemWidth);
+        PlaceBattleControl(Rt(mulliganButton), -middle, bottom, itemWidth);
+        PlaceBattleControl(Rt(endTurnButton), middle, bottom, itemWidth);
+        PlaceBattleControl(Rt(deckCountText), -outer, bottom, itemWidth);
+        PlaceBattleControl(Rt(discardCountText), outer, bottom, itemWidth);
+        if (deckCountText != null) deckCountText.alignment = TextAlignmentOptions.Center;
+        if (discardCountText != null) discardCountText.alignment = TextAlignmentOptions.Center;
     }
 
-    /// <summary>
-    /// 把元素钉到某个角（anchorX: 0=左边 / 1=右边；anchorY: 0=下边 / 1=上边），
-    /// 边距用固定像素，不随分辨率变化 —— 用于角落里的计数文字。
-    /// </summary>
-    private static void PinToCorner(RectTransform rt, float anchorX, float anchorY, float marginX, float marginY)
+    private static void PlaceBattleControl(RectTransform rt, float x, float bottom, float width)
     {
         if (rt == null) return;
-
-        rt.anchorMin = new Vector2(anchorX, anchorY);
-        rt.anchorMax = new Vector2(anchorX, anchorY);
-        rt.pivot = new Vector2(anchorX, 0.5f);   // 左右贴边对齐，垂直居中
-        rt.anchoredPosition = new Vector2(
-            anchorX <= 0f ? marginX : -marginX,
-            anchorY <= 0f ? marginY : -marginY);
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = new Vector2(x, bottom);
+        rt.sizeDelta = new Vector2(width, 48f);
     }
 
     /// <summary>每场战斗按当前章节切换背景，兼容复用的战斗面板。</summary>
@@ -1177,7 +1179,7 @@ public partial class BattlePanel : BasePanel
 
         lastPanelSize = size;
         MakeBackgroundCover();
-        if (responsiveApplied) PinPileCounters();   // 宽度变了要重算角落里的计数文字
+        if (responsiveApplied) LayoutBattleControls();
     }
 
     private EnemySlotUI FindSlot(BattleUnit unit)

@@ -158,7 +158,13 @@ namespace Roguelike
                 System.Enum.TryParse(parts[0], out Suit suit) && 
                 int.TryParse(parts[1], out int rank))
             {
+                int goldBefore = runData.Gold;
+                var before = JourneyLootRecord.CopyEnchantments(runData.cardEnchantmentIds);
                 runData.AddEnchantment(rank, suit, option.enchantmentId);
+                foreach (var added in JourneyLootRecord.AddedEnchantments(before, runData.cardEnchantmentIds))
+                    runData.LogBattle(JourneyLootRecord.Encode("enchantment", added.Id, cardKey: added.CardKey));
+                if (runData.Gold != goldBefore)
+                    runData.LogBattle(JourneyLootRecord.Encode("gold", amount: runData.Gold - goldBefore));
                 Debug.Log($"[RewardSystem] 给 {option.cardDisplayName} 添加附魔: {ConfigLoader.GetEnchantment(option.enchantmentId)?.name}");
             }
         }

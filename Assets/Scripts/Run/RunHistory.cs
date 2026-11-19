@@ -25,12 +25,13 @@ namespace Roguelike
             public string log;         // 战斗轨迹（\n 连接）
             public string deck;        // 牌组附魔（\n 连接，如「A♠：毒刃」）
             public string summary;     // 一局回顾摘要（与结算面板一致）
+            public string snapshot;    // 完整结算数据，旧战绩允许为空
         }
 
         public static int Count => PlayerPrefs.GetInt(CountKey, 0);
 
         /// <summary>追加一条战绩（保留最近 MaxRecords 条）</summary>
-        public static void Add(string result, int actId, int battlesWon, int gold, int battleIndex, List<string> log, List<string> deck, string summary)
+        public static void Add(string result, int actId, int battlesWon, int gold, int battleIndex, List<string> log, List<string> deck, string summary, RunData run = null)
         {
             int n = PlayerPrefs.GetInt(CountKey, 0);
 
@@ -43,6 +44,7 @@ namespace Roguelike
                     PlayerPrefs.SetString($"rh_{i - 1}_log", PlayerPrefs.GetString($"rh_{i}_log", ""));
                     PlayerPrefs.SetString($"rh_{i - 1}_deck", PlayerPrefs.GetString($"rh_{i}_deck", ""));
                     PlayerPrefs.SetString($"rh_{i - 1}_summary", PlayerPrefs.GetString($"rh_{i}_summary", ""));
+                    PlayerPrefs.SetString($"rh_{i - 1}_snapshot", PlayerPrefs.GetString($"rh_{i}_snapshot", ""));
                 }
                 n = MaxRecords - 1;
             }
@@ -52,6 +54,8 @@ namespace Roguelike
             PlayerPrefs.SetString($"rh_{n}_log", log != null ? string.Join("\n", log) : "");
             PlayerPrefs.SetString($"rh_{n}_deck", deck != null ? string.Join("\n", deck) : "");
             PlayerPrefs.SetString($"rh_{n}_summary", summary ?? "");
+            var snapshot = RunResultData.Capture(run, (result ?? "").Contains("通关"));
+            PlayerPrefs.SetString($"rh_{n}_snapshot", snapshot != null ? JsonUtility.ToJson(snapshot) : "");
             PlayerPrefs.SetInt(CountKey, n + 1);
             PlayerPrefs.Save();
         }
@@ -65,6 +69,8 @@ namespace Roguelike
                 PlayerPrefs.DeleteKey($"rh_{i}_meta");
                 PlayerPrefs.DeleteKey($"rh_{i}_log");
                 PlayerPrefs.DeleteKey($"rh_{i}_deck");
+                PlayerPrefs.DeleteKey($"rh_{i}_summary");
+                PlayerPrefs.DeleteKey($"rh_{i}_snapshot");
             }
             PlayerPrefs.Save();
         }
@@ -89,6 +95,7 @@ namespace Roguelike
             rec.log = PlayerPrefs.GetString($"rh_{index}_log", "");
             rec.deck = PlayerPrefs.GetString($"rh_{index}_deck", "");
             rec.summary = PlayerPrefs.GetString($"rh_{index}_summary", "");
+            rec.snapshot = PlayerPrefs.GetString($"rh_{index}_snapshot", "");
             return rec;
         }
 

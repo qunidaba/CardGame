@@ -14,6 +14,7 @@ public class CardPickerPanel : BasePanel
 {
     private TextMeshProUGUI titleText;
     private TextMeshProUGUI cancelLabel;
+    private TextMeshProUGUI summaryText;
     private Transform grid;
     private Action<int, Suit> onPick;
     private Action onCancel;
@@ -101,7 +102,7 @@ public class CardPickerPanel : BasePanel
         crt.anchorMin = new Vector2(0.5f, 0.5f);
         crt.anchorMax = new Vector2(0.5f, 0.5f);
         crt.pivot = new Vector2(0.5f, 0.5f);
-        crt.sizeDelta = new Vector2(1370f, 770f);
+        crt.sizeDelta = new Vector2(1480f, 900f);
         card.GetComponent<Image>().color = new Color(0.12f, 0.12f, 0.16f, 0.99f);
 
         titleText = CreateText(card.transform, "Title", font, 32, TextAlignmentOptions.Center, new Vector2(1240f, 50f));
@@ -109,20 +110,20 @@ public class CardPickerPanel : BasePanel
         trt.anchorMin = new Vector2(0.5f, 1f);
         trt.anchorMax = new Vector2(0.5f, 1f);
         trt.pivot = new Vector2(0.5f, 1f);
-        trt.anchoredPosition = new Vector2(0f, -18f);
+        trt.anchoredPosition = new Vector2(0f, -24f);
+        titleText.rectTransform.sizeDelta = new Vector2(1000, 50);
 
         var gridGo = new GameObject("Grid", typeof(RectTransform), typeof(GridLayoutGroup));
         gridGo.transform.SetParent(card.transform, false);
         grid = gridGo.transform;
         var grt = gridGo.GetComponent<RectTransform>();
-        grt.anchorMin = new Vector2(0.5f, 0.5f);
-        grt.anchorMax = new Vector2(0.5f, 0.5f);
-        grt.pivot = new Vector2(0.5f, 0.5f);
-        grt.sizeDelta = new Vector2(1320f, 580f);
-        grt.anchoredPosition = new Vector2(0f, 20f);
+        grt.anchorMin = grt.anchorMax = new Vector2(0.5f, 1f);
+        grt.pivot = new Vector2(0.5f, 1f);
+        grt.sizeDelta = new Vector2(1316f, 580f);
+        grt.anchoredPosition = new Vector2(26f, -154f);
         var glg = gridGo.GetComponent<GridLayoutGroup>();
-        glg.cellSize = new Vector2(96f, 136f);
-        glg.spacing = new Vector2(5f, 5f);
+        glg.cellSize = new Vector2(92f, 136f);
+        glg.spacing = new Vector2(10f, 12f);
         glg.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
         glg.constraintCount = 13;
         glg.childAlignment = TextAnchor.MiddleCenter;
@@ -148,16 +149,25 @@ public class CardPickerPanel : BasePanel
         clrt.offsetMax = Vector2.zero;
         clabel.text = "取消";
         cancelLabel = clabel;
+        CardViewerTheme.Board(card, 1);
+        BattlePanelTheme.Button(cbtn, 1);
+        summaryText = CardViewerTheme.Text(card.transform, "Summary", 20, TextAlignmentOptions.Center);
+        BattlePanelTheme.Place(summaryText.rectTransform, new Vector2(0.5f, 0), new Vector2(26, 116), new Vector2(1200, 36));
     }
 
     private void BuildGrid()
     {
         for (int i = grid.childCount - 1; i >= 0; i--)
+        {
+            grid.GetChild(i).gameObject.SetActive(false);
             Destroy(grid.GetChild(i).gameObject);
+        }
 
         var runData = RunDirector.Instance != null ? RunDirector.Instance.RunData : null;
         var font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
 
+        int enchantedCards = 0;
+        int enchantmentCount = 0;
         foreach (var suit in SuitOrder)
         {
             for (int rank = 2; rank <= 14; rank++)
@@ -188,6 +198,8 @@ public class CardPickerPanel : BasePanel
                     }
                 }
                 bool enchanted = names.Count > 0;
+                if (enchanted) enchantedCards++;
+                enchantmentCount += names.Count;
                 bool disabled = (requireEnchanted && !enchanted) || (isDisabled != null && isDisabled(r, s));
 
                 var img = go.GetComponent<Image>();
@@ -251,8 +263,10 @@ public class CardPickerPanel : BasePanel
                     label.raycastTarget = false;
                     label.enableWordWrapping = false;
                 }
+                CardViewerTheme.Cell(btn, enchanted);
             }
         }
+        summaryText.text = $"52 张牌  ·  {enchantedCards} 张已附魔  ·  共 {enchantmentCount} 项附魔";
     }
 
     private static void HideDetail()
@@ -260,11 +274,17 @@ public class CardPickerPanel : BasePanel
         UIManager.Instance?.Hide<CardDetailPanel>();
     }
 
-    private static void ShowDetail(int rank, Suit suit)
+    private void ShowDetail(int rank, Suit suit)
     {
         if (UIManager.Instance == null) return;
         var detail = UIManager.Instance.ShowPanel<CardDetailPanel>();
-        detail?.Show(rank, suit, null);
+        List<string> recordedEnchantments = null;
+        if (overrideEnch != null)
+        {
+            overrideEnch.TryGetValue(RunData.GetCardKey(rank, suit), out var names);
+            recordedEnchantments = names != null ? new List<string>(names) : new List<string>();
+        }
+        detail?.Show(rank, suit, null, recordedEnchantments);
     }
 
     private static string ResourceName(int rank, Suit suit)

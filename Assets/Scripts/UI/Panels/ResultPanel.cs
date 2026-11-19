@@ -1,265 +1,719 @@
 using System;
 using System.Collections.Generic;
-using System.Text;
+using System.Text.RegularExpressions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Roguelike;
 using Roguelike.Data;
 
-/// <summary>
-/// 结算面板（战斗失败 / 通关胜利）：回顾这一局的信息，可重新开始或返回主菜单。
-/// 纯代码构建：会清掉预制体自带的子物体再自建（无论是否走预制体都成立）。
-/// </summary>
+/// <summary>胜负结算：本局数据、物品图片与可展开详情的图标轨迹。</summary>
 public class ResultPanel : BasePanel
 {
     private bool built;
-    private TextMeshProUGUI titleText;
-    private TextMeshProUGUI infoText;
-    private bool isWin;
+    private TMP_FontAsset font;
+    private TextMeshProUGUI title;
+    private Image crest, frame;
+    private RectTransform content, viewport;
+    private GameObject journeyDialog;
+    private ScrollRect scroll;
+    private Color accent;
+    private float contentWidth;
+    private readonly List<Outline> nodeOutlines = new List<Outline>();
+    private bool historyMode;
+    private Action returnToHistory;
+    private Dictionary<string, List<string>> historyDeck;
+    private Button restartButton;
 
-    public override void Init()
-    {
-        base.Init();
-        EnsureBuilt();
-    }
+    public override void Init() { base.Init(); EnsureBuilt(); }
 
-    /// <summary>显示结算结果</summary>
     public void ShowResult(bool win)
     {
-        isWin = win;
+        historyMode = false;
+        returnToHistory = null; historyDeck = null;
+        RenderResult(RunResultData.Capture(RunDirector.Instance != null ? RunDirector.Instance.RunData : null, win), win);
+    }
+
+    public void ShowHistory(RunHistory.Record record, Dictionary<string, List<string>> deck, Action onBack)
+    {
+        historyMode = true;
+        returnToHistory = onBack;
+        historyDeck = deck ?? new Dictionary<string, List<string>>();
+        var data = RunResultData.FromHistory(record);
+        RenderResult(data, data.win);
+    }
+
+    private void RenderResult(RunResultData run, bool win)
+    {
         EnsureBuilt();
-        if (titleText != null)
-        {
-            titleText.text = win ? "通关胜利！" : "战斗失败";
-            titleText.color = win ? new Color(1f, 0.85f, 0.4f) : new Color(0.9f, 0.4f, 0.4f);
-        }
-        if (infoText != null) infoText.text = BuildSummary(win);
+        CloseJourneyDetail();
+        accent = win ? new Color32(239, 201, 118, 255) : new Color32(218, 139, 139, 255);
+        title.text = win ? "通关胜利" : "战斗失败";
+        title.color = accent;
+        crest.sprite = LoadSkin(win ? "ResultVictoryCrest" : "ResultDefeatCrest");
+        crest.enabled = crest.sprite != null;
+        frame.color = win ? Color.white : new Color(0.88f, 0.78f, 0.83f);
+        restartButton.transform.Find("Label").GetComponent<TMP_Text>().text = historyMode ? "返回战绩" : "重新开始";
         Show();
+        Canvas.ForceUpdateCanvases();
+        contentWidth = Mathf.Max(320, viewport.rect.width - 32);
+        for (int i = content.childCount - 1; i >= 0; i--)
+        {
+            content.GetChild(i).gameObject.SetActive(false);
+            Destroy(content.GetChild(i).gameObject);
+        }
+        nodeOutlines.Clear();
+        if (run == null) TextBlock(content, "暂无本局数据", 24, 72);
+        else
+        {
+            BuildStats(run);
+            BuildOverview(run);
+            if (run.hasItems) BuildInventory(run);
+            else TextBlock(content, "这条战绩未记录遗物与药水", 20, 42);
+            BuildJourney(run.battleLog);
+        }
+        Canvas.ForceUpdateCanvases();
+        scroll.verticalNormalizedPosition = 1;
     }
 
     private void EnsureBuilt()
     {
         if (built) return;
         built = true;
-
-        var font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
-
-        // 清掉预制体自带的子物体（隐藏后销毁，避免闪一帧）
+        font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
         for (int i = transform.childCount - 1; i >= 0; i--)
         {
             var child = transform.GetChild(i).gameObject;
-            child.SetActive(false);
-            Destroy(child);
+            child.SetActive(false); Destroy(child);
         }
-
-        var overlay = gameObject.GetComponent<Image>();
-        if (overlay == null) overlay = gameObject.AddComponent<Image>();
-        overlay.color = new Color(0f, 0f, 0f, 0.8f);
+        var overlay = GetComponent<Image>() ?? gameObject.AddComponent<Image>();
+        overlay.sprite = null; overlay.color = new Color(0.015f, 0.02f, 0.04f, 0.96f);
         overlay.raycastTarget = true;
+        Stretch((RectTransform)transform, Vector2.zero, Vector2.zero);
+        var card = Rect("ResultCard", transform);
+        card.anchorMin = new Vector2(0.04f, 0.04f); card.anchorMax = new Vector2(0.96f, 0.96f);
+        card.offsetMin = card.offsetMax = Vector2.zero;
+        card.gameObject.AddComponent<Image>().color = new Color32(16, 23, 36, 255);
+        var border = Rect("Frame", card);
+        Stretch(border, Vector2.zero, Vector2.zero);
+        frame = border.gameObject.AddComponent<Image>();
+        frame.sprite = LoadSkin("MenuPanel"); frame.type = Image.Type.Sliced;
+        frame.fillCenter = false; frame.pixelsPerUnitMultiplier = 5f; frame.raycastTarget = false;
+        crest = ImageAt(card, "Crest", null, new Vector2(0.5f, 1), new Vector2(-300, -86), new Vector2(140, 124));
+        title = Label(card, "Title", "", 46, TextAlignmentOptions.Center);
+        Place(title.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -96), new Vector2(500, 68));
+        title.fontStyle = FontStyles.Bold; title.characterSpacing = 8;
 
-        var rootRt = gameObject.GetComponent<RectTransform>();
-        if (rootRt != null)
+        var scrollRoot = Rect("Scroll", card);
+        Stretch(scrollRoot, new Vector2(64, 132), new Vector2(-64, -176));
+        scroll = scrollRoot.gameObject.AddComponent<ScrollRect>();
+        viewport = Rect("Viewport", scrollRoot);
+        Stretch(viewport, Vector2.zero, new Vector2(-20, 0));
+        viewport.gameObject.AddComponent<RectMask2D>();
+        viewport.gameObject.AddComponent<Image>().color = new Color(0, 0, 0, 0.001f);
+        content = Rect("Content", viewport);
+        content.anchorMin = Vector2.up; content.anchorMax = Vector2.one;
+        content.pivot = new Vector2(0.5f, 1); content.sizeDelta = Vector2.zero;
+        var layout = content.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.padding = new RectOffset(16, 16, 4, 12); layout.spacing = 20;
+        layout.childControlWidth = true; layout.childControlHeight = false;
+        layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;
+        content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        scroll.content = content; scroll.viewport = viewport;
+        scroll.horizontal = false; scroll.movementType = ScrollRect.MovementType.Clamped;
+        scroll.scrollSensitivity = 45;
+        AddScrollbar(scrollRoot);
+
+        var footer = Rect("Actions", card);
+        Place(footer, new Vector2(0.5f, 0), new Vector2(0, 75), new Vector2(940, 64));
+        var row = footer.gameObject.AddComponent<HorizontalLayoutGroup>();
+        row.spacing = 24; row.childControlWidth = row.childControlHeight = true;
+        row.childForceExpandWidth = row.childForceExpandHeight = true;
+        restartButton = AddAction(footer, "重新开始", "MenuButtonGold", () =>
         {
-            rootRt.anchorMin = Vector2.zero;
-            rootRt.anchorMax = Vector2.one;
-            rootRt.offsetMin = Vector2.zero;
-            rootRt.offsetMax = Vector2.zero;
-        }
-
-        // 全屏卡片（留边距）
-        var card = new GameObject("ResultCard", typeof(RectTransform), typeof(Image));
-        card.transform.SetParent(transform, false);
-        var crt = card.GetComponent<RectTransform>();
-        crt.anchorMin = new Vector2(0.04f, 0.04f);
-        crt.anchorMax = new Vector2(0.96f, 0.96f);
-        crt.offsetMin = Vector2.zero;
-        crt.offsetMax = Vector2.zero;
-        card.GetComponent<Image>().color = new Color(0.10f, 0.11f, 0.15f, 0.98f);
-
-        // 标题
-        titleText = CreateText(card.transform, "Title", font, 44, TextAlignmentOptions.Center);
-        titleText.text = "战斗失败";
-        Anchor(titleText.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -18));
-        titleText.rectTransform.sizeDelta = new Vector2(1400, 60);
-
-        // 可滚动正文（一局回顾 + 战斗轨迹 + 牌组附魔）
-        var scrollGo = new GameObject("Scroll", typeof(RectTransform), typeof(ScrollRect));
-        scrollGo.transform.SetParent(card.transform, false);
-        var srt = scrollGo.GetComponent<RectTransform>();
-        srt.anchorMin = new Vector2(0.02f, 0.12f);
-        srt.anchorMax = new Vector2(0.98f, 0.89f);
-        srt.offsetMin = Vector2.zero;
-        srt.offsetMax = Vector2.zero;
-
-        var viewport = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D), typeof(Image));
-        viewport.transform.SetParent(scrollGo.transform, false);
-        var vrt = viewport.GetComponent<RectTransform>();
-        vrt.anchorMin = Vector2.zero;
-        vrt.anchorMax = Vector2.one;
-        vrt.offsetMin = Vector2.zero;
-        vrt.offsetMax = Vector2.zero;
-        var vimg = viewport.GetComponent<Image>();
-        vimg.color = new Color(0f, 0f, 0f, 0f);   // 透明但可接收拖拽
-        vimg.raycastTarget = true;
-
-        infoText = CreateText(viewport.transform, "Info", font, 24, TextAlignmentOptions.TopLeft);
-        infoText.color = new Color(0.90f, 0.90f, 0.94f);
-        infoText.enableWordWrapping = true;
-        var irt = infoText.rectTransform;
-        irt.anchorMin = new Vector2(0f, 1f);
-        irt.anchorMax = new Vector2(1f, 1f);
-        irt.pivot = new Vector2(0.5f, 1f);
-        irt.offsetMin = new Vector2(26f, 0f);
-        irt.offsetMax = new Vector2(-26f, 0f);
-        irt.sizeDelta = new Vector2(0f, 100f);
-        var fitter = infoText.gameObject.AddComponent<ContentSizeFitter>();
-        fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-        fitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-
-        var scroll = scrollGo.GetComponent<ScrollRect>();
-        scroll.viewport = vrt;
-        scroll.content = irt;
-        scroll.horizontal = false;
-        scroll.vertical = true;
-        scroll.movementType = ScrollRect.MovementType.Clamped;
-        scroll.scrollSensitivity = 40f;
-
-        // 底部按钮（横向）
-        var buttons = new GameObject("Buttons", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-        buttons.transform.SetParent(card.transform, false);
-        var brt = buttons.GetComponent<RectTransform>();
-        brt.anchorMin = new Vector2(0.5f, 0f);
-        brt.anchorMax = new Vector2(0.5f, 0f);
-        brt.pivot = new Vector2(0.5f, 0f);
-        brt.anchoredPosition = new Vector2(0, 40);
-        brt.sizeDelta = new Vector2(820f, 64f);
-        var hlg = buttons.GetComponent<HorizontalLayoutGroup>();
-        hlg.spacing = 28;
-        hlg.childAlignment = TextAnchor.MiddleCenter;
-        hlg.childControlWidth = true;
-        hlg.childControlHeight = true;
-        hlg.childForceExpandWidth = true;
-        hlg.childForceExpandHeight = true;
-
-        AddButton(buttons.transform, "重新开始", font, () =>
+            TooltipManager.Instance?.Hide();
+            Hide();
+            if (historyMode) returnToHistory?.Invoke();
+            else RunDirector.Instance?.StartNewRun();
+        });
+        AddAction(footer, "返回主菜单", "MenuButtonSilver", () => RunDirector.Instance?.ReturnToMainMenu());
+        var viewer = AddAction(footer, "牌组附魔", null, () =>
         {
-            if (UIManager.Instance != null) UIManager.Instance.Hide<ResultPanel>();
-            RunDirector.Instance?.StartNewRun();
-        }, true);
-
-        AddButton(buttons.transform, "返回主菜单", font, () =>
-        {
-            RunDirector.Instance?.ReturnToMainMenu();
-        }, false);
-
-        AddButton(buttons.transform, "牌组附魔", font, () =>
-        {
-            if (UIManager.Instance == null) return;
-            var viewer = UIManager.Instance.ShowPanel<CardPickerPanel>();
-            viewer?.ShowViewer("牌组附魔", null);
-        }, false);
+            var picker = UIManager.Instance?.ShowPanel<CardPickerPanel>();
+            if (historyMode) picker?.ShowViewerMap("该局牌组附魔", historyDeck, () => UIManager.Instance?.Hide<CardPickerPanel>());
+            else picker?.ShowViewer("牌组附魔", null);
+        });
+        EventUtilityButtonStyle.Apply(viewer, new Color(0.7f, 0.84f, 1f), false);
     }
 
-    private string BuildSummary(bool win)
+    private void BuildStats(RunResultData run)
     {
-        var run = RunDirector.Instance != null ? RunDirector.Instance.RunData : null;
-        if (run == null) return "（无对局数据）";
+        var row = Rect("Stats", content); row.sizeDelta = new Vector2(contentWidth, 98);
+        var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+        layout.spacing = 14; layout.childControlWidth = layout.childControlHeight = true;
+        layout.childForceExpandWidth = layout.childForceExpandHeight = true;
+        Stat(row, "抵达章节", "第 " + run.actId + " 章");
+        Stat(row, "累计伤害", run.hasDamage ? run.totalDamageDealt.ToString() : "—");
+        Stat(row, "剩余金币", "金币：" + run.Gold, true);
+        Stat(row, "累计获得", run.hasTotalGold ? "金币：" + run.totalGoldGained : "—", run.hasTotalGold);
+    }
 
-        var sb = new StringBuilder();
-        sb.AppendLine($"结果：{(win ? "通关胜利" : "战斗失败")}");
-        sb.AppendLine($"章节：第 {run.actId} 章    到达：第 {run.battleIndex} 场战斗");
-        sb.AppendLine($"生命：{run.CurrentHp} / {run.MaxHp}    金币：{run.Gold}    种子：{run.seed}");
-        if (run.destinyPoints != null && run.destinyPoints.Count >= 4)
-            sb.AppendLine($"命格：♠{run.destinyPoints[(int)Suit.Spade]}  ♥{run.destinyPoints[(int)Suit.Heart]}  ♣{run.destinyPoints[(int)Suit.Club]}  ♦{run.destinyPoints[(int)Suit.Diamond]}");
-        if (run.HasMainDestiny)
-            sb.AppendLine($"主命格：{DestinyInfo.SuitName((Suit)run.mainDestinySuit)}（命运之力 {run.fatePower}/{RunData.FatePowerMax}）");
-        sb.AppendLine($"遗物（{run.RelicIds.Count}/6）：{JoinRelicNames(run)}");
-        sb.AppendLine($"药水（{run.PotionIds.Count}/3）：{JoinPotionNames(run)}");
-        sb.AppendLine($"统计：战斗胜利 {run.battlesWon} 场 · 总伤害 {run.totalDamageDealt} · 总金币 {run.totalGoldGained}");
+    private void Stat(Transform parent, string caption, string value, bool money = false)
+    {
+        var box = Rect(caption, parent);
+        box.gameObject.AddComponent<Image>().color = new Color32(25, 36, 53, 255);
+        var heading = Label(box, "Caption", caption, 18, TextAlignmentOptions.Center);
+        Place(heading.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -24), new Vector2(220, 26));
+        heading.color = new Color32(153, 170, 194, 255);
+        var number = Label(box, "Value", value, 30, TextAlignmentOptions.Center);
+        Place(number.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 30), new Vector2(220, 38));
+        number.color = accent; number.enableAutoSizing = true; number.fontSizeMin = 18; number.fontSizeMax = 30;
+        if (money) CurrencyUI.Set(number, value);
+    }
 
-        sb.AppendLine();
-        sb.AppendLine("<color=#FFD700>──────────── 战斗轨迹 ────────────</color>");
-        if (run.battleLog != null && run.battleLog.Count > 0)
+    private void BuildOverview(RunResultData run)
+    {
+        string destiny = run.HasMainDestiny ? DestinyInfo.SuitName((Suit)run.mainDestinySuit) : "尚未确立";
+        string points = run.destinyPoints != null && run.destinyPoints.Count >= 4
+            ? $"   ♠ {run.destinyPoints[0]}   ♥ {run.destinyPoints[1]}   ♣ {run.destinyPoints[2]}   ♦ {run.destinyPoints[3]}" : "";
+        var text = TextBlock(content,
+            $"抵达第 {run.battleIndex} 场   ·   主命格：{destiny}" + (run.hasSeed ? $"   ·   种子 {run.seed}" : "")
+                + (points.Length > 0 ? "\n命格" + points : ""), 20, 64);
+        text.color = new Color32(176, 189, 207, 255);
+    }
+
+    private void BuildInventory(RunResultData run)
+    {
+        var row = Rect("Inventory", content);
+        float leftWidth = contentWidth * 0.64f - 12f;
+        float rightWidth = contentWidth - leftWidth - 24f;
+        var relics = BuildItems(run.RelicIds, false, RelicSystem.MaxSlots, leftWidth);
+        var potions = BuildItems(run.PotionIds, true, run.PotionSlotCap, rightWidth);
+        float height = Mathf.Max(relics.sizeDelta.y, potions.sizeDelta.y);
+        row.sizeDelta = new Vector2(contentWidth, height);
+        relics.SetParent(row, false); potions.SetParent(row, false);
+        relics.anchorMin = relics.anchorMax = Vector2.up; relics.pivot = Vector2.up;
+        potions.anchorMin = potions.anchorMax = Vector2.up; potions.pivot = Vector2.up;
+        relics.anchoredPosition = Vector2.zero;
+        potions.anchoredPosition = new Vector2(leftWidth + 24f, 0);
+    }
+
+    private RectTransform BuildItems(IReadOnlyList<int> ids, bool potion, int capacity, float width)
+    {
+        int columns = Mathf.Max(1, Mathf.FloorToInt(width / 124f));
+        int rows = Mathf.Max(1, Mathf.CeilToInt(ids.Count / (float)columns));
+        var section = Section((potion ? "随身药水" : "携带遗物") + $"   {ids.Count}/{capacity}", 40 + rows * 124);
+        section.sizeDelta = new Vector2(width, section.sizeDelta.y);
+        if (ids.Count == 0)
         {
-            foreach (var line in run.battleLog)
+            var empty = Label(section, "Empty", potion ? "未携带药水" : "未携带遗物", 20, TextAlignmentOptions.Left);
+            Place(empty.rectTransform, new Vector2(0, 1), new Vector2(180, -86), new Vector2(340, 44));
+            empty.color = new Color32(119, 135, 156, 255); return section;
+        }
+        var gridRoot = Rect("ItemGrid", section);
+        Stretch(gridRoot, Vector2.zero, new Vector2(0, -42));
+        var grid = gridRoot.gameObject.AddComponent<GridLayoutGroup>();
+        grid.cellSize = new Vector2(112, 116); grid.spacing = new Vector2(12, 8);
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount; grid.constraintCount = columns;
+        foreach (int id in ids)
+        {
+            string name, desc, path;
+            if (potion)
             {
-                bool groupStart = line.StartsWith("遭遇：") || line.StartsWith("进入事件");
-                sb.AppendLine(groupStart ? ("· " + line) : ("    " + line));
+                var data = ConfigLoader.GetPotion(id);
+                name = data != null ? data.name : "药水 #" + id;
+                desc = data?.description ?? ""; path = data?.icon;
+            }
+            else
+            {
+                var data = ConfigLoader.GetRelic(id);
+                name = data != null ? data.name : "遗物 #" + id;
+                desc = data?.description ?? ""; path = data?.iconPath;
+            }
+            var tile = Rect("Item_" + id, gridRoot);
+            var iconBox = Rect("IconWell", tile);
+            Place(iconBox, new Vector2(0.5f, 1), new Vector2(0, -40), new Vector2(78, 78));
+            MenuPanelTheme.Tile(iconBox.gameObject.AddComponent<Image>());
+            var sprite = LoadIcon(path) ?? ResultJourneyIcons.Get(potion ? "Potion" : "Relic");
+            ImageAt(iconBox, "ItemImage", sprite, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(62, 62));
+            tile.gameObject.AddComponent<Image>().color = Color.clear;
+            tile.gameObject.AddComponent<HoverTooltip>().Setup(name, desc);
+            var label = Label(tile, "Name", name, 17, TextAlignmentOptions.Center);
+            Place(label.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 16), new Vector2(112, 32));
+            label.enableAutoSizing = true; label.fontSizeMin = 13; label.fontSizeMax = 17;
+        }
+        return section;
+    }
+
+    private void BuildJourney(List<string> log)
+    {
+        var nodes = RunJourney.Build(log);
+        int columns = Mathf.Max(1, Mathf.FloorToInt(contentWidth / 164f));
+        int rows = Mathf.Max(1, Mathf.CeilToInt(nodes.Count / (float)columns));
+        var section = Section("战斗轨迹   ·   点击图标查看详情", 44 + rows * 188);
+        if (nodes.Count == 0)
+        {
+            var empty = Label(section, "Empty", "暂无轨迹记录", 22, TextAlignmentOptions.Left);
+            Place(empty.rectTransform, Vector2.up, new Vector2(180, -86), new Vector2(340, 44));
+            return;
+        }
+        var gridRoot = Rect("JourneyGrid", section);
+        Stretch(gridRoot, Vector2.zero, new Vector2(0, -44));
+        var grid = gridRoot.gameObject.AddComponent<GridLayoutGroup>();
+        grid.cellSize = new Vector2(152, 176); grid.spacing = new Vector2(12, 12);
+        grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount; grid.constraintCount = columns;
+        for (int i = 0; i < nodes.Count; i++) BuildNode(gridRoot, nodes[i], i);
+    }
+
+    private void BuildNode(Transform parent, RunJourneyNode node, int index)
+    {
+        var tile = Rect("Journey_" + index, parent);
+        var background = tile.gameObject.AddComponent<Image>(); MenuPanelTheme.Tile(background);
+        var button = tile.gameObject.AddComponent<Button>(); button.targetGraphic = background;
+        var outline = tile.gameObject.AddComponent<Outline>();
+        outline.effectColor = accent; outline.effectDistance = new Vector2(2, -2); outline.enabled = false;
+        nodeOutlines.Add(outline);
+        string kind = node.IsEvent ? "Event" : node.IsBoss ? "Boss" : "Combat";
+        var names = node.IsEvent ? new[] { node.Title } : node.Title.Split('、');
+        int portraitCount = Mathf.Min(3, names.Length);
+        for (int i = 0; i < portraitCount; i++)
+        {
+            var portrait = node.IsShop ? ResultJourneyIcons.Get("Shop")
+                : node.IsEvent ? ResultJourneyIcons.Get(EventTheme(node)) : EnemyPortrait(names[i]);
+            var image = ImageAt(tile, "Portrait", portrait ?? ResultJourneyIcons.Get(kind), new Vector2(0.5f, 1),
+                new Vector2((i - (portraitCount - 1) / 2f) * 38, -54),
+                portraitCount == 1 ? new Vector2(66, 66) : new Vector2(42, 60));
+            if (node.IsEvent) StyleEventIcon(image, node);
+        }
+        var number = Label(tile, "Order", $"{index + 1:00}  {NodeCategory(node)}", 15, TextAlignmentOptions.Center);
+        Place(number.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 78), new Vector2(144, 24));
+        number.color = accent;
+        var name = Label(tile, "Name", NodeTitle(node), 17, TextAlignmentOptions.Center);
+        Place(name.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 52), new Vector2(136, 28));
+        name.enableAutoSizing = true; name.fontSizeMin = 12; name.fontSizeMax = 17;
+        var loot = FindJourneyLoot(node);
+        float lootSize = Mathf.Min(24, 128f / Mathf.Max(1, loot.Count) - 2);
+        for (int i = 0; i < loot.Count; i++)
+            ImageAt(tile, "Loot", loot[i].Sprite, new Vector2(0.5f, 0),
+                new Vector2((i - (loot.Count - 1) / 2f) * (lootSize + 2), 20), Vector2.one * lootSize);
+        button.onClick.AddListener(() => OpenJourneyDetail(node, index));
+    }
+
+    private void OpenJourneyDetail(RunJourneyNode node, int index)
+    {
+        CloseJourneyDetail();
+        TooltipManager.Instance?.Hide();
+        for (int i = 0; i < nodeOutlines.Count; i++) nodeOutlines[i].enabled = i == index;
+        var overlay = Rect("JourneyDialog", transform);
+        journeyDialog = overlay.gameObject;
+        Stretch(overlay, Vector2.zero, Vector2.zero);
+        overlay.gameObject.AddComponent<Image>().color = new Color(0, 0, 0, 0.84f);
+        var box = Rect("DetailCard", overlay);
+        var parent = (RectTransform)transform;
+        float width = Mathf.Min(1040, parent.rect.width - 80);
+        float height = Mathf.Min(820, parent.rect.height - 60);
+        Place(box, Vector2.one * 0.5f, Vector2.zero, new Vector2(width, height));
+        box.gameObject.AddComponent<Image>().color = new Color32(18, 27, 42, 255);
+        var rim = Rect("Frame", box);
+        Stretch(rim, Vector2.zero, Vector2.zero);
+        var border = rim.gameObject.AddComponent<Image>();
+        border.sprite = LoadSkin("MenuPanel"); border.type = Image.Type.Sliced;
+        border.fillCenter = false; border.pixelsPerUnitMultiplier = 5; border.raycastTarget = false;
+        var heading = Label(box, "Title", NodeTitle(node), 32, TextAlignmentOptions.Center);
+        Place(heading.rectTransform, Vector2.up + Vector2.right * 0.5f, new Vector2(0, -58), new Vector2(width - 100, 50));
+        heading.color = node.IsEvent ? Color.Lerp(EventColor(node), Color.white, 0.55f) : accent;
+        heading.enableAutoSizing = true; heading.fontSizeMin = 22; heading.fontSizeMax = 32;
+        var category = Label(box, "Category", $"{index + 1:00} · {NodeCategory(node)}", 21, TextAlignmentOptions.Center);
+        Place(category.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -102), new Vector2(width - 100, 30));
+
+        var names = node.IsEvent ? new[] { node.Title } : node.Title.Split('、');
+        for (int i = 0; i < names.Length; i++)
+        {
+            var sprite = node.IsShop ? ResultJourneyIcons.Get("Shop")
+                : node.IsEvent ? ResultJourneyIcons.Get(EventTheme(node)) : EnemyPortrait(names[i]);
+            var image = ImageAt(box, "NodeImage", sprite ?? ResultJourneyIcons.Get("Combat"), new Vector2(0.5f, 1),
+                new Vector2((i - (names.Length - 1) / 2f) * 128, -190), new Vector2(108, 108));
+            if (node.IsEvent) StyleEventIcon(image, node);
+        }
+
+        var scrollRoot = Rect("DetailScroll", box);
+        Stretch(scrollRoot, new Vector2(48, 110), new Vector2(-48, -266));
+        var view = Rect("Viewport", scrollRoot); Stretch(view, Vector2.zero, Vector2.zero);
+        view.gameObject.AddComponent<Image>().color = new Color(0, 0, 0, 0.001f);
+        view.gameObject.AddComponent<RectMask2D>();
+        var body = Rect("Content", view);
+        body.anchorMin = Vector2.up; body.anchorMax = Vector2.one;
+        body.pivot = new Vector2(0.5f, 1); body.sizeDelta = Vector2.zero;
+        var layout = body.gameObject.AddComponent<VerticalLayoutGroup>();
+        layout.spacing = 14; layout.padding = new RectOffset(8, 8, 6, 6);
+        layout.childControlWidth = true; layout.childControlHeight = false;
+        layout.childForceExpandWidth = true; layout.childForceExpandHeight = false;
+        body.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        var detailScroll = scrollRoot.gameObject.AddComponent<ScrollRect>();
+        detailScroll.viewport = view; detailScroll.content = body;
+        detailScroll.horizontal = false; detailScroll.movementType = ScrollRect.MovementType.Clamped;
+        detailScroll.scrollSensitivity = 35;
+        var loot = FindJourneyLoot(node);
+        var lootHeading = Label(body, "LootHeading", node.IsShop ? "购买清单与支出" : "本节点收获与支出", 24, TextAlignmentOptions.Left);
+        lootHeading.color = accent;
+        lootHeading.rectTransform.sizeDelta = new Vector2(width - 112, 36);
+        foreach (var item in loot) AddJourneyItem(body, item, width - 112);
+        if (loot.Count == 0)
+        {
+            var empty = Label(body, "EmptyLoot", node.IsShop ? "暂无购买记录" : "没有物品或金币变化", 20, TextAlignmentOptions.Left);
+            empty.rectTransform.sizeDelta = new Vector2(width - 112, 36);
+        }
+        string narrative = JourneyNarrative(node);
+        if (!string.IsNullOrEmpty(narrative))
+        {
+            var description = Label(body, "Record", narrative, 20, TextAlignmentOptions.TopLeft);
+            description.color = new Color32(163, 177, 198, 255);
+            description.rectTransform.sizeDelta = new Vector2(width - 112,
+                description.GetPreferredValues(description.text, width - 112, Mathf.Infinity).y + 16);
+        }
+        var close = AddAction(box, "关闭详情", "MenuButtonSilver", CloseJourneyDetail);
+        Place((RectTransform)close.transform, new Vector2(0.5f, 0), new Vector2(0, 54), new Vector2(270, 58));
+        Canvas.ForceUpdateCanvases();
+        detailScroll.verticalNormalizedPosition = 1;
+    }
+
+    private void CloseJourneyDetail()
+    {
+        if (journeyDialog == null) return;
+        journeyDialog.SetActive(false); Destroy(journeyDialog); journeyDialog = null;
+    }
+
+    public override void Hide()
+    {
+        CloseJourneyDetail();
+        TooltipManager.Instance?.Hide();
+        base.Hide();
+    }
+
+    private void AddJourneyItem(Transform parent, JourneyItem item, float width)
+    {
+        var row = Rect("ItemDetail", parent);
+        row.gameObject.AddComponent<Image>().color = new Color32(28, 40, 58, 255);
+        bool enchantment = item.Kind == "enchantment";
+        ImageAt(row, "ItemImage", item.Sprite, new Vector2(0, 0.5f), new Vector2(54, 0),
+            enchantment ? new Vector2(78, 104) : new Vector2(76, 76));
+        string caption = item.Kind == "gold" ? "" : item.Purchase ? "购入 · " : "获得 · ";
+        string name = item.Kind == "gold" ? item.Name + " " + (item.Amount > 0 ? "+" : "") + item.Amount
+            : caption + item.Name + (item.Amount > 1 ? " ×" + item.Amount : "");
+        var text = Label(row, "Description", $"<b>{name}</b>\n<size=90%>{item.Description}</size>", 22, TextAlignmentOptions.Left);
+        float reserve = item.Purchase ? 150 : 16;
+        Stretch(text.rectTransform, new Vector2(112, 12), new Vector2(-reserve, -12));
+        row.sizeDelta = new Vector2(width, Mathf.Max(enchantment ? 144 : 108,
+            text.GetPreferredValues(text.text, width - 112 - reserve, Mathf.Infinity).y + 28));
+        if (item.Purchase)
+        {
+            var price = Label(row, "Price", "", 22, TextAlignmentOptions.Right);
+            Place(price.rectTransform, Vector2.one, new Vector2(-80, -28), new Vector2(130, 34));
+            CurrencyUI.Set(price, "金币：-" + item.Price);
+            price.color = new Color32(240, 204, 126, 255);
+        }
+    }
+
+    private static string NodeTitle(RunJourneyNode node)
+    {
+        if (node.IsEvent) return node.Title;
+        var names = node.Title.Split('、');
+        var counts = new Dictionary<string, int>();
+        foreach (string displayName in names)
+        {
+            string name = RunJourney.EnemyBaseName(displayName);
+            counts[name] = counts.TryGetValue(name, out int count) ? count + 1 : 1;
+        }
+        var config = ConfigLoader.Config;
+        if (config != null)
+        {
+            foreach (var encounter in config.encounters)
+            {
+                string pool = encounter.pool ?? "";
+                if (node.IsBoss ? !pool.Contains("boss") : node.IsElite ? !pool.Contains("elite")
+                    : pool.Contains("boss") || pool.Contains("elite")) continue;
+                if (encounter.enemies.Count != names.Length) continue;
+                var remaining = new Dictionary<string, int>(counts);
+                bool matches = true;
+                foreach (int id in encounter.enemies)
+                {
+                    var enemy = config.enemies.Find(e => e.id == id);
+                    if (enemy == null || !remaining.TryGetValue(enemy.name, out int count) || count == 0)
+                    { matches = false; break; }
+                    remaining[enemy.name] = count - 1;
+                }
+                if (matches && !string.IsNullOrEmpty(encounter.name)) return encounter.name;
             }
         }
-        else sb.AppendLine("（暂无记录）");
-        return sb.ToString();
+        var parts = new List<string>();
+        foreach (var entry in counts) parts.Add(entry.Value > 1 ? entry.Key + "×" + entry.Value : entry.Key);
+        return string.Join(" + ", parts);
     }
 
-    private static string JoinRelicNames(RunData run)
+    private static string EventTheme(RunJourneyNode node)
     {
-        if (run.RelicIds.Count == 0) return "无";
-        var sb = new StringBuilder();
-        for (int i = 0; i < run.RelicIds.Count; i++)
+        string theme = ConfigLoader.Config?.events.Find(e => e.title == node.Title)?.theme;
+        return theme == "Heart" || theme == "Club" || theme == "Diamond" ? theme : "Spade";
+    }
+
+    private static Color EventColor(RunJourneyNode node)
+    {
+        if (node.IsShop) return new Color32(238, 197, 114, 255);
+        switch (EventTheme(node))
         {
-            var r = ConfigLoader.GetRelic(run.RelicIds[i]);
-            if (i > 0) sb.Append("、");
-            sb.Append(r != null ? r.name : $"#{run.RelicIds[i]}");
+            case "Heart": return Color.red;
+            case "Club": return new Color32(46, 185, 97, 255);
+            case "Diamond": return new Color32(69, 145, 255, 255);
+            default: return Color.black;
         }
-        return sb.ToString();
     }
 
-    private static string JoinPotionNames(RunData run)
+    private static void StyleEventIcon(Image image, RunJourneyNode node)
     {
-        if (run.PotionIds.Count == 0) return "无";
-        var sb = new StringBuilder();
-        for (int i = 0; i < run.PotionIds.Count; i++)
+        image.color = Color.white; // 花色和商店图标直接使用 PNG 自带的颜色。
+        if (!node.IsShop && EventTheme(node) == "Spade")
         {
-            var p = ConfigLoader.GetPotion(run.PotionIds[i]);
-            if (i > 0) sb.Append("、");
-            sb.Append(p != null ? p.name : $"#{run.PotionIds[i]}");
+            // 黑色图形用细浅色描边，保证在深色节点上仍清晰。
+            var outline = image.gameObject.AddComponent<Outline>();
+            outline.effectColor = new Color32(208, 219, 235, 255);
+            outline.effectDistance = new Vector2(1, -1);
         }
-        return sb.ToString();
     }
 
-    private void AddButton(Transform parent, string text, TMP_FontAsset font, Action onClick, bool primary)
+    private static string NodeCategory(RunJourneyNode node)
     {
-        var go = new GameObject("Btn_" + text, typeof(RectTransform), typeof(Image), typeof(Button));
-        go.transform.SetParent(parent, false);
-
-        var img = go.GetComponent<Image>();
-        img.color = primary ? new Color(0.30f, 0.42f, 0.30f, 1f) : new Color(0.22f, 0.24f, 0.32f, 1f);
-
-        var btn = go.GetComponent<Button>();
-        btn.targetGraphic = img;
-        var colors = btn.colors;
-        colors.highlightedColor = primary ? new Color(0.40f, 0.55f, 0.40f, 1f) : new Color(0.32f, 0.36f, 0.48f, 1f);
-        colors.pressedColor = primary ? new Color(0.22f, 0.32f, 0.22f, 1f) : new Color(0.16f, 0.18f, 0.24f, 1f);
-        btn.colors = colors;
-        btn.onClick.AddListener(() => { AudioManager.Instance?.Play(Sfx.Click); onClick?.Invoke(); });
-
-        var label = CreateText(go.transform, "Label", font, 28, TextAlignmentOptions.Center);
-        label.rectTransform.anchorMin = Vector2.zero;
-        label.rectTransform.anchorMax = Vector2.one;
-        label.rectTransform.offsetMin = Vector2.zero;
-        label.rectTransform.offsetMax = Vector2.zero;
-        label.text = text;
+        if (node.IsShop) return "特殊事件";
+        if (!node.IsEvent) return node.IsBoss ? "首领战斗" : node.IsElite ? "精英战斗" : "普通战斗";
+        switch (EventTheme(node))
+        {
+            case "Heart": return "红桃事件";
+            case "Club": return "梅花事件";
+            case "Diamond": return "方块事件";
+            default: return "黑桃事件";
+        }
     }
 
-    private TextMeshProUGUI CreateText(Transform parent, string name, TMP_FontAsset font, float size, TextAlignmentOptions align)
+    private static Sprite EnemyPortrait(string title)
     {
-        var go = new GameObject(name, typeof(RectTransform));
-        go.transform.SetParent(parent, false);
-        var t = go.AddComponent<TextMeshProUGUI>();
-        if (font != null) t.font = font;
-        t.fontSize = size;
-        t.alignment = align;
-        t.color = Color.white;
-        t.raycastTarget = false;
-        return t;
+        string first = RunJourney.EnemyBaseName(title.Split('、')[0]);
+        var enemy = ConfigLoader.Config?.enemies.Find(e => e.name == first);
+        if (enemy == null) return null;
+        string path = string.IsNullOrEmpty(enemy.image) ? "Enemies/" + enemy.id
+            : enemy.image.Contains("/") ? enemy.image : "Enemies/" + enemy.image;
+        var frames = Res.LoadAll<Sprite>(path);
+        if (frames == null || frames.Length == 0) return null;
+        Array.Sort(frames, (a, b) => string.CompareOrdinal(a.name, b.name));
+        return frames[0];
     }
 
-    private static void Anchor(RectTransform rt, Vector2 anchor, Vector2 pivot, Vector2 pos)
+    private sealed class JourneyItem
     {
-        rt.anchorMin = anchor;
-        rt.anchorMax = anchor;
-        rt.pivot = pivot;
-        rt.anchoredPosition = pos;
+        public string Name, Description, Kind, CardKey;
+        public Sprite Sprite;
+        public int Amount = 1, Price;
+        public bool Purchase;
     }
+
+    private static List<JourneyItem> FindJourneyLoot(RunJourneyNode node)
+    {
+        var result = new List<JourneyItem>();
+        var config = ConfigLoader.Config;
+        if (config == null) return result;
+        int gained = 0, spent = 0;
+        var goldChanges = new List<int>();
+        if (node.Loot.Exists(item => item.Kind == "gold"))
+        { foreach (var item in node.Loot) if (item.Kind == "gold") goldChanges.Add(item.Amount); }
+        else goldChanges = RunJourney.LegacyGoldChanges(node);
+        foreach (int amount in goldChanges) { if (amount > 0) gained += amount; else spent -= amount; }
+        foreach (var record in node.Loot)
+        {
+            if (record.Purchase) spent += record.Price;
+            if (record.Kind == "gold" || record.Id <= 0 || record.Amount <= 0) continue;
+            var item = FromLootRecord(record);
+            if (item != null) result.Add(item);
+        }
+        if (!node.Loot.Exists(item => item.Kind == "relic"))
+            foreach (var relic in config.relics)
+                if (RunJourney.HasObtainedItem(node, relic.name, false))
+                    result.Add(FromLootRecord(new JourneyLootRecord { Kind = "relic", Id = relic.id, Amount = 1 }));
+        if (!node.Loot.Exists(item => item.Kind == "potion"))
+            foreach (var potion in config.potions)
+                if (RunJourney.HasObtainedItem(node, potion.name, true))
+                    result.Add(FromLootRecord(new JourneyLootRecord { Kind = "potion", Id = potion.id, Amount = 1 }));
+        if (!node.Loot.Exists(item => item.Kind == "enchantment"))
+        {
+            string text = string.Join("\n", node.Details);
+            foreach (var enchantment in config.enchantments)
+                foreach (Match match in Regex.Matches(text, Regex.Escape(enchantment.name) + @"→(?<card>[^、·\r\n]+)"))
+                    result.Add(FromLootRecord(new JourneyLootRecord { Kind = "enchantment", Id = enchantment.id,
+                        Amount = 1, CardKey = ParseCardKey(match.Groups["card"].Value.Trim()) }));
+        }
+        if (spent > 0) result.Insert(0, new JourneyItem { Kind = "gold", Name = "花费金币", Amount = -spent,
+            Description = "本节点实际支付", Sprite = LoadIcon("Battle/CurrencyCoin") });
+        if (gained > 0) result.Insert(0, new JourneyItem { Kind = "gold", Name = "获得金币", Amount = gained,
+            Description = "本节点实际获得", Sprite = LoadIcon("Battle/CurrencyCoin") });
+        return result;
+    }
+
+    private static JourneyItem FromLootRecord(JourneyLootRecord record)
+    {
+        var item = new JourneyItem { Kind = record.Kind, Amount = record.Amount, Price = record.Price,
+            Purchase = record.Purchase, CardKey = record.CardKey };
+        if (record.Kind == "relic")
+        {
+            var data = ConfigLoader.GetRelic(record.Id);
+            item.Name = data?.name ?? "遗物 #" + record.Id; item.Description = data?.description ?? "";
+            item.Sprite = LoadIcon(data?.iconPath) ?? ResultJourneyIcons.Get("Relic");
+            if (record.ReplacedId > 0) item.Description += "\n替换了：" + (ConfigLoader.GetRelic(record.ReplacedId)?.name ?? "原遗物");
+        }
+        else if (record.Kind == "potion")
+        {
+            var data = ConfigLoader.GetPotion(record.Id);
+            item.Name = data?.name ?? "药水 #" + record.Id; item.Description = data?.description ?? "";
+            item.Sprite = LoadIcon(data?.icon) ?? ResultJourneyIcons.Get("Potion");
+            if (record.ReplacedId > 0) item.Description += "\n替换了：" + (ConfigLoader.GetPotion(record.ReplacedId)?.name ?? "原药水");
+        }
+        else if (record.Kind == "enchantment")
+        {
+            var data = ConfigLoader.GetEnchantment(record.Id);
+            item.Name = data?.name ?? "附魔 #" + record.Id; item.Description = data?.description ?? "";
+            item.Sprite = CardSprite(record.CardKey) ?? ResultJourneyIcons.Get("Event");
+        }
+        else return null;
+        return item;
+    }
+
+    private static string ParseCardKey(string value)
+    {
+        if (Regex.IsMatch(value ?? "", @"^(Spade|Heart|Club|Diamond)_(?:[2-9]|1[0-4])$")) return value;
+        var match = Regex.Match(value ?? "", @"^(10|[2-9JQKA])([♠♥♣♦])$");
+        if (!match.Success) return "";
+        string rank = match.Groups[1].Value;
+        string suit = match.Groups[2].Value;
+        rank = rank == "J" ? "11" : rank == "Q" ? "12" : rank == "K" ? "13" : rank == "A" ? "14" : rank;
+        return (suit == "♠" ? "Spade" : suit == "♥" ? "Heart" : suit == "♣" ? "Club" : "Diamond") + "_" + rank;
+    }
+
+    private static Sprite CardSprite(string key)
+    {
+        var parts = (key ?? "").Split('_');
+        if (parts.Length != 2 || !int.TryParse(parts[1], out int rank) || rank < 2 || rank > 14) return null;
+        string suit = parts[0] == "Spade" ? "S" : parts[0] == "Heart" ? "H" : parts[0] == "Club" ? "C" : parts[0] == "Diamond" ? "D" : null;
+        if (suit == null) return null;
+        string label = rank == 11 ? "J" : rank == 12 ? "Q" : rank == 13 ? "K" : rank == 14 ? "A" : rank.ToString();
+        return LoadIcon("Poker/" + label + "-" + suit);
+    }
+
+    private static string CardName(string key)
+    {
+        var parts = (key ?? "").Split('_');
+        if (parts.Length != 2 || !int.TryParse(parts[1], out int rank)) return "未记录";
+        string rankName = rank == 11 ? "J" : rank == 12 ? "Q" : rank == 13 ? "K" : rank == 14 ? "A" : rank.ToString();
+        return rankName + (parts[0] == "Spade" ? "♠" : parts[0] == "Heart" ? "♥" : parts[0] == "Club" ? "♣" : "♦");
+    }
+
+    private static string JourneyNarrative(RunJourneyNode node)
+    {
+        var lines = new List<string>();
+        foreach (string line in node.Details)
+        {
+            if (line.StartsWith("进入事件", StringComparison.Ordinal)
+                || line.StartsWith("遭遇：", StringComparison.Ordinal)) continue;
+            if (line.StartsWith("获得：", StringComparison.Ordinal)) continue;
+            if (!line.StartsWith("事件结果：", StringComparison.Ordinal)) { lines.Add(line); continue; }
+            foreach (string part in line.Substring(5).Split('；'))
+            {
+                if (Regex.IsMatch(part, @"^获得(?:遗物|药水)：|(?:获得|得到|失去|花费|投入)\s*\d+\s*金币")) continue;
+                if (!string.IsNullOrWhiteSpace(part)) lines.Add(part);
+            }
+        }
+        return string.Join("\n", lines);
+    }
+
+    private RectTransform Section(string heading, float height)
+    {
+        var root = Rect(heading, content); root.sizeDelta = new Vector2(contentWidth, height);
+        var text = Label(root, "Heading", heading, 24, TextAlignmentOptions.Left);
+        text.color = accent; text.fontStyle = FontStyles.Bold;
+        text.rectTransform.anchorMin = Vector2.up; text.rectTransform.anchorMax = Vector2.one;
+        text.rectTransform.pivot = new Vector2(0.5f, 1);
+        text.rectTransform.sizeDelta = new Vector2(0, 34);
+        return root;
+    }
+
+    private TextMeshProUGUI TextBlock(Transform parent, string value, int size, float height)
+    {
+        var text = Label(parent, "Text", value, size, TextAlignmentOptions.TopLeft);
+        text.rectTransform.sizeDelta = new Vector2(contentWidth, height);
+        return text;
+    }
+
+    private Button AddAction(Transform parent, string value, string skin, Action action)
+    {
+        var rt = Rect("Action", parent);
+        rt.sizeDelta = new Vector2(290, 64);
+        var image = rt.gameObject.AddComponent<Image>();
+        image.sprite = skin != null ? LoadSkin(skin) : null;
+        image.type = Image.Type.Sliced; image.pixelsPerUnitMultiplier = 6;
+        var button = rt.gameObject.AddComponent<Button>(); button.targetGraphic = image;
+        button.onClick.AddListener(() => { AudioManager.Instance?.Play(Sfx.Click); action?.Invoke(); });
+        var label = Label(rt, "Label", value, 25, TextAlignmentOptions.Center);
+        Stretch(label.rectTransform, new Vector2(12, 4), new Vector2(-12, -4));
+        return button;
+    }
+
+    private void AddScrollbar(Transform parent)
+    {
+        var track = Rect("Scrollbar", parent);
+        track.anchorMin = Vector2.right; track.anchorMax = Vector2.one;
+        track.offsetMin = new Vector2(-10, 0); track.offsetMax = Vector2.zero;
+        track.gameObject.AddComponent<Image>().color = new Color32(29, 39, 56, 255);
+        var handle = Rect("Handle", track); Stretch(handle, Vector2.zero, Vector2.zero);
+        var graphic = handle.gameObject.AddComponent<Image>(); graphic.color = new Color32(129, 140, 161, 255);
+        var bar = track.gameObject.AddComponent<Scrollbar>();
+        bar.handleRect = handle; bar.targetGraphic = graphic; bar.direction = Scrollbar.Direction.BottomToTop;
+        scroll.verticalScrollbar = bar; scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
+    }
+
+    private TextMeshProUGUI Label(Transform parent, string name, string value, float size, TextAlignmentOptions alignment)
+    {
+        var rt = Rect(name, parent);
+        var text = rt.gameObject.AddComponent<TextMeshProUGUI>();
+        text.font = font; text.text = value; text.fontSize = size; text.alignment = alignment;
+        text.color = new Color32(223, 229, 238, 255); text.raycastTarget = false;
+        return text;
+    }
+
+    private static RectTransform Rect(string name, Transform parent)
+    {
+        var go = new GameObject(name, typeof(RectTransform)); go.transform.SetParent(parent, false);
+        return go.GetComponent<RectTransform>();
+    }
+
+    private static Image ImageAt(Transform parent, string name, Sprite sprite, Vector2 anchor, Vector2 pos, Vector2 size)
+    {
+        var rt = Rect(name, parent); Place(rt, anchor, pos, size);
+        var image = rt.gameObject.AddComponent<Image>(); image.sprite = sprite;
+        image.preserveAspect = true; image.raycastTarget = false;
+        return image;
+    }
+
+    private static void Place(RectTransform rt, Vector2 anchor, Vector2 pos, Vector2 size)
+    {
+        rt.anchorMin = rt.anchorMax = anchor; rt.pivot = Vector2.one * 0.5f;
+        rt.anchoredPosition = pos; rt.sizeDelta = size;
+    }
+
+    private static void Stretch(RectTransform rt, Vector2 min, Vector2 max)
+    {
+        rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = min; rt.offsetMax = max;
+    }
+
+    private static Sprite LoadSkin(string name)
+    {
+        var all = Res.LoadAll<Sprite>("Battle/" + name);
+        return all != null && all.Length > 0 ? all[0] : null;
+    }
+
+    private static Sprite LoadIcon(string path) => string.IsNullOrEmpty(path) ? null : Res.Load<Sprite>(path);
 }

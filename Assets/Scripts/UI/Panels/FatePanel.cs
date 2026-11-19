@@ -149,6 +149,8 @@ public class FatePanel : BasePanel
         lrt.offsetMin = Vector2.zero;
         lrt.offsetMax = Vector2.zero;
         label.text = "关闭";
+        BattlePanelTheme.Panel(card, 0);
+        BattlePanelTheme.Button(btn, 0);
     }
 
     private void CreateRow(Suit suit, string eventName, bool hidden, bool isShop)
@@ -157,7 +159,8 @@ public class FatePanel : BasePanel
         go.transform.SetParent(rowContainer, false);
         var rt = go.GetComponent<RectTransform>();
         rt.sizeDelta = new Vector2(620, 62);
-        go.GetComponent<Image>().color = new Color(0.18f, 0.19f, 0.25f, 1f);
+        BattlePanelTheme.Surface(go.GetComponent<Image>(), 0, isShop);
+        BattlePanelTheme.SuitBadge(go.transform, suit, new Vector2(0, 0.5f), new Vector2(38, 0), 46);
 
         var font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
 
@@ -165,9 +168,11 @@ public class FatePanel : BasePanel
         var lrt = left.rectTransform;
         lrt.anchorMin = new Vector2(0f, 0f);
         lrt.anchorMax = new Vector2(0.5f, 1f);
-        lrt.offsetMin = new Vector2(26f, 0f);
+        lrt.offsetMin = new Vector2(76f, 0f);
         lrt.offsetMax = Vector2.zero;
-        left.text = $"{SuitSymbol(suit)}  {SuitName(suit)}";
+        left.text = SuitName(suit);
+        left.fontSize = 25;
+        left.color = new Color(0.86f, 0.83f, 0.76f);
 
         var right = CreateText(go.transform, "Event", font, 26, TextAlignmentOptions.Right);
         var rrt = right.rectTransform;
@@ -176,6 +181,9 @@ public class FatePanel : BasePanel
         rrt.offsetMin = Vector2.zero;
         rrt.offsetMax = new Vector2(-26f, 0f);
         right.text = eventName;
+        right.enableAutoSizing = true;
+        right.fontSizeMin = 18;
+        right.fontSizeMax = 26;
         if (isShop) right.color = new Color(0.4f, 0.9f, 0.5f);
         else right.color = hidden ? new Color(0.6f, 0.6f, 0.6f) : new Color(1f, 0.84f, 0f);
     }
@@ -189,6 +197,7 @@ public class FatePanel : BasePanel
         t.fontSize = size;
         t.alignment = align;
         t.color = Color.white;
+        t.raycastTarget = false;
         return t;
     }
 

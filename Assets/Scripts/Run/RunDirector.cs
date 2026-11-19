@@ -354,9 +354,8 @@ namespace Roguelike
                 reopenEvent = save.resultReopenEvent
             };
 
-            // 多阶段事件的结果：展示后要回到事件，需要 currentEvent
-            if (save.resultReopenEvent && save.eventId > 0)
-                currentEvent = ConfigLoader.GetEvent(save.eventId);
+            // 所有事件结果都还原来源事件，以恢复相同的花色样式。
+            currentEvent = save.eventId > 0 ? ConfigLoader.GetEvent(save.eventId) : null;
 
             Action after = save.resultReopenEvent
                 ? (Action)ReopenCurrentEvent
@@ -367,7 +366,7 @@ namespace Roguelike
                 var panel = uiManager.ShowPanel<EventResultPanel>();
                 if (panel != null)
                 {
-                    panel.ShowOutcome(outcome, after);
+                    panel.ShowOutcome(outcome, after, PrepareEventResultBackdrop());
                     return;
                 }
             }
@@ -945,8 +944,12 @@ namespace Roguelike
             }
 
             // 槽位未满 → 直接加入
+            int goldBefore = RunData.Gold;
             if (RunData.TryAddRelic(relicId))
             {
+                RunData.LogBattle(JourneyLootRecord.Encode("relic", relicId));
+                if (RunData.Gold != goldBefore)
+                    RunData.LogBattle(JourneyLootRecord.Encode("gold", amount: RunData.Gold - goldBefore));
                 Debug.Log($"[RunDirector] 获得遗物：{relic.name}");
                 onDone?.Invoke();
                 return;
@@ -963,8 +966,12 @@ namespace Roguelike
                 ReplacePickerPanel.BuildRelicEntries(RunData),
                 replacedId =>
                 {
+                    int beforeReplace = RunData.Gold;
                     if (replacedId > 0 && RunData.TryReplaceRelic(replacedId, relicId))
                     {
+                        RunData.LogBattle(JourneyLootRecord.Encode("relic", relicId, replacedId: replacedId));
+                        if (RunData.Gold != beforeReplace)
+                            RunData.LogBattle(JourneyLootRecord.Encode("gold", amount: RunData.Gold - beforeReplace));
                         var old = ConfigLoader.GetRelic(replacedId);
                         Debug.Log($"[RunDirector] 遗物替换：{old?.name} → {relic.name}");
                     }
@@ -975,7 +982,7 @@ namespace Roguelike
                     Debug.Log($"[RunDirector] 丢弃遗物：{relic.name}");
                     onDone?.Invoke();
                 },
-                "丢弃新遗物");
+                "丢弃新遗物", newItemIcon: relic.iconPath);
         }
 
         /// <summary>依次获得多个遗物（槽满时逐个让玩家选择替换 / 丢弃）</summary>
@@ -1030,11 +1037,14 @@ namespace Roguelike
                 replacedId =>
                 {
                     if (RunData.TryReplacePotion(replacedId, potionId))
+                    {
+                        RunData.LogBattle(JourneyLootRecord.Encode("potion", potionId, replacedId: replacedId));
                         Debug.Log($"[RunDirector] 药水替换 → {potion.name}");
+                    }
                     ResolvePendingPotions(outcome, onDone);
                 },
                 () => ResolvePendingPotions(outcome, onDone),
-                "丢弃新药水");
+                "丢弃新药水", newItemIcon: potion.icon, potion: true);
         }
 
         public void OnRewardConfirmed(CombatReward reward)
@@ -1054,6 +1064,9 @@ namespace Roguelike
                 RunData.Gold += goldReward;
 
             RunData.totalGoldGained += goldReward;
+            RunData.LogBattle(JourneyLootRecord.Encode("gold", amount: goldReward));
+            foreach (string kind in new[] { "relic", "potion", "enchantment" })
+                RunData.LogBattle(JourneyLootRecord.Encode(kind, amount: 0));
 
             // 发放遗物（奖励遗物 + 事件奖励遗物）：槽满时逐个让玩家选择替换 / 丢弃
             var relicIds = new List<int>();
@@ -1068,7 +1081,10 @@ namespace Roguelike
             if (reward.potionId > 0)
             {
                 if (RunData.potionIds.Count < 3)
+                {
                     RunData.potionIds.Add(reward.potionId);
+                    RunData.LogBattle(JourneyLootRecord.Encode("potion", reward.potionId));
+                }
                 else
                     Debug.Log("[RunDirector] 药水槽已满，药水丢失");
             }
@@ -1426,9 +1442,9 @@ namespace Roguelike
                 }
             }
 
-            ui.Hide<EventPanel>();
+            ui.GetPanel<EventPanel>()?.HideEventCard();
             var rp = ui.ShowPanel<EventResultPanel>();
-            if (rp != null) rp.ShowOutcome(outcome, ShowAuctionOptions);
+            if (rp != null) rp.ShowOutcome(outcome, ShowAuctionOptions, PrepareEventResultBackdrop());
             else ShowAuctionOptions();
         }
 
@@ -1455,7 +1471,7 @@ namespace Roguelike
             // 拍卖会：该选项进入竞拍
             if (EventSystem.OptionStartsAuction(option))
             {
-                uiManager?.Hide<EventPanel>();
+                uiManager?.GetPanel<EventPanel>()?.HideEventCard();
                 RunData.auctionItems.Clear();
                 StartAuction();
                 return;
@@ -1599,7 +1615,7 @@ namespace Roguelike
         {
             if (uiManager != null)
             {
-                uiManager.Hide<EventPanel>();
+                uiManager.GetPanel<EventPanel>()?.HideEventCard();
                 uiManager.Hide<CardPickerPanel>();
                 uiManager.Hide<SuitPickerPanel>();
                 uiManager.Hide<RelicPickerPanel>();
@@ -1613,7 +1629,7 @@ namespace Roguelike
                     var reopenPanel = uiManager.ShowPanel<EventResultPanel>();
                     if (reopenPanel != null)
                     {
-                        reopenPanel.ShowOutcome(outcome, ReopenCurrentEvent);
+                        reopenPanel.ShowOutcome(outcome, ReopenCurrentEvent, PrepareEventResultBackdrop());
                         RunSaveSystem.SaveEventResult(RunData, currentEvent != null ? currentEvent.id : 0, outcome, true);   // 存档点：事件结果（回事件）
                         return;
                     }
@@ -1628,6 +1644,7 @@ namespace Roguelike
                 int enemyId = RunData.pendingEventEnemyId;
                 RunData.pendingEventEnemyId = 0;
                 pendingEventOutcome = outcome;
+                uiManager?.Hide<EventPanel>();
                 StartSpecialBattle(enemyId);
                 return;
             }
@@ -1647,6 +1664,16 @@ namespace Roguelike
             Debug.Log($"[RunDirector] 多阶段事件「{currentEvent.title}」进入阶段 {RunData.currentEventStage}");
             uiManager.ShowPanel<EventPanel>()?.ShowEvent(currentEvent, idx => OnEventOptionChosen(currentEvent, idx));
             RunSaveSystem.SaveEvent(RunData, currentEvent.id, eventSystem.ExportPrepared(currentEvent));   // 存档点：事件选项（多阶段）
+        }
+
+        /// <summary>结果只替换事件卡片，复用现有章节背景与物品栏。</summary>
+        private EventPanel PrepareEventResultBackdrop()
+        {
+            var ui = uiManager ?? UIManager.Instance;
+            if (ui == null) return null;
+            var host = ui.GetPanel<EventPanel>() ?? ui.ShowPanel<EventPanel>();
+            host?.PrepareOutcome(currentEvent);
+            return host;
         }
 
         /// <summary>展示事件结算面板；没有内容则直接进入下一战</summary>
@@ -1669,12 +1696,13 @@ namespace Roguelike
                 var resultPanel = uiManager.ShowPanel<EventResultPanel>();
                 if (resultPanel != null)
                 {
-                    resultPanel.ShowOutcome(outcome, after);
+                    resultPanel.ShowOutcome(outcome, after, PrepareEventResultBackdrop());
                     RunSaveSystem.SaveEventResult(RunData, currentEvent != null ? currentEvent.id : 0, outcome, false);   // 存档点：事件结果
                     return;
                 }
             }
 
+            uiManager?.Hide<EventPanel>();
             after();
         }
 
@@ -1746,6 +1774,8 @@ namespace Roguelike
             // 置于最前，确保商店不被其它面板遮挡
             panel.transform.SetAsLastSibling();
             // 每次购买后刷新存档（已售标记 / 金币），读档时商店库存不变
+            if (RunJourney.ShouldLogShop(RunData.battleLog, prebuilt != null))
+                RunData.LogBattle($"进入商店（第 {RunData.actId} 章 · 携带金币 {RunData.Gold}）");
             panel.ShowShop(inv, RunData, relicSystem, onClose,
                 () => RunSaveSystem.SaveShop(RunData, currentShopInv));
 
@@ -1784,7 +1814,7 @@ namespace Roguelike
             Debug.Log("[RunDirector] 战斗失败，游戏结束");
             RunData?.LogBattle("战斗失败");
             if (RunData != null)
-                RunHistory.Add("战斗失败", RunData.actId, RunData.battlesWon, RunData.Gold, RunData.battleIndex, RunData.battleLog, BuildDeckEnchantLines(RunData), RunHistory.BuildSummary(RunData, false));
+                RunHistory.Add("战斗失败", RunData.actId, RunData.battlesWon, RunData.Gold, RunData.battleIndex, RunData.battleLog, BuildDeckEnchantLines(RunData), RunHistory.BuildSummary(RunData, false), RunData);
             RunSaveSystem.Delete();   // 一局结束：清除存档
             InRun = false;
             var ui = uiManager ?? UIManager.Instance;
@@ -1795,7 +1825,7 @@ namespace Roguelike
             Debug.Log("[RunDirector] 通关胜利！");
             RunData?.LogBattle("通关胜利！");
             if (RunData != null)
-                RunHistory.Add("通关胜利", RunData.actId, RunData.battlesWon, RunData.Gold, RunData.battleIndex, RunData.battleLog, BuildDeckEnchantLines(RunData), RunHistory.BuildSummary(RunData, true));
+                RunHistory.Add("通关胜利", RunData.actId, RunData.battlesWon, RunData.Gold, RunData.battleIndex, RunData.battleLog, BuildDeckEnchantLines(RunData), RunHistory.BuildSummary(RunData, true), RunData);
             RunSaveSystem.Delete();   // 通关：清除存档
             InRun = false;
             var ui = uiManager ?? UIManager.Instance;

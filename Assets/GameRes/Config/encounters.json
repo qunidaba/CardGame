@@ -2,7 +2,7 @@
     "encounters": [
         {
             "id": 1,
-            "name": "哥布林小队",
+            "name": "哥布林*2",
             "pool": "act1_common",
             "weight": 10,
             "enemies": [

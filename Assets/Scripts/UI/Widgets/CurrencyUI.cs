@@ -9,14 +9,6 @@ public static class CurrencyUI
     private static readonly Regex Prefix = new Regex(@"(?<total>总|累计)?金币\s*[:：]?\s*(?<open>(?:<(?:color|size|b)(?:=[^>]*)?>)*)(?<amount>[+\-−]?\s*\d+(?:\s*[~～–-]\s*\d+)?)");
     private static readonly Regex Suffix = new Regex(@"(?<amount>[+\-−]?\d+(?:\s*[~～–-]\s*\d+)?)(?<close>(?:</(?:color|size|b)>)*)(?:\s*)(?:金币|金)(?![币色光属])");
     private static Sprite icon;
-    private static bool initialized;
-
-    public static void Initialize()
-    {
-        if (initialized) return;
-        initialized = true;
-        TMPro_EventManager.TEXT_CHANGED_EVENT.Add(OnTextChanged);
-    }
 
     internal static Sprite Icon
     {
@@ -35,18 +27,12 @@ public static class CurrencyUI
         return Suffix.Replace(text, m => Space + m.Groups["amount"].Value + m.Groups["close"].Value);
     }
 
+    /// <summary>仅用于余额、价格和奖励金额；描述性文本直接设置 text，保留“金币”文字。</summary>
     public static void Set(TMP_Text label, string text)
     {
         if (label == null) return;
-        Initialize();
         label.text = text;
         Attach(label);
-    }
-
-    private static void OnTextChanged(Object value)
-    {
-        var label = value as TMP_Text;
-        if (label != null && label.GetComponentInParent<TMP_InputField>() == null) Attach(label);
     }
 
     private static void Attach(TMP_Text label)
