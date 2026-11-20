@@ -3,11 +3,11 @@
         {
             "id": 1,
             "name": "哥布林",
-            "image": "",
+            "image": "Enemies/1",
             "frames": [
 
 ],
-            "frameRate": 0,
+            "frameRate": 6,
             "burrowImage": null,
             "burrowFrames": [
 
@@ -202,11 +202,11 @@
         {
             "id": 3,
             "name": "哥布林狂战士",
-            "image": "",
+            "image": "Enemies/3",
             "frames": [
 
 ],
-            "frameRate": 0,
+            "frameRate": 6,
             "burrowImage": null,
             "burrowFrames": [
 
@@ -1579,11 +1579,11 @@
         {
             "id": 16,
             "name": "哥布林巫师",
-            "image": null,
+            "image": "Enemies/16",
             "frames": [
 
 ],
-            "frameRate": 0,
+            "frameRate": 6,
             "burrowImage": null,
             "burrowFrames": [
 
@@ -1822,8 +1822,8 @@
             "imageScale": 0,
             "imageOffsetX": 0,
             "imageOffsetY": 0,
-            "hp": 280,
-            "maxHp": 280,
+            "hp": 500,
+            "maxHp": 500,
             "intents": [
                 {
                     "type": "Buff",

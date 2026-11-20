@@ -295,6 +295,7 @@ public partial class BattlePanel : BasePanel
     /// </summary>
     private void ResetBattleVisuals()
     {
+        HideTurnPrompt();
         // 停掉可能还在跑的协程
         if (handDriver != null) { StopCoroutine(handDriver); handDriver = null; }
         if (enemyAnimRoutine != null) { StopCoroutine(enemyAnimRoutine); enemyAnimRoutine = null; }
@@ -1340,6 +1341,7 @@ private void OnEnemyTurnStart()
 
     private void OnBattleOver(bool isWin)
     {
+        HideTurnPrompt();
         AudioManager.Instance?.Play(isWin ? Sfx.Reward : Sfx.Error);
         HideRankShiftOverlay();
         // 战斗结束由 RunDirector 处理面板切换
@@ -1347,35 +1349,56 @@ private void OnEnemyTurnStart()
 
     // --- 飘字/动画事件处理 ---
 
+    private RectTransform activeTurnPrompt;
+    private Coroutine turnPromptRoutine;
+    private bool turnPromptFromPool;
+
     private void OnTurnEndPrompt(bool isPlayerTurnEnd)
     {
-        if (turnEndPromptPrefab != null && promptContainer != null)
+        if (!isActiveAndEnabled || promptContainer == null) return;
+        HideTurnPrompt();
+        if (turnEndPromptPrefab != null)
         {
-            string msg = isPlayerTurnEnd ? "回合结束" : "敌方回合结束";
-            var promptObj = Roguelike.Core.PoolManager.Get<RectTransform>("TurnPrompt");
-            if (promptObj == null)
-            {
-                var fallback = Instantiate(turnEndPromptPrefab, promptContainer);
-                var tmpTextComp = fallback.GetComponentInChildren<TextMeshProUGUI>();
-                if (tmpTextComp != null) tmpTextComp.text = msg;
-                Destroy(fallback, 1.5f);
-                return;
-            }
-
-            promptObj.SetParent(promptContainer, false);
-            var tmpText = promptObj.GetComponentInChildren<TextMeshProUGUI>();
-            if (tmpText != null) tmpText.text = msg;
-            promptObj.gameObject.SetActive(true);
-
-            StartCoroutine(ReturnTurnPrompt(promptObj));
+            activeTurnPrompt = Roguelike.Core.PoolManager.Get<RectTransform>("TurnPrompt");
+            turnPromptFromPool = activeTurnPrompt != null;
+            if (activeTurnPrompt == null)
+                activeTurnPrompt = Instantiate(turnEndPromptPrefab, promptContainer).GetComponent<RectTransform>();
         }
+        else
+            activeTurnPrompt = new GameObject("TurnBanner", typeof(RectTransform)).GetComponent<RectTransform>();
+        if (activeTurnPrompt == null) return;
+        activeTurnPrompt.SetParent(promptContainer, false);
+        activeTurnPrompt.gameObject.SetActive(true);
+        var effect = activeTurnPrompt.GetComponent<TurnPromptEffect>();
+        if (effect == null) effect = activeTurnPrompt.gameObject.AddComponent<TurnPromptEffect>();
+        effect.Prepare(isPlayerTurnEnd);
+        turnPromptRoutine = StartCoroutine(AnimateTurnPrompt(effect));
     }
 
-    private System.Collections.IEnumerator ReturnTurnPrompt(RectTransform promptObj)
+    private IEnumerator AnimateTurnPrompt(TurnPromptEffect effect)
     {
-        yield return new WaitForSeconds(1.5f);
-        if (promptObj != null)
-            Roguelike.Core.PoolManager.Return("TurnPrompt", promptObj);
+        float elapsed = 0;
+        while (elapsed < TurnPromptEffect.Duration && effect != null)
+        {
+            effect.Sample(elapsed);
+            yield return null;
+            elapsed += Time.deltaTime;
+        }
+        turnPromptRoutine = null;
+        HideTurnPrompt();
+    }
+
+    private void HideTurnPrompt()
+    {
+        if (turnPromptRoutine != null) StopCoroutine(turnPromptRoutine);
+        turnPromptRoutine = null;
+        if (activeTurnPrompt != null)
+        {
+            if (turnPromptFromPool) Roguelike.Core.PoolManager.Return("TurnPrompt", activeTurnPrompt);
+            else Destroy(activeTurnPrompt.gameObject);
+        }
+        activeTurnPrompt = null;
+        turnPromptFromPool = false;
     }
 
     private void OnRequestEnemyActionDelay(System.Action onComplete)
@@ -2718,6 +2741,7 @@ private void OnEnemyTurnStart()
 
     private void OnDisable()
     {
+        HideTurnPrompt();
         handPainting = false;
         CardUI.GlobalPainting = false;
     }
