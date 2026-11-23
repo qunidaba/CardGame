@@ -256,7 +256,7 @@ public class EventResultPanel : BasePanel
         trt.offsetMin = new Vector2(104f, 10f);
         trt.offsetMax = new Vector2(-16f, -10f);
 
-        text.text = $"{granted.cardDisplayName} 获得附魔\n<color=#{ColorUtility.ToHtmlStringRGB(accent)}><b>{enchName}</b></color>\n<size=80%>{enchDesc}</size>";
+        text.text = $"{granted.cardDisplayName} 获得附魔\n<color=#{ColorHex(accent)}><b>{enchName}</b></color>\n<size=80%>{enchDesc}</size>";
         rt.sizeDelta = new Vector2(660, Mathf.Max(128f, text.GetPreferredValues(text.text, 572f, Mathf.Infinity).y + 24f));
     }
 
@@ -296,6 +296,21 @@ public class EventResultPanel : BasePanel
             _ => ""
         };
         return Res.Load<Sprite>($"Poker/{rankStr}-{suitLetter}");
+    }
+
+    private static char HexDigit(int v) => v < 10 ? (char)('0' + v) : (char)('A' + (v - 10));
+    private static string ColorHex(Color c)
+    {
+        int r = Mathf.Clamp(Mathf.RoundToInt(c.r * 255f), 0, 255);
+        int g = Mathf.Clamp(Mathf.RoundToInt(c.g * 255f), 0, 255);
+        int b = Mathf.Clamp(Mathf.RoundToInt(c.b * 255f), 0, 255);
+        var ch = new char[6]
+        {
+            HexDigit(r >> 4), HexDigit(r & 15),
+            HexDigit(g >> 4), HexDigit(g & 15),
+            HexDigit(b >> 4), HexDigit(b & 15)
+        };
+        return new string(ch);
     }
 
     private TextMeshProUGUI CreateText(Transform parent, string name, TMP_FontAsset font, float size, TextAlignmentOptions align)

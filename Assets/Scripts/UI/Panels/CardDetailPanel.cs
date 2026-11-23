@@ -169,6 +169,7 @@ public class CardDetailPanel : BasePanel
         }
 
         var entries = ResolveEnchantments(rank, suit, recordedEnchantments);
+        EnchantedCardShimmer.Apply(cardImage, entries.Count > 0);
         enchantTitle.text = $"附魔  ·  {entries.Count}";
 
         var font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");

@@ -131,6 +131,7 @@ public class EnemySlotUI : MonoBehaviour, IPointerClickHandler
         hpFill.fillMethod = Image.FillMethod.Horizontal;
         hpFill.fillOrigin = (int)Image.OriginHorizontal.Left;
         hpFill.raycastTarget = false;
+        HealthBarFrame.Apply(hpFill, true);
 
         hpText = MakeText("Hp", font, 16, TextAlignmentOptions.Center, new Vector2(barWidth, 18f));
         Anchor(hpText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0f, barY));
@@ -251,9 +252,18 @@ public class EnemySlotUI : MonoBehaviour, IPointerClickHandler
         // 血量归零是逻辑层立刻发生的，但攻击特效还在飞，
         // 阵亡表现统一由 BattlePanel 在投射物命中后处理（直接删掉整个槽位）。
         if (hpText != null) hpText.text = $"{Unit.CurrentHp}/{Unit.MaxHp}";
-        if (hpFill != null) hpFill.fillAmount = Unit.MaxHp > 0 ? Mathf.Clamp01((float)Unit.CurrentHp / Unit.MaxHp) : 0f;
+        HealthBarFrame.SetValue(hpFill, Unit.MaxHp > 0 ? (float)Unit.CurrentHp / Unit.MaxHp : 0f);
         RefreshShield();
         ApplySelectedVisual();
+    }
+
+    public bool IsHealthAnimating
+    {
+        get
+        {
+            var frame = hpFill != null ? hpFill.GetComponentInChildren<HealthBarFrame>() : null;
+            return frame != null && frame.IsAnimating;
+        }
     }
 
     public void RefreshShield()

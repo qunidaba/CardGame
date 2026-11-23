@@ -59,6 +59,7 @@ public static class CardViewerTheme
     public static void Cell(Button button, bool enchanted)
     {
         var image = button.targetGraphic as Image;
+        EnchantedCardShimmer.Apply(image, enchanted);
         if (image != null && image.sprite != null) image.color = Color.white;
         var colors = button.colors;
         colors.normalColor = Color.white;

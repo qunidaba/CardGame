@@ -70,9 +70,24 @@ public static class EventUtilityButtonStyle
         rt.sizeDelta = Vector2.one * (primary ? 24 : 26);
     }
 
+    private static char HexDigit(int v) => v < 10 ? (char)('0' + v) : (char)('A' + (v - 10));
+    private static string ColorHex(Color c)
+    {
+        int r = Mathf.Clamp(Mathf.RoundToInt(c.r * 255f), 0, 255);
+        int g = Mathf.Clamp(Mathf.RoundToInt(c.g * 255f), 0, 255);
+        int b = Mathf.Clamp(Mathf.RoundToInt(c.b * 255f), 0, 255);
+        var ch = new char[6]
+        {
+            HexDigit(r >> 4), HexDigit(r & 15),
+            HexDigit(g >> 4), HexDigit(g & 15),
+            HexDigit(b >> 4), HexDigit(b & 15)
+        };
+        return new string(ch);
+    }
+
     private static Sprite Skin(Color accent, bool primary)
     {
-        string key = (primary ? "Journey" : "Book") + ColorUtility.ToHtmlStringRGB(accent);
+        string key = (primary ? "Journey" : "Book") + ColorHex(accent);
         if (Skins.TryGetValue(key, out var sprite)) return sprite;
         int width = primary ? 64 : 48, height = 24;
         var texture = new Texture2D(width, height, TextureFormat.RGBA32, false);

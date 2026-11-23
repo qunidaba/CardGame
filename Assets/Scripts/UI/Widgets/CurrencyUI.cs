@@ -22,9 +22,17 @@ public static class CurrencyUI
     public static string Format(string text)
     {
         if (string.IsNullOrEmpty(text)) return text;
-        text = Prefix.Replace(text, m => (m.Groups["total"].Success ? "总计 " : "")
-            + Space + m.Groups["open"].Value + m.Groups["amount"].Value.Trim());
-        return Suffix.Replace(text, m => Space + m.Groups["amount"].Value + m.Groups["close"].Value);
+        try
+        {
+            text = Prefix.Replace(text, m => (m.Groups["total"].Success ? "总计 " : "")
+                + Space + m.Groups["open"].Value + m.Groups["amount"].Value.Trim());
+            return Suffix.Replace(text, m => Space + m.Groups["amount"].Value + m.Groups["close"].Value);
+        }
+        catch
+        {
+            // AOT 未保留正则相关方法时（GroupCollection.get_Item 等）不抛异常，退回原文。
+            return text;
+        }
     }
 
     /// <summary>仅用于余额、价格和奖励金额；描述性文本直接设置 text，保留“金币”文字。</summary>

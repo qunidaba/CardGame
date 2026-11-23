@@ -62,6 +62,7 @@ public class CardModifierPanel : BasePanel
         previewTitle.text = mirrorTarget != null ? "待复制的牌面" : "当前牌面";
         previewTitle.color = BattlePanelTheme.Accent(theme);
         var previewNames = preview.GetEnchantmentNames();
+        EnchantedCardShimmer.Apply(previewImage, previewNames.Count > 0);
         enchantText.text = previewNames.Count > 0 ? "附魔\n" + string.Join("、", previewNames) : "暂无附魔";
         statusText.text = mirrorTarget != null ? "已选中复制目标，确认后生效" : card.CanMirror ? "尚未选择复制目标" : card.HasOverrides ? "已应用改造" : "请选择改造后的牌面";
 

@@ -1,0 +1,4 @@
+Built-in image_gen; transparent_background=true.
+Use case: ui-mockup. Create a single simple horizontal pixel-art health bar OUTLINE sprite for a fantasy card game. Image canvas 1024x256 transparent background. One centered very wide thin rectangular hollow frame occupying exactly x=32..991 and y=64..191, overall aspect 7.5:1. Frame thickness exactly 12 image pixels, empty central transparent rectangular opening x=44..979 y=76..179. Straight horizontal edges, tiny square stepped corners. Restrained silver-white metal, charcoal outer outline, one light edge. No flourishes, no icons, no words, no health fill, no shadow or glow. Grayscale neutral so it can be tinted cyan-gold for player or crimson for enemy in game. Crisp chunky pixel art, no smoothing. Entire inside AND outside of frame fully transparent. Only ONE frame.
+Import: crop only, source rectangle (56,224,2060,260); preserve generated RGBA.
+Runtime: 9-sliced, player cyan tint, enemy crimson tint.

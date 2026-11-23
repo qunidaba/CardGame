@@ -3,7 +3,6 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>回合切换的短横幅；由战斗面板驱动，暂停时与战斗计时一起冻结。</summary>
-[RequireComponent(typeof(RectTransform), typeof(CanvasGroup))]
 public sealed class TurnPromptEffect : MonoBehaviour
 {
     public const float Duration = 1.5f;

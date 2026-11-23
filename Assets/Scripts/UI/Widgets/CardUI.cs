@@ -97,6 +97,8 @@ public class CardUI : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler, 
     public void RefreshEnchantmentDisplay()
     {
         if (cardData == null) return;
+        var liveEnchantments = cardData.GetLiveEnchantmentIds();
+        EnchantedCardShimmer.Apply(artworkImage, liveEnchantments != null && liveEnchantments.Count > 0);
 
         bool polluted = Roguelike.RunDirector.Instance?.RunData?.IsPolluted(cardData.rank, cardData.suit) ?? false;
 

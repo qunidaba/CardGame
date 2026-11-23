@@ -120,6 +120,8 @@ public static class BattlePanelTheme
         colors.disabledColor = new Color(0.36f, 0.38f, 0.43f, 0.7f);
         colors.fadeDuration = 0.08f;
         button.colors = colors;
+        // 复用面板时 interactable 可能一直为 false，不会重新触发 ColorTint。
+        if (!button.IsInteractable()) image.CrossFadeColor(colors.disabledColor, 0f, true, true);
         var label = button.transform.Find("Label")?.GetComponent<TMP_Text>();
         if (label != null)
         {

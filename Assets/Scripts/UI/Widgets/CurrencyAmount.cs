@@ -4,7 +4,6 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>把普通金币 Image 排在显式指定的金额前，支持多行状态栏和滚动裁切。</summary>
-[DisallowMultipleComponent]
 public sealed class CurrencyAmount : MonoBehaviour
 {
     private TMP_Text label;

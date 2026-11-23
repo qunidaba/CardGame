@@ -584,12 +584,30 @@ public partial class BattlePanel : BasePanel
     {
         if (slot == null) return;
 
+        if (drainingEnemySlots.Contains(slot)) return;
+        slot.RefreshHp();
+        if (isActiveAndEnabled && slot.IsHealthAnimating)
+        {
+            drainingEnemySlots.Add(slot);
+            StartCoroutine(RemoveEnemyAfterHealthDrain(slot));
+            return;
+        }
+
         enemySlots.Remove(slot);
         slot.transform.SetParent(null, false);
         Destroy(slot.gameObject);
         LayoutEnemySlots();
 
         Debug.Log($"[BattlePanel] 敌人阵亡，移除显示槽位（剩 {enemySlots.Count} 个）");
+    }
+
+    private readonly HashSet<EnemySlotUI> drainingEnemySlots = new HashSet<EnemySlotUI>();
+
+    private IEnumerator RemoveEnemyAfterHealthDrain(EnemySlotUI slot)
+    {
+        while (slot != null && slot.IsHealthAnimating) yield return null;
+        drainingEnemySlots.Remove(slot);
+        if (slot != null) RemoveEnemySlot(slot);
     }
 
     /// <summary>按当前槽位数量重新居中排布（有敌人阵亡后调用）</summary>
@@ -896,6 +914,7 @@ public partial class BattlePanel : BasePanel
             Destroy(enemySlots[i].gameObject);
         }
         enemySlots.Clear();
+        drainingEnemySlots.Clear();
 
         var font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
         var template = enemyStatusBar;   // 旧状态栏作为模板（图标预制体/图标尺寸）
@@ -1318,6 +1337,7 @@ private void OnEnemyTurnStart()
 
     private void OnHandChanged()
     {
+        UpdatePreview();
         RefreshHandCards();
         RefreshPileCounts();
         UpdateButtonStates();
@@ -1342,6 +1362,7 @@ private void OnEnemyTurnStart()
     private void OnBattleOver(bool isWin)
     {
         HideTurnPrompt();
+        RefreshDestinyHud();
         AudioManager.Instance?.Play(isWin ? Sfx.Reward : Sfx.Error);
         HideRankShiftOverlay();
         // 战斗结束由 RunDirector 处理面板切换
@@ -1931,6 +1952,7 @@ private void OnEnemyTurnStart()
         bar.type = Image.Type.Filled;
         bar.fillMethod = Image.FillMethod.Horizontal;
         bar.fillOrigin = (int)Image.OriginHorizontal.Left;
+        HealthBarFrame.Apply(bar, bar == enemyHpFill);
     }
 
     private void EnsureTurnCount()
@@ -1960,7 +1982,7 @@ private void OnEnemyTurnStart()
         if (player == null) return;
 
         if (playerHpFill != null)
-            playerHpFill.fillAmount = player.MaxHp > 0 ? Mathf.Clamp01((float)player.CurrentHp / player.MaxHp) : 0f;
+            HealthBarFrame.SetValue(playerHpFill, player.MaxHp > 0 ? (float)player.CurrentHp / player.MaxHp : 0f);
 
         UpdateShield(playerDefenseText, playerShieldIcon, player.Defense);
 
@@ -1970,12 +1992,12 @@ private void OnEnemyTurnStart()
         if (enemy != null)
         {
             if (enemyHpFill != null)
-                enemyHpFill.fillAmount = enemy.MaxHp > 0 ? Mathf.Clamp01((float)enemy.CurrentHp / enemy.MaxHp) : 0f;
+                HealthBarFrame.SetValue(enemyHpFill, enemy.MaxHp > 0 ? (float)enemy.CurrentHp / enemy.MaxHp : 0f);
             UpdateShield(enemyDefenseText, enemyShieldIcon, enemy.Defense);
         }
         else
         {
-            if (enemyHpFill != null) enemyHpFill.fillAmount = 0f;
+            HealthBarFrame.SetValue(enemyHpFill, 0f);
             UpdateShield(enemyDefenseText, enemyShieldIcon, 0);
         }
     }
@@ -2563,7 +2585,7 @@ private void OnEnemyTurnStart()
         // 「搜寻」只能取「出牌之前」就在弃牌堆里的牌，所以先做快照
         var discardBeforePlay = battleManager.GetDiscardCards();
 
-        battleManager.TryPlayCards();
+        if (battleManager.TryPlayCards()) ResetHandPreview();
 
         // 附魔「搜寻」：从弃牌堆选一张牌回手（已经击杀敌人就不再弹）
         if (battleManager.PendingSearchCount > 0 && !battleManager.IsBattleOver)
@@ -2804,15 +2826,27 @@ private void OnEnemyTurnStart()
         }
     }
 
+    private void ResetHandPreview()
+    {
+        if (handTypeText != null) handTypeText.text = "无有效牌型";
+        if (effectPreviewText != null) effectPreviewText.text = "未选择手牌";
+    }
+
     private void UpdatePreview(HandTypeResult preview = null)
     {
         if (battleManager == null) return;
+
+        bool hasSel = battleManager.GetHandArea().GetSelectedCards().Count > 0;
+        if (!hasSel)
+        {
+            ResetHandPreview();
+            return;
+        }
 
         if (preview == null)
             preview = battleManager.GetHandArea().PreviewHandType();
 
         // 有选牌但被诅咒/封禁拦住时，直接提示原因
-        bool hasSel = battleManager.GetHandArea().GetSelectedCards().Count > 0;
         if (hasSel && !battleManager.CanPlaySelection(out var blockReason))
         {
             handTypeText.text = preview.IsValid ? HandTypeNames.Full(preview.type) : "无有效牌型";
@@ -3445,7 +3479,15 @@ private void OnEnemyTurnStart()
                 int rank = Mathf.Max(1, rd.GetDestinyRank(suit));
                 ready = rd.fatePower >= DestinyPassiveSystem.GetActiveFatePowerCost(suit, rank);
             }
-            activeSkillButton.interactable = ready && battleManager.IsPlayerTurn && battleManager.CanPlayerAct;
+            bool usable = ready && !battleManager.IsBattleOver && battleManager.IsPlayerTurn && battleManager.CanPlayerAct;
+            activeSkillButton.interactable = usable;
+            if (!usable && activeSkillButton.targetGraphic != null)
+                activeSkillButton.targetGraphic.CrossFadeColor(activeSkillButton.colors.disabledColor, 0f, true, true);
+            var label = activeSkillButton.transform.Find("Label");
+            var text = label != null ? label.GetComponent<TMP_Text>() : null;
+            if (text != null)
+                text.color = usable ? Color.Lerp(BattlePanelTheme.Accent(1), Color.white, 0.65f)
+                    : new Color(0.46f, 0.47f, 0.52f);
         }
     }
 

@@ -8,6 +8,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 		"Boot.dll",
 		"System.Core.dll",
 		"UnityEngine.CoreModule.dll",
+		"UnityEngine.JSONSerializeModule.dll",
 		"YooAsset.dll",
 		"mscorlib.dll",
 	};
@@ -18,7 +19,11 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 
 	// {{ AOT generic types
 	// System.Action<Roguelike.CardRef>
+	// System.Action<Roguelike.StatusEffectSystem.PendingAdd>
 	// System.Action<System.ValueTuple<int,int>>
+	// System.Action<UnityEngine.EventSystems.RaycastResult>
+	// System.Action<UnityEngine.Rect>
+	// System.Action<UnityEngine.Vector2>
 	// System.Action<UnityEngine.Vector3>
 	// System.Action<byte>
 	// System.Action<float>
@@ -29,18 +34,37 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 	// System.Action<object,object>
 	// System.Action<object>
 	// System.Collections.Generic.ArraySortHelper<Roguelike.CardRef>
+	// System.Collections.Generic.ArraySortHelper<Roguelike.StatusEffectSystem.PendingAdd>
 	// System.Collections.Generic.ArraySortHelper<System.ValueTuple<int,int>>
+	// System.Collections.Generic.ArraySortHelper<UnityEngine.EventSystems.RaycastResult>
+	// System.Collections.Generic.ArraySortHelper<UnityEngine.Rect>
+	// System.Collections.Generic.ArraySortHelper<UnityEngine.Vector2>
 	// System.Collections.Generic.ArraySortHelper<UnityEngine.Vector3>
 	// System.Collections.Generic.ArraySortHelper<float>
 	// System.Collections.Generic.ArraySortHelper<int>
 	// System.Collections.Generic.ArraySortHelper<object>
 	// System.Collections.Generic.Comparer<Roguelike.CardRef>
+	// System.Collections.Generic.Comparer<Roguelike.StatusEffectSystem.PendingAdd>
 	// System.Collections.Generic.Comparer<System.ValueTuple<int,int>>
 	// System.Collections.Generic.Comparer<UnityEngine.Color>
+	// System.Collections.Generic.Comparer<UnityEngine.EventSystems.RaycastResult>
+	// System.Collections.Generic.Comparer<UnityEngine.Rect>
+	// System.Collections.Generic.Comparer<UnityEngine.Vector2>
 	// System.Collections.Generic.Comparer<UnityEngine.Vector3>
 	// System.Collections.Generic.Comparer<float>
 	// System.Collections.Generic.Comparer<int>
 	// System.Collections.Generic.Comparer<object>
+	// System.Collections.Generic.ComparisonComparer<Roguelike.CardRef>
+	// System.Collections.Generic.ComparisonComparer<Roguelike.StatusEffectSystem.PendingAdd>
+	// System.Collections.Generic.ComparisonComparer<System.ValueTuple<int,int>>
+	// System.Collections.Generic.ComparisonComparer<UnityEngine.Color>
+	// System.Collections.Generic.ComparisonComparer<UnityEngine.EventSystems.RaycastResult>
+	// System.Collections.Generic.ComparisonComparer<UnityEngine.Rect>
+	// System.Collections.Generic.ComparisonComparer<UnityEngine.Vector2>
+	// System.Collections.Generic.ComparisonComparer<UnityEngine.Vector3>
+	// System.Collections.Generic.ComparisonComparer<float>
+	// System.Collections.Generic.ComparisonComparer<int>
+	// System.Collections.Generic.ComparisonComparer<object>
 	// System.Collections.Generic.Dictionary.Enumerator<int,Roguelike.EventSystem.PreparedItem>
 	// System.Collections.Generic.Dictionary.Enumerator<int,int>
 	// System.Collections.Generic.Dictionary.Enumerator<int,object>
@@ -97,6 +121,7 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 	// System.Collections.Generic.HashSetEqualityComparer<int>
 	// System.Collections.Generic.HashSetEqualityComparer<object>
 	// System.Collections.Generic.ICollection<Roguelike.CardRef>
+	// System.Collections.Generic.ICollection<Roguelike.StatusEffectSystem.PendingAdd>
 	// System.Collections.Generic.ICollection<System.Collections.Generic.KeyValuePair<int,Roguelike.EventSystem.PreparedItem>>
 	// System.Collections.Generic.ICollection<System.Collections.Generic.KeyValuePair<int,int>>
 	// System.Collections.Generic.ICollection<System.Collections.Generic.KeyValuePair<int,object>>
@@ -105,17 +130,25 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 	// System.Collections.Generic.ICollection<System.Collections.Generic.KeyValuePair<object,int>>
 	// System.Collections.Generic.ICollection<System.Collections.Generic.KeyValuePair<object,object>>
 	// System.Collections.Generic.ICollection<System.ValueTuple<int,int>>
+	// System.Collections.Generic.ICollection<UnityEngine.EventSystems.RaycastResult>
+	// System.Collections.Generic.ICollection<UnityEngine.Rect>
+	// System.Collections.Generic.ICollection<UnityEngine.Vector2>
 	// System.Collections.Generic.ICollection<UnityEngine.Vector3>
 	// System.Collections.Generic.ICollection<float>
 	// System.Collections.Generic.ICollection<int>
 	// System.Collections.Generic.ICollection<object>
 	// System.Collections.Generic.IComparer<Roguelike.CardRef>
+	// System.Collections.Generic.IComparer<Roguelike.StatusEffectSystem.PendingAdd>
 	// System.Collections.Generic.IComparer<System.ValueTuple<int,int>>
+	// System.Collections.Generic.IComparer<UnityEngine.EventSystems.RaycastResult>
+	// System.Collections.Generic.IComparer<UnityEngine.Rect>
+	// System.Collections.Generic.IComparer<UnityEngine.Vector2>
 	// System.Collections.Generic.IComparer<UnityEngine.Vector3>
 	// System.Collections.Generic.IComparer<float>
 	// System.Collections.Generic.IComparer<int>
 	// System.Collections.Generic.IComparer<object>
 	// System.Collections.Generic.IEnumerable<Roguelike.CardRef>
+	// System.Collections.Generic.IEnumerable<Roguelike.StatusEffectSystem.PendingAdd>
 	// System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<int,Roguelike.EventSystem.PreparedItem>>
 	// System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<int,int>>
 	// System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<int,object>>
@@ -124,11 +157,15 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 	// System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<object,int>>
 	// System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<object,object>>
 	// System.Collections.Generic.IEnumerable<System.ValueTuple<int,int>>
+	// System.Collections.Generic.IEnumerable<UnityEngine.EventSystems.RaycastResult>
+	// System.Collections.Generic.IEnumerable<UnityEngine.Rect>
+	// System.Collections.Generic.IEnumerable<UnityEngine.Vector2>
 	// System.Collections.Generic.IEnumerable<UnityEngine.Vector3>
 	// System.Collections.Generic.IEnumerable<float>
 	// System.Collections.Generic.IEnumerable<int>
 	// System.Collections.Generic.IEnumerable<object>
 	// System.Collections.Generic.IEnumerator<Roguelike.CardRef>
+	// System.Collections.Generic.IEnumerator<Roguelike.StatusEffectSystem.PendingAdd>
 	// System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<int,Roguelike.EventSystem.PreparedItem>>
 	// System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<int,int>>
 	// System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<int,object>>
@@ -137,6 +174,9 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 	// System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<object,int>>
 	// System.Collections.Generic.IEnumerator<System.Collections.Generic.KeyValuePair<object,object>>
 	// System.Collections.Generic.IEnumerator<System.ValueTuple<int,int>>
+	// System.Collections.Generic.IEnumerator<UnityEngine.EventSystems.RaycastResult>
+	// System.Collections.Generic.IEnumerator<UnityEngine.Rect>
+	// System.Collections.Generic.IEnumerator<UnityEngine.Vector2>
 	// System.Collections.Generic.IEnumerator<UnityEngine.Vector3>
 	// System.Collections.Generic.IEnumerator<float>
 	// System.Collections.Generic.IEnumerator<int>
@@ -144,7 +184,11 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 	// System.Collections.Generic.IEqualityComparer<int>
 	// System.Collections.Generic.IEqualityComparer<object>
 	// System.Collections.Generic.IList<Roguelike.CardRef>
+	// System.Collections.Generic.IList<Roguelike.StatusEffectSystem.PendingAdd>
 	// System.Collections.Generic.IList<System.ValueTuple<int,int>>
+	// System.Collections.Generic.IList<UnityEngine.EventSystems.RaycastResult>
+	// System.Collections.Generic.IList<UnityEngine.Rect>
+	// System.Collections.Generic.IList<UnityEngine.Vector2>
 	// System.Collections.Generic.IList<UnityEngine.Vector3>
 	// System.Collections.Generic.IList<float>
 	// System.Collections.Generic.IList<int>
@@ -162,20 +206,32 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 	// System.Collections.Generic.KeyValuePair<object,int>
 	// System.Collections.Generic.KeyValuePair<object,object>
 	// System.Collections.Generic.List.Enumerator<Roguelike.CardRef>
+	// System.Collections.Generic.List.Enumerator<Roguelike.StatusEffectSystem.PendingAdd>
 	// System.Collections.Generic.List.Enumerator<System.ValueTuple<int,int>>
+	// System.Collections.Generic.List.Enumerator<UnityEngine.EventSystems.RaycastResult>
+	// System.Collections.Generic.List.Enumerator<UnityEngine.Rect>
+	// System.Collections.Generic.List.Enumerator<UnityEngine.Vector2>
 	// System.Collections.Generic.List.Enumerator<UnityEngine.Vector3>
 	// System.Collections.Generic.List.Enumerator<float>
 	// System.Collections.Generic.List.Enumerator<int>
 	// System.Collections.Generic.List.Enumerator<object>
 	// System.Collections.Generic.List<Roguelike.CardRef>
+	// System.Collections.Generic.List<Roguelike.StatusEffectSystem.PendingAdd>
 	// System.Collections.Generic.List<System.ValueTuple<int,int>>
+	// System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>
+	// System.Collections.Generic.List<UnityEngine.Rect>
+	// System.Collections.Generic.List<UnityEngine.Vector2>
 	// System.Collections.Generic.List<UnityEngine.Vector3>
 	// System.Collections.Generic.List<float>
 	// System.Collections.Generic.List<int>
 	// System.Collections.Generic.List<object>
 	// System.Collections.Generic.ObjectComparer<Roguelike.CardRef>
+	// System.Collections.Generic.ObjectComparer<Roguelike.StatusEffectSystem.PendingAdd>
 	// System.Collections.Generic.ObjectComparer<System.ValueTuple<int,int>>
 	// System.Collections.Generic.ObjectComparer<UnityEngine.Color>
+	// System.Collections.Generic.ObjectComparer<UnityEngine.EventSystems.RaycastResult>
+	// System.Collections.Generic.ObjectComparer<UnityEngine.Rect>
+	// System.Collections.Generic.ObjectComparer<UnityEngine.Vector2>
 	// System.Collections.Generic.ObjectComparer<UnityEngine.Vector3>
 	// System.Collections.Generic.ObjectComparer<float>
 	// System.Collections.Generic.ObjectComparer<int>
@@ -192,13 +248,22 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 	// System.Collections.Generic.Queue<BattlePanel.FloatTextData>
 	// System.Collections.Generic.Queue<object>
 	// System.Collections.ObjectModel.ReadOnlyCollection<Roguelike.CardRef>
+	// System.Collections.ObjectModel.ReadOnlyCollection<Roguelike.StatusEffectSystem.PendingAdd>
 	// System.Collections.ObjectModel.ReadOnlyCollection<System.ValueTuple<int,int>>
+	// System.Collections.ObjectModel.ReadOnlyCollection<UnityEngine.EventSystems.RaycastResult>
+	// System.Collections.ObjectModel.ReadOnlyCollection<UnityEngine.Rect>
+	// System.Collections.ObjectModel.ReadOnlyCollection<UnityEngine.Vector2>
 	// System.Collections.ObjectModel.ReadOnlyCollection<UnityEngine.Vector3>
 	// System.Collections.ObjectModel.ReadOnlyCollection<float>
 	// System.Collections.ObjectModel.ReadOnlyCollection<int>
 	// System.Collections.ObjectModel.ReadOnlyCollection<object>
 	// System.Comparison<Roguelike.CardRef>
+	// System.Comparison<Roguelike.StatusEffectSystem.PendingAdd>
 	// System.Comparison<System.ValueTuple<int,int>>
+	// System.Comparison<UnityEngine.Color>
+	// System.Comparison<UnityEngine.EventSystems.RaycastResult>
+	// System.Comparison<UnityEngine.Rect>
+	// System.Comparison<UnityEngine.Vector2>
 	// System.Comparison<UnityEngine.Vector3>
 	// System.Comparison<float>
 	// System.Comparison<int>
@@ -252,8 +317,13 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 	// System.Linq.Set<int>
 	// System.Nullable<System.ValueTuple<int,int>>
 	// System.Nullable<byte>
+	// System.Nullable<int>
 	// System.Predicate<Roguelike.CardRef>
+	// System.Predicate<Roguelike.StatusEffectSystem.PendingAdd>
 	// System.Predicate<System.ValueTuple<int,int>>
+	// System.Predicate<UnityEngine.EventSystems.RaycastResult>
+	// System.Predicate<UnityEngine.Rect>
+	// System.Predicate<UnityEngine.Vector2>
 	// System.Predicate<UnityEngine.Vector3>
 	// System.Predicate<float>
 	// System.Predicate<int>
@@ -308,15 +378,22 @@ public class AOTGenericReferences : UnityEngine.MonoBehaviour
 		// object UnityEngine.Component.GetComponent<object>()
 		// object UnityEngine.Component.GetComponentInChildren<object>()
 		// object UnityEngine.Component.GetComponentInParent<object>()
+		// object[] UnityEngine.Component.GetComponents<object>()
+		// object[] UnityEngine.Component.GetComponentsInChildren<object>(bool)
 		// object UnityEngine.GameObject.AddComponent<object>()
 		// object UnityEngine.GameObject.GetComponent<object>()
 		// object UnityEngine.GameObject.GetComponentInChildren<object>()
 		// object UnityEngine.GameObject.GetComponentInChildren<object>(bool)
+		// object UnityEngine.GameObject.GetComponentInParent<object>()
+		// object UnityEngine.GameObject.GetComponentInParent<object>(bool)
+		// object[] UnityEngine.GameObject.GetComponents<object>()
 		// object[] UnityEngine.GameObject.GetComponentsInChildren<object>(bool)
+		// object UnityEngine.JsonUtility.FromJson<object>(string)
 		// object UnityEngine.Object.FindObjectOfType<object>()
 		// object UnityEngine.Object.Instantiate<object>(object)
 		// object UnityEngine.Object.Instantiate<object>(object,UnityEngine.Transform)
 		// object UnityEngine.Object.Instantiate<object>(object,UnityEngine.Transform,bool)
+		// object UnityEngine.Resources.Load<object>(string)
 		// YooAsset.AssetHandle YooAsset.ResourcePackage.LoadAssetSync<object>(string)
 		// YooAsset.SubAssetsHandle YooAsset.ResourcePackage.LoadSubAssetsSync<object>(string)
 		// string string.Join<float>(string,System.Collections.Generic.IEnumerable<float>)
