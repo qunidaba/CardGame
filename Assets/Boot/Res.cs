@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using YooAsset;
@@ -181,6 +182,8 @@ public static class Res
                 {
                     var remote = new RemoteService(RemoteHosts);
                     var hostOpt = new HostPlayModeOptions();
+                    // 随包内置资源：离线也能启动；在线时可在此基础上热更
+                    hostOpt.BuiltinFileSystemParameters = FileSystemParameters.CreateDefaultBuiltinFileSystemParameters();
                     hostOpt.CacheFileSystemParameters = FileSystemParameters.CreateDefaultSandboxFileSystemParameters(remote);
                     hostOpt.CacheFileSystemParameters.AddParameter(EFileSystemParameter.DownloadMaxConcurrency, 10);
                     hostOpt.CacheFileSystemParameters.AddParameter(EFileSystemParameter.DownloadMaxRequestPerFrame, 5);
@@ -208,6 +211,39 @@ public static class Res
         yield return UpdatePhase();
     }
 
+    private static string BuiltinPackageDir()
+        => Path.Combine(Application.streamingAssetsPath, YooAssetConfiguration.GetYooFolderName(), PackageName);
+
+    private static string SandboxManifestDir()
+        => Path.Combine(Application.dataPath, YooAssetConfiguration.GetYooFolderName(), PackageName, "ManifestFiles");
+
+    /// <summary>离线首启：读取内置版本，并把内置清单/哈希写入沙盒（供 LoadPackageManifest 读取）。失败返回 null。</summary>
+    private static string TryUseBuiltinOffline()
+    {
+        try
+        {
+            string pkg = BuiltinPackageDir();
+            string verFile = Path.Combine(pkg, YooAssetConfiguration.GetPackageVersionFileName(PackageName));
+            if (!File.Exists(verFile)) return null;
+            string ver = File.ReadAllText(verFile).Trim();
+            if (string.IsNullOrEmpty(ver)) return null;
+
+            string dest = SandboxManifestDir();
+            Directory.CreateDirectory(dest);
+            string hashName = YooAssetConfiguration.GetPackageHashFileName(PackageName, ver);
+            string manifestName = YooAssetConfiguration.GetManifestBinaryFileName(PackageName, ver);
+            string hsrc = Path.Combine(pkg, hashName), msrc = Path.Combine(pkg, manifestName);
+            if (File.Exists(hsrc)) File.Copy(hsrc, Path.Combine(dest, hashName), true);
+            if (File.Exists(msrc)) File.Copy(msrc, Path.Combine(dest, manifestName), true);
+            return ver;
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning("[Res] 内置资源离线启动失败：" + e.Message);
+            return null;
+        }
+    }
+
     /// <summary>版本 → 清单 → 下载 → 清理（可重复调用：初始化失败后重试会走这里）。</summary>
     private static IEnumerator UpdatePhase()
     {
@@ -225,19 +261,32 @@ public static class Res
 
         if (versionOp.Status != EOperationStatus.Succeeded)
         {
-            // 首次运行没有可回退的版本 → 必须联网
+            // 首次运行：请求不到远端版本时，尝试用内置资源离线启动
             if (FirstRun)
             {
-                LastError = $"请求资源版本失败：{versionOp.Error}";
-                Debug.LogError("[Res] " + LastError);
-                yield break;
+                string builtinVer = TryUseBuiltinOffline();
+                if (!string.IsNullOrEmpty(builtinVer))
+                {
+                    RemoteVersion = builtinVer;
+                    LoadedVersion = builtinVer;
+                    skipDownload = true;
+                    Debug.LogWarning($"[Res] 请求版本失败，改用内置资源版本 {builtinVer} 离线启动：{versionOp.Error}");
+                }
+                else
+                {
+                    LastError = $"请求资源版本失败：{versionOp.Error}";
+                    Debug.LogError("[Res] " + LastError);
+                    yield break;
+                }
             }
-
-            // 已经装过资源 → 网络不好就用已安装的旧版本直接进游戏
-            skipDownload = true;
-            RemoteVersion = InstalledVersion;
-            LoadedVersion = InstalledVersion;
-            Debug.LogWarning($"[Res] 网络异常，改用已安装版本 {InstalledVersion} 继续：{versionOp.Error}");
+            else
+            {
+                // 已经装过资源 → 网络不好就用已安装的旧版本直接进游戏
+                skipDownload = true;
+                RemoteVersion = InstalledVersion;
+                LoadedVersion = InstalledVersion;
+                Debug.LogWarning($"[Res] 网络异常，改用已安装版本 {InstalledVersion} 继续：{versionOp.Error}");
+            }
         }
         else
         {

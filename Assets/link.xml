@@ -1,16 +1,18 @@
 <linker>
-  <!-- HybridCLR 建议：热更代码会调用任意 AOT 方法，逐个补不现实。
-       这里对「热更会用到的 AOT 程序集」整体保留，避免方法被裁剪后运行时报
-       MissingMethodException（Texture/Shader/Material/ColorUtility/Regex/特性 等）。
-       体积会变大，但这是治本做法。 -->
-  <assembly fullname="mscorlib" preserve="all" />
-  <assembly fullname="System" preserve="all" />
+  <!-- 自动生成：保留热更程序集(Roguelike) 直接引用到的所有 AOT 程序集（preserve=all） -->
+  <!-- 以后用了新的程序集，Build 前会自动追加，无需手改 -->
+  <assembly fullname="Boot" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="mscorlib" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="System" preserve="all" ignoreIfMissing="1" />
   <assembly fullname="System.Core" preserve="all" ignoreIfMissing="1" />
-  <assembly fullname="UnityEngine.CoreModule" preserve="all" />
-  <assembly fullname="UnityEngine.UIModule" preserve="all" ignoreIfMissing="1" />
-  <assembly fullname="UnityEngine.IMGUIModule" preserve="all" ignoreIfMissing="1" />
-  <assembly fullname="UnityEngine.TextRenderingModule" preserve="all" ignoreIfMissing="1" />
-  <assembly fullname="UnityEngine.ImageConversionModule" preserve="all" ignoreIfMissing="1" />
-  <assembly fullname="UnityEngine.UI" preserve="all" ignoreIfMissing="1" />
   <assembly fullname="Unity.TextMeshPro" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="UnityEngine.AudioModule" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="UnityEngine.CoreModule" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="UnityEngine.ImageConversionModule" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="UnityEngine.IMGUIModule" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="UnityEngine.InputLegacyModule" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="UnityEngine.JSONSerializeModule" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="UnityEngine.TextRenderingModule" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="UnityEngine.UI" preserve="all" ignoreIfMissing="1" />
+  <assembly fullname="UnityEngine.UIModule" preserve="all" ignoreIfMissing="1" />
 </linker>
