@@ -182,6 +182,7 @@ public partial class BattlePanel : BasePanel
     private Button destinyButton;
     private Button activeSkillButton;
     private TextMeshProUGUI destinyHudText;
+    private FatePowerDisplay fatePowerDisplay;
 
     private PotionSlotUI[] potionSlots = new PotionSlotUI[3];   // 药水槽（运行时创建在遗物栏下方）
 
@@ -414,6 +415,7 @@ public partial class BattlePanel : BasePanel
         battleManager.OnSelectionChanged += OnSelectionChanged;
         battleManager.OnPreviewChanged += OnPreviewChanged;
         battleManager.OnBattleOver += OnBattleOver;
+        battleManager.VictoryVisualsFinished = AreVictoryVisualsFinished;
         battleManager.OnTurnEndPrompt += OnTurnEndPrompt;
         battleManager.OnRequestEnemyActionDelay += OnRequestEnemyActionDelay;
         battleManager.OnCanPlayerActChanged += OnCanPlayerActChanged;
@@ -465,6 +467,8 @@ public partial class BattlePanel : BasePanel
         battleManager.OnSelectionChanged -= OnSelectionChanged;
         battleManager.OnPreviewChanged -= OnPreviewChanged;
         battleManager.OnBattleOver -= OnBattleOver;
+        if (battleManager.VictoryVisualsFinished == AreVictoryVisualsFinished)
+            battleManager.VictoryVisualsFinished = null;
         battleManager.OnTurnEndPrompt -= OnTurnEndPrompt;
         battleManager.OnRequestEnemyActionDelay -= OnRequestEnemyActionDelay;
         battleManager.OnCanPlayerActChanged -= OnCanPlayerActChanged;
@@ -1366,6 +1370,17 @@ private void OnEnemyTurnStart()
         AudioManager.Instance?.Play(isWin ? Sfx.Reward : Sfx.Error);
         HideRankShiftOverlay();
         // 战斗结束由 RunDirector 处理面板切换
+    }
+
+    private bool AreVictoryVisualsFinished()
+    {
+        if (this == null || !isActiveAndEnabled) return true;
+        if (activeProjectiles > 0 || deferredEnemyVisuals.Count > 0) return false;
+        // 主动技能、持续伤害等击杀也走同一套血条扣完后的移除流程。
+        RefreshEnemySlots();
+        foreach (var slot in enemySlots)
+            if (slot != null) return false;
+        return drainingEnemySlots.Count == 0;
     }
 
     // --- 飘字/动画事件处理 ---
@@ -3347,7 +3362,7 @@ private void OnEnemyTurnStart()
 
     private void EnsureDestinyHud()
     {
-        if (destinyHudText != null && destinyButton != null && activeSkillButton != null) return;
+        if (destinyHudText != null && destinyButton != null && activeSkillButton != null && fatePowerDisplay != null) return;
         var font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
 
         if (destinyHudText == null)
@@ -3367,10 +3382,26 @@ private void OnEnemyTurnStart()
             rt.sizeDelta = new Vector2(360f, 120f);
         }
 
+        if (fatePowerDisplay == null)
+        {
+            var meter = new GameObject("FatePowerDisplay", typeof(RectTransform), typeof(FatePowerDisplay));
+            meter.transform.SetParent(destinyHudText.transform, false);
+            var meterRt = meter.GetComponent<RectTransform>();
+            meterRt.anchorMin = meterRt.anchorMax = meterRt.pivot = new Vector2(0, 1);
+            meterRt.anchoredPosition = new Vector2(0, -36);
+            meterRt.sizeDelta = new Vector2(210, 52);
+            fatePowerDisplay = meter.GetComponent<FatePowerDisplay>();
+            fatePowerDisplay.Initialize(font);
+            destinyHudText.raycastTarget = false;
+        }
+
         if (activeSkillButton == null)
             activeSkillButton = CreateSmallButton("ActiveSkillButton", "主动技能", 0f, OnActiveSkillClicked);
         if (destinyButton == null)
             destinyButton = CreateSmallButton("DestinyButton", "命格", -60f, OpenDestinyPanel);
+        fatePowerDisplay.SetSkillTarget(activeSkillButton);
+        // 流光显示在按钮上方，直到抵达按钮上沿。
+        destinyHudText.transform.SetAsLastSibling();
     }
 
     // ===== 查看牌堆 / 弃牌堆（点击「牌堆: N」/「弃牌: M」文字）=====
@@ -3461,14 +3492,17 @@ private void OnEnemyTurnStart()
             {
                 var suit = (Suit)rd.mainDestinySuit;
                 int rank = rd.GetDestinyRank(suit);
-                int cost = DestinyPassiveSystem.GetActiveFatePowerCost(suit, Mathf.Max(1, rank));
-                destinyHudText.text = $"主命格 {DestinyInfo.SuitSymbol(suit)} {DestinyInfo.SuitName(suit)} Lv.{rank}\n命运之力 {rd.fatePower}/{cost}";
+                destinyHudText.text = $"主命格 {DestinyInfo.SuitSymbol(suit)} {DestinyInfo.SuitName(suit)} Lv.{rank}";
             }
             else
             {
                 destinyHudText.text = "主命格：未确立";
             }
         }
+
+        if (fatePowerDisplay != null)
+            fatePowerDisplay.Refresh(rd != null ? rd.fatePower : 0,
+                DestinyPassiveSystem.GetFatePowerCap(rd), rd != null && rd.HasMainDestiny);
 
         if (activeSkillButton != null)
         {

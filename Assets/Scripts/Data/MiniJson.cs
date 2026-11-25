@@ -117,12 +117,37 @@ namespace Roguelike.Data
 
             private string ParseString()
             {
-                index++; // skip "
-                int start = index;
-                while (index < json.Length && json[index] != '"') index++;
-                string result = json.Substring(start, index - start);
-                index++; // skip "
-                return result.Replace("\\\"", "\"").Replace("\\n", "\n").Replace("\\t", "\t");
+                index++; // skip opening quote
+                var sb = new System.Text.StringBuilder();
+                while (index < json.Length)
+                {
+                    char c = json[index++];
+                    if (c == '"') break;
+                    if (c == '\\' && index < json.Length)
+                    {
+                        char e = json[index++];
+                        switch (e)
+                        {
+                            case '"': sb.Append('"'); break;
+                            case '\\': sb.Append('\\'); break;
+                            case '/': sb.Append('/'); break;
+                            case 'n': sb.Append('\n'); break;
+                            case 't': sb.Append('\t'); break;
+                            case 'r': sb.Append('\r'); break;
+                            case 'b': sb.Append('\b'); break;
+                            case 'f': sb.Append('\f'); break;
+                            case 'u':
+                                if (index + 4 <= json.Length &&
+                                    ushort.TryParse(json.Substring(index, 4), System.Globalization.NumberStyles.HexNumber,
+                                        System.Globalization.CultureInfo.InvariantCulture, out var code))
+                                    { sb.Append((char)code); index += 4; }
+                                break;
+                            default: sb.Append(e); break;
+                        }
+                    }
+                    else sb.Append(c);
+                }
+                return sb.ToString();
             }
 
             private bool ParseBool()
@@ -174,7 +199,9 @@ namespace Roguelike.Data
 
             private void WriteString(string s)
             {
-                sb.Append("\"").Append(s.Replace("\"", "\\\"").Replace("\n", "\\n").Replace("\t", "\\t")).Append("\"");
+                string esc = s.Replace("\\", "\\\\").Replace("\"", "\\\"")
+                              .Replace("\n", "\\n").Replace("\r", "\\r").Replace("\t", "\\t");
+                sb.Append("\"").Append(esc).Append("\"");
             }
 
             private void WriteObject(Dictionary<string, object> dict)

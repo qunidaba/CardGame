@@ -139,6 +139,8 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
     public event Action OnEnemyTurnEnd;
     public event Action<HandTypeResult> OnPreviewChanged;
     public event Action<bool> OnBattleOver;
+    /// <summary>由战斗界面提供：投射物、扣血及敌人移除是否全部完成。</summary>
+    public Func<bool> VictoryVisualsFinished { get; set; }
     public event Action<bool> OnTurnEndPrompt;
 
     // --- 回合阶段事件（UI 订阅做动画/提示）---
@@ -2047,7 +2049,7 @@ else
         runData.ClearTempEnchantments();
         runData.ClearPollution();
 
-        // 等最后一个敌人死亡的表现播完（0.5s）再弹奖励面板
+        // 等敌人死亡表现完成后再触发结算（包括普通奖励与事件战斗结算）。
         CoroutineRunner.Instance.StartCoroutine(Roguelike.CoroutineRunner.SafeCoroutine(FinishWinRoutine()));
     }
 
@@ -2056,6 +2058,11 @@ else
     private System.Collections.IEnumerator FinishWinRoutine()
     {
         yield return new WaitForSeconds(WinRewardDelay);
+        while (VictoryVisualsFinished != null && !VictoryVisualsFinished())
+            yield return null;
+        // 槽位移除使用 Destroy；再跨一帧，确保对象已实际销毁。
+        yield return null;
+        yield return new WaitForSeconds(0.2f);
         OnBattleOver?.Invoke(true);
         relicProcessor?.ApplyEffects("OnBattleWin", BuildContext());
     }

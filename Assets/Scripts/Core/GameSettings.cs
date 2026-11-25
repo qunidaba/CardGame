@@ -1,4 +1,5 @@
 using UnityEngine;
+using Roguelike;
 
 /// <summary>
 /// 游戏设置：主音量 / 全屏 / 分辨率。用 PlayerPrefs 持久化，启动时 Load+Apply。
@@ -26,10 +27,16 @@ public static class GameSettings
 
     public static void Load()
     {
-        Volume = Mathf.Clamp01(PlayerPrefs.GetFloat(KeyVolume, 1f));
-        Fullscreen = PlayerPrefs.GetInt(KeyFullscreen, Screen.fullScreen ? 1 : 0) != 0;
-        ResolutionIndex = Mathf.Clamp(PlayerPrefs.GetInt(KeyResolution, DefaultIndex()), 0, Resolutions.Length - 1);
+        // 优先读 Saves/userdata.json；没有则从旧 PlayerPrefs 迁移（首次写入文件）。
+        Volume = Mathf.Clamp01(SavesStore.Has(KeyVolume) ? SavesStore.GetFloat(KeyVolume, 1f) : PlayerPrefs.GetFloat(KeyVolume, 1f));
+        Fullscreen = (SavesStore.Has(KeyFullscreen)
+            ? SavesStore.GetInt(KeyFullscreen, Screen.fullScreen ? 1 : 0)
+            : PlayerPrefs.GetInt(KeyFullscreen, Screen.fullScreen ? 1 : 0)) != 0;
+        ResolutionIndex = Mathf.Clamp(SavesStore.Has(KeyResolution)
+            ? SavesStore.GetInt(KeyResolution, DefaultIndex())
+            : PlayerPrefs.GetInt(KeyResolution, DefaultIndex()), 0, Resolutions.Length - 1);
         loaded = true;
+        Save();
     }
 
     /// <summary>把当前设置应用到运行时（音量 / 分辨率 / 全屏）</summary>
@@ -43,10 +50,10 @@ public static class GameSettings
 
     private static void Save()
     {
-        PlayerPrefs.SetFloat(KeyVolume, Volume);
-        PlayerPrefs.SetInt(KeyFullscreen, Fullscreen ? 1 : 0);
-        PlayerPrefs.SetInt(KeyResolution, ResolutionIndex);
-        PlayerPrefs.Save();
+        SavesStore.SetFloat(KeyVolume, Volume);
+        SavesStore.SetInt(KeyFullscreen, Fullscreen ? 1 : 0);
+        SavesStore.SetInt(KeyResolution, ResolutionIndex);
+        SavesStore.Save();
     }
 
     // ===== 修改（立即应用 + 保存）=====

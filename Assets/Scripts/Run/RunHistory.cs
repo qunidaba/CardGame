@@ -6,7 +6,7 @@ using Roguelike.Data;
 namespace Roguelike
 {
     /// <summary>
-    /// 战绩历史：把每局结束（通关/失败）的记录持久化到 PlayerPrefs，供主菜单「战绩查看」。
+    /// 战绩历史：把每局结束（通关/失败）的记录持久化到 Saves/userdata.json，供主菜单「战绩查看」。
     /// 用「键值 + 分隔符」存储，避免 JsonUtility 泛型在 AOT 下的问题。
     /// </summary>
     public static class RunHistory
@@ -28,57 +28,84 @@ namespace Roguelike
             public string snapshot;    // 完整结算数据，旧战绩允许为空
         }
 
-        public static int Count => PlayerPrefs.GetInt(CountKey, 0);
+        private static bool migrated;
+
+        private static void EnsureMigrated()
+        {
+            if (migrated) return;
+            migrated = true;
+            if (SavesStore.Has(CountKey)) return;      // 文件里已有战绩
+            int old = PlayerPrefs.GetInt(CountKey, 0);
+            if (old <= 0) return;
+            int upto = Mathf.Min(old, MaxRecords);
+            SavesStore.SetInt(CountKey, upto);
+            string[] sufs = { "meta", "log", "deck", "summary", "snapshot" };
+            for (int i = 0; i < upto; i++)
+                foreach (var suf in sufs)
+                {
+                    string k = $"rh_{i}_{suf}";
+                    string v = PlayerPrefs.GetString(k, "");
+                    if (!string.IsNullOrEmpty(v)) SavesStore.SetString(k, v);
+                }
+            SavesStore.Save();
+            ClearPlayerPrefsSource();
+        }
+
+        private static void ClearPlayerPrefsSource()
+        {
+            string[] sufs = { "meta", "log", "deck", "summary", "snapshot" };
+            PlayerPrefs.DeleteKey(CountKey);
+            for (int i = 0; i < MaxRecords; i++)
+                foreach (var suf in sufs) PlayerPrefs.DeleteKey($"rh_{i}_{suf}");
+            PlayerPrefs.Save();
+        }
+
+        public static int Count { get { EnsureMigrated(); return SavesStore.GetInt(CountKey, 0); } }
 
         /// <summary>追加一条战绩（保留最近 MaxRecords 条）</summary>
         public static void Add(string result, int actId, int battlesWon, int gold, int battleIndex, List<string> log, List<string> deck, string summary, RunData run = null)
         {
-            int n = PlayerPrefs.GetInt(CountKey, 0);
+            EnsureMigrated();
+            int n = SavesStore.GetInt(CountKey, 0);
 
             // 满了：丢弃最旧（下标 0），整体前移
             if (n >= MaxRecords)
             {
+                string[] sufs = { "meta", "log", "deck", "summary", "snapshot" };
                 for (int i = 1; i < n; i++)
-                {
-                    PlayerPrefs.SetString($"rh_{i - 1}_meta", PlayerPrefs.GetString($"rh_{i}_meta", ""));
-                    PlayerPrefs.SetString($"rh_{i - 1}_log", PlayerPrefs.GetString($"rh_{i}_log", ""));
-                    PlayerPrefs.SetString($"rh_{i - 1}_deck", PlayerPrefs.GetString($"rh_{i}_deck", ""));
-                    PlayerPrefs.SetString($"rh_{i - 1}_summary", PlayerPrefs.GetString($"rh_{i}_summary", ""));
-                    PlayerPrefs.SetString($"rh_{i - 1}_snapshot", PlayerPrefs.GetString($"rh_{i}_snapshot", ""));
-                }
+                    foreach (var suf in sufs)
+                        SavesStore.SetString($"rh_{i - 1}_{suf}", SavesStore.GetString($"rh_{i}_{suf}", ""));
                 n = MaxRecords - 1;
             }
 
             long t = UnixNow();
-            PlayerPrefs.SetString($"rh_{n}_meta", $"{result}|{actId}|{battlesWon}|{gold}|{battleIndex}|{t}");
-            PlayerPrefs.SetString($"rh_{n}_log", log != null ? string.Join("\n", log) : "");
-            PlayerPrefs.SetString($"rh_{n}_deck", deck != null ? string.Join("\n", deck) : "");
-            PlayerPrefs.SetString($"rh_{n}_summary", summary ?? "");
+            SavesStore.SetString($"rh_{n}_meta", $"{result}|{actId}|{battlesWon}|{gold}|{battleIndex}|{t}");
+            SavesStore.SetString($"rh_{n}_log", log != null ? string.Join("\n", log) : "");
+            SavesStore.SetString($"rh_{n}_deck", deck != null ? string.Join("\n", deck) : "");
+            SavesStore.SetString($"rh_{n}_summary", summary ?? "");
             var snapshot = RunResultData.Capture(run, (result ?? "").Contains("通关"));
-            PlayerPrefs.SetString($"rh_{n}_snapshot", snapshot != null ? JsonUtility.ToJson(snapshot) : "");
-            PlayerPrefs.SetInt(CountKey, n + 1);
-            PlayerPrefs.Save();
+            SavesStore.SetString($"rh_{n}_snapshot", snapshot != null ? JsonUtility.ToJson(snapshot) : "");
+            SavesStore.SetInt(CountKey, n + 1);
+            SavesStore.Save();
         }
 
         /// <summary>清空全部战绩</summary>
         public static void Clear()
         {
-            PlayerPrefs.DeleteKey(CountKey);
+            EnsureMigrated();
+            SavesStore.DeleteKey(CountKey);
+            string[] sufs = { "meta", "log", "deck", "summary", "snapshot" };
             for (int i = 0; i < MaxRecords; i++)
-            {
-                PlayerPrefs.DeleteKey($"rh_{i}_meta");
-                PlayerPrefs.DeleteKey($"rh_{i}_log");
-                PlayerPrefs.DeleteKey($"rh_{i}_deck");
-                PlayerPrefs.DeleteKey($"rh_{i}_summary");
-                PlayerPrefs.DeleteKey($"rh_{i}_snapshot");
-            }
-            PlayerPrefs.Save();
+                foreach (var suf in sufs) SavesStore.DeleteKey($"rh_{i}_{suf}");
+            SavesStore.Save();
+            ClearPlayerPrefsSource();   // 防止下次又从旧 PlayerPrefs 迁移回来
         }
 
         public static Record Get(int index)
         {
+            EnsureMigrated();
             var rec = new Record();
-            string meta = PlayerPrefs.GetString($"rh_{index}_meta", "");
+            string meta = SavesStore.GetString($"rh_{index}_meta", "");
             if (!string.IsNullOrEmpty(meta))
             {
                 var p = meta.Split('|');
@@ -92,10 +119,10 @@ namespace Roguelike
                     long.TryParse(p[5], out rec.timeUnix);
                 }
             }
-            rec.log = PlayerPrefs.GetString($"rh_{index}_log", "");
-            rec.deck = PlayerPrefs.GetString($"rh_{index}_deck", "");
-            rec.summary = PlayerPrefs.GetString($"rh_{index}_summary", "");
-            rec.snapshot = PlayerPrefs.GetString($"rh_{index}_snapshot", "");
+            rec.log = SavesStore.GetString($"rh_{index}_log", "");
+            rec.deck = SavesStore.GetString($"rh_{index}_deck", "");
+            rec.summary = SavesStore.GetString($"rh_{index}_summary", "");
+            rec.snapshot = SavesStore.GetString($"rh_{index}_snapshot", "");
             return rec;
         }
 

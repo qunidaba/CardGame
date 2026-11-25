@@ -28,17 +28,20 @@ namespace Roguelike
         private static HashSet<int> Load(string key)
         {
             var set = new HashSet<int>();
-            string s = PlayerPrefs.GetString(key, "");
-            if (string.IsNullOrEmpty(s)) return set;
-            foreach (var part in s.Split(','))
-                if (int.TryParse(part, out int id)) set.Add(id);
+            bool inFile = SavesStore.Has(key);
+            string s = inFile ? SavesStore.GetString(key, "") : PlayerPrefs.GetString(key, "");
+            if (!string.IsNullOrEmpty(s))
+                foreach (var part in s.Split(','))
+                    if (int.TryParse(part, out int id)) set.Add(id);
+            // 旧数据迁移写入文件
+            if (!inFile && !string.IsNullOrEmpty(s)) Save(key, set);
             return set;
         }
 
         private static void Save(string key, HashSet<int> set)
         {
-            PlayerPrefs.SetString(key, string.Join(",", set));
-            PlayerPrefs.Save();
+            SavesStore.SetString(key, string.Join(",", set));
+            SavesStore.Save();
         }
 
         public static bool IsEnchantmentKnown(int id) { EnsureLoaded(); return enchants.Contains(id); }
