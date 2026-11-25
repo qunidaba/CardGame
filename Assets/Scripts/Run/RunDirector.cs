@@ -104,12 +104,13 @@ namespace Roguelike
                 uiManager = UIManager.Instance;
         }
 
-        public void StartNewRun(int seed = 0)
+        public void StartNewRun(int seed = 0, int difficulty = 0)
         {
             InRun = true;
             RunData = new RunData
             {
                 seed = seed != 0 ? seed : (int)DateTime.Now.Ticks,
+                difficulty = Mathf.Clamp(difficulty, 0, DifficultySystem.HighestUnlocked),
                 battleIndex = 0,
                 actId = 1,
                 maxHp = 60,
@@ -273,7 +274,8 @@ namespace Roguelike
                 {
                     var e = ConfigLoader.GetEnemy(id);
                     if (e == null) { Debug.LogWarning($"[RunDirector] 读档：敌人 {id} 不存在，跳过"); continue; }
-                    if (save.battleBuff > 0) e = ApplyEnemyBuff(e, save.battleBuff);
+                    int buff = save.battleBuff + DifficultySystem.EnemyBuff(RunData);
+                    if (buff > 0) e = ApplyEnemyBuff(e, buff);
                     if (save.battleDebuff > 0) e = ApplyEnemyDebuff(e, save.battleDebuff);
                     list.Add(e);
                 }
@@ -287,7 +289,7 @@ namespace Roguelike
             }
 
             RunData.isBossBattle = save.battleIsBoss;
-            CreateBattleManager(list, RunData, save.battleIsElite);
+            CreateBattleManager(list, RunData, save.battleIsElite, difficultyApplied: true);
         }
 
         /// <summary>读档：还原到商店（库存原样还原，物品不变）</summary>
@@ -515,9 +517,9 @@ namespace Roguelike
             int saveDebuff = RunData.nextBattleEnemyDebuff;
 
             // 应用敌人强化（作用于本场所有敌人）
-            if (RunData.nextBattleEnemyBuff > 0)
+            if (RunData.nextBattleEnemyBuff + DifficultySystem.EnemyBuff(RunData) > 0)
             {
-                int lv = RunData.nextBattleEnemyBuff;
+                int lv = RunData.nextBattleEnemyBuff + DifficultySystem.EnemyBuff(RunData);
                 RunData.nextBattleEnemyBuff = 0;
                 for (int i = 0; i < encounter.Count; i++)
                     encounter[i] = ApplyEnemyBuff(encounter[i], lv);
@@ -548,7 +550,7 @@ namespace Roguelike
             RunData.battleIndex = battleCount;
             RunSaveSystem.SaveBattle(RunData, saveBaseIds, saveBuff, saveDebuff, isElite, false);
 
-            CreateBattleManager(encounter, RunData, isElite);
+            CreateBattleManager(encounter, RunData, isElite, difficultyApplied: true);
         }
 
         /// <summary>
@@ -583,8 +585,10 @@ namespace Roguelike
             return encounter;
         }
 
-        private void CreateBattleManager(List<EnemyData> enemyList, RunData runData, bool isElite)
+        private void CreateBattleManager(List<EnemyData> enemyList, RunData runData, bool isElite, bool difficultyApplied = false)
         {
+            if (!difficultyApplied && DifficultySystem.EnemyBuff(runData) > 0 && enemyList != null)
+                enemyList = enemyList.ConvertAll(e => e == null ? null : ApplyEnemyBuff(e, 1));
             // 创建新的 BattleManager
             BattleManager = new BattleManager();
             BattleManager.InitBattleWithData(enemyList, runData, isElite, relicSystem);
@@ -1257,6 +1261,34 @@ namespace Roguelike
             EnterNextBattle();
         }
 
+        /// <summary>调试：直接完成本局，沿用正式通关的战绩和难度解锁流程。</summary>
+        public void DebugWinRun()
+        {
+            if (!InRun || RunData == null) return;
+            if (BattleManager != null)
+            {
+                BattleManager.OnBattleOver -= OnBattleOver;
+                var player = BattleManager.GetPlayer();
+                if (player != null) RunData.currentHp = player.CurrentHp;
+                BattleManager.AbortBattle();
+            }
+            inEventBattle = false;
+            pendingEventOutcome = null;
+            var ui = uiManager ?? UIManager.Instance;
+            if (ui != null)
+            {
+                ui.Hide<PausePanel>();
+                ui.Hide<RewardPanel>();
+                ui.Hide<EventPanel>();
+                ui.Hide<EventResultPanel>();
+                ui.Hide<ShopPanel>();
+                ui.Hide<BattlePanel>();
+                ui.Hide<CheatPanel>();
+            }
+            RunData.LogBattle("调试：一键通关");
+            ShowVictory();
+        }
+
         /// <summary>调试用：直接用指定敌人组开一场战斗（先中止当前战斗）</summary>
         public void DebugStartEncounter(int encounterId)
         {
@@ -1822,6 +1854,7 @@ namespace Roguelike
         }
         private void ShowVictory()
         {
+            if (RunData != null) DifficultySystem.Complete(RunData.difficulty);
             Debug.Log("[RunDirector] 通关胜利！");
             RunData?.LogBattle("通关胜利！");
             if (RunData != null)

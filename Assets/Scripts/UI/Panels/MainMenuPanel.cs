@@ -123,20 +123,53 @@ public class MainMenuPanel : BasePanel
 
     private void OnStartTutorial()
     {
+        // 从主菜单直接进教程也算"已知晓"，避免下次开始游戏又弹推荐
+        SavesStore.SetInt(TutorialPromptKey, 1);
+        SavesStore.Save();
         Roguelike.RunDirector.Instance?.StartTutorial();
     }
 
+    private const string TutorialPromptKey = "tutorial.recommended";
+    private int selectedDifficulty;
+
     private void OnStartGame()
     {
-        if (UIManager.Instance != null) UIManager.Instance.Destroy<MainMenuPanel>();
+        var panel = UIManager.Instance != null ? UIManager.Instance.ShowPanel<DifficultyPanel>() : null;
+        panel?.Show(level => { selectedDifficulty = level; BeginSelectedGame(); });
+    }
 
+    private void BeginSelectedGame()
+    {
         if (RunDirector.Instance == null)
         {
             Debug.LogError("[MainMenu] RunDirector 不存在，无法开始游戏");
             return;
         }
 
-        RunDirector.Instance.StartNewRun();
+        // 第一次开始游戏：先推荐新手教程（可进入 / 跳过）
+        if (SavesStore.GetInt(TutorialPromptKey, 0) == 0)
+        {
+            var prompt = UIManager.Instance != null ? UIManager.Instance.ShowPanel<TutorialPromptPanel>() : null;
+            if (prompt != null)
+            {
+                prompt.Show(
+                    () => BeginAfterTutorialPrompt(true),
+                    () => BeginAfterTutorialPrompt(false));
+                return;
+            }
+        }
+
+        if (UIManager.Instance != null) UIManager.Instance.Destroy<MainMenuPanel>();
+        RunDirector.Instance.StartNewRun(difficulty: selectedDifficulty);
+    }
+
+    private void BeginAfterTutorialPrompt(bool tutorial)
+    {
+        SavesStore.SetInt(TutorialPromptKey, 1);
+        SavesStore.Save();
+        if (UIManager.Instance != null) UIManager.Instance.Destroy<MainMenuPanel>();
+        if (tutorial) RunDirector.Instance?.StartTutorial();
+        else RunDirector.Instance?.StartNewRun(difficulty: selectedDifficulty);
     }
 
     private void OnContinueGame()

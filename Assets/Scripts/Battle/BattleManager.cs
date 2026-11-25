@@ -212,7 +212,7 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         {
             if (battleNoMulligan) return 0;
             int extra = (relicSystem != null ? relicSystem.GetFlatBonus("ExtraMulligan", 0) : 0) + battleMulliganDelta;
-            return Mathf.Max(0, 2 + extra);
+            return Mathf.Max(0, 2 + extra - DifficultySystem.MulliganPenalty(runData));
         }
     }
 
@@ -220,6 +220,7 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
     public int MulligansRemaining => Mathf.Max(0, MaxMulligans - mulligansUsed);
 
     public bool HasUsedMulligan => mulligansUsed >= MaxMulligans;
+    public int MaxMulliganCards => DifficultySystem.MulliganCardLimit(runData);
 
     /// <summary>本场战斗已进行的回合数（遗物「速通者」用）</summary>
     public int TurnsElapsed { get; private set; }
@@ -961,6 +962,9 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
     public void AbortBattle()
     {
         IsBattleOver = true;
+        IsWin = false;
+        pendingWinEnd = false;
+        deferBattleEnd = false;
         IsPlayerTurn = false;
         CanPlayerAct = false;
     }
@@ -1500,6 +1504,12 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         }
 
         var selected = handArea.GetSelectedCards();
+
+        if (selected.Count > MaxMulliganCards)
+        {
+            Debug.Log($"本难度弃牌重抽最多选择 {MaxMulliganCards} 张牌");
+            return false;
+        }
 
         // 茧缚：被标记花色的牌无法弃牌重抽
         if (cocoonMarkedSuit >= 0)
@@ -2058,11 +2068,12 @@ else
     private System.Collections.IEnumerator FinishWinRoutine()
     {
         yield return new WaitForSeconds(WinRewardDelay);
-        while (VictoryVisualsFinished != null && !VictoryVisualsFinished())
+        while (IsWin && VictoryVisualsFinished != null && !VictoryVisualsFinished())
             yield return null;
         // 槽位移除使用 Destroy；再跨一帧，确保对象已实际销毁。
         yield return null;
         yield return new WaitForSeconds(0.2f);
+        if (!IsWin) yield break;
         OnBattleOver?.Invoke(true);
         relicProcessor?.ApplyEffects("OnBattleWin", BuildContext());
     }

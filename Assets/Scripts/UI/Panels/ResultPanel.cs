@@ -177,7 +177,7 @@ public class ResultPanel : BasePanel
         string points = run.destinyPoints != null && run.destinyPoints.Count >= 4
             ? $"   ♠ {run.destinyPoints[0]}   ♥ {run.destinyPoints[1]}   ♣ {run.destinyPoints[2]}   ♦ {run.destinyPoints[3]}" : "";
         var text = TextBlock(content,
-            $"抵达第 {run.battleIndex} 场   ·   主命格：{destiny}" + (run.hasSeed ? $"   ·   种子 {run.seed}" : "")
+            $"难度 {run.difficulty}   ·   抵达第 {run.battleIndex} 场   ·   主命格：{destiny}" + (run.hasSeed ? $"   ·   种子 {run.seed}" : "")
                 + (points.Length > 0 ? "\n命格" + points : ""), 20, 64);
         text.color = new Color32(176, 189, 207, 255);
     }

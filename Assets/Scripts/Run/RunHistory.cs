@@ -136,6 +136,7 @@ namespace Roguelike
 
             var sb = new StringBuilder();
             sb.AppendLine($"结果：{(win ? "通关胜利" : "战斗失败")}");
+            sb.AppendLine($"难度：{run.difficulty}");
             sb.AppendLine($"章节：第 {run.actId} 章    到达：第 {run.battleIndex} 场战斗");
             sb.AppendLine($"生命：{run.CurrentHp} / {run.MaxHp}    金币：{run.Gold}    种子：{run.seed}");
             if (run.destinyPoints != null && run.destinyPoints.Count >= 4)

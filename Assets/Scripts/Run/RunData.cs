@@ -13,6 +13,7 @@ namespace Roguelike
     {
         // 基础
         public int seed;
+        public int difficulty = 0;
         public int actId = 1;              // 当前章节
         public int battleIndex = 0;        // 当前第几场战斗（从 0 开始）
         public bool isBossBattle = false;  // 下一场是否 Boss

@@ -484,6 +484,7 @@ namespace Roguelike
             return new Dictionary<string, object>
             {
                 ["seed"] = r.seed,
+                ["difficulty"] = r.difficulty,
                 ["actId"] = r.actId,
                 ["battleIndex"] = r.battleIndex,
                 ["isBossBattle"] = r.isBossBattle,
@@ -562,6 +563,7 @@ namespace Roguelike
             var r = new RunData
             {
                 seed = GetInt(d, "seed", 0),
+                difficulty = Mathf.Clamp(GetInt(d, "difficulty", 0), 0, DifficultySystem.MaxDifficulty),
                 actId = GetInt(d, "actId", 1),
                 battleIndex = GetInt(d, "battleIndex", 0),
                 isBossBattle = GetBool(d, "isBossBattle", false),

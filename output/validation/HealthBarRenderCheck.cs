@@ -40,7 +40,7 @@ public static class HealthBarRenderCheck
                 Require(image.fillAmount == 1, "Damage snapped instead of animating");
                 Advance.Invoke(frame, new object[] { .1f });
                 Require(image.fillAmount == 1, "Damage highlight did not hold briefly");
-                Advance.Invoke(frame, new object[] { .1f });
+                Advance.Invoke(frame, new object[] { .3f });
                 Require(image.fillAmount > .6f && image.fillAmount < 1, "No intermediate damage value");
                 float middle = image.fillAmount;
                 HealthBarFrame.SetValue(image, .6f);
@@ -48,7 +48,7 @@ public static class HealthBarRenderCheck
                 Require(Mathf.Approximately(image.fillAmount, middle), "Duplicate refresh restarted animation");
                 HealthBarFrame.SetValue(image, .2f);
                 Require(Mathf.Approximately(image.fillAmount, middle), "Combo jumped the bar");
-                Advance.Invoke(frame, new object[] { .18f });
+                Advance.Invoke(frame, new object[] { .35f });
                 Require(image.fillAmount < middle && image.fillAmount > .2f, "Combo failed to continue draining");
                 Advance.Invoke(frame, new object[] { 1f });
                 Require(Mathf.Approximately(image.fillAmount, .2f) && !frame.IsAnimating, "Drain did not finish");

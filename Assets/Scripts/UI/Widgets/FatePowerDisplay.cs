@@ -20,16 +20,19 @@ public sealed class FatePowerDisplay : MonoBehaviour
         if (caption != null) return;
         if (icon == null)
         {
-            var texture = Resources.Load<Texture2D>("UI/FatePowerCrystal");
+            var texture = Res.Load<Texture2D>("Battle/FatePowerCrystal");
+            if (texture == null) texture = Resources.Load<Texture2D>("UI/FatePowerCrystal");
             if (texture != null)
                 icon = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height), Vector2.one * .5f, 100);
         }
         var back = Picture("UnlitCrystal", transform, new Vector2(0, -2), new Vector2(48, 48));
         back.sprite = icon;
+        back.enabled = icon != null;
         back.preserveAspect = true;
         back.color = new Color(.25f, .23f, .32f);
         crystal = Picture("ChargedCrystal", transform, new Vector2(0, -2), new Vector2(48, 48));
         crystal.sprite = icon;
+        crystal.enabled = icon != null;
         crystal.preserveAspect = true;
         crystal.type = Image.Type.Filled;
         crystal.fillMethod = Image.FillMethod.Vertical;

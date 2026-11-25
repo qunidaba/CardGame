@@ -63,6 +63,8 @@ namespace Roguelike
                 reward.gold = UnityEngine.Random.Range(10, 31);
             }
 
+            reward.gold = DifficultySystem.EnemyGold(runData, reward.gold);
+
             // 精英/Boss 额外奖励：遗物掉落
             if (isElite || isBoss)
             {
@@ -81,7 +83,8 @@ namespace Roguelike
             // 药水掉落：精英/Boss 必掉，普通战斗 30%
             float potionChance = (isElite || isBoss) ? 1f : 0.3f;
             potionChance *= PotionDropRateMultiplier;
-            if (ForcePotionDrop || potionChance >= 1f || UnityEngine.Random.value < potionChance)
+            if (DifficultySystem.AllowPotion(runData, isElite, isBoss)
+                && (ForcePotionDrop || potionChance >= 1f || UnityEngine.Random.value < potionChance))
             {
                 var potion = PickRandomPotionByRarity();
                 if (potion != null) reward.potionId = potion.id;

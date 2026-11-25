@@ -2918,12 +2918,14 @@ private void OnEnemyTurnStart()
         // 重抽按钮：重抽阶段且选中了牌，且选中的牌里没有被茧缚标记的花色
         var selectedForMulligan = handArea.GetSelectedCards();
         bool hasMarkedSelected = selectedForMulligan.Exists(c => battleManager.IsCocoonMarked(c));
-        bool canMulligan = inMulliganPhase && hasSelected && !hasMarkedSelected;
+        bool tooManyForMulligan = selectedForMulligan.Count > battleManager.MaxMulliganCards;
+        bool canMulligan = inMulliganPhase && hasSelected && !hasMarkedSelected && !tooManyForMulligan;
         mulliganButton.interactable = canMulligan;
         if (mulliganButtonText != null)
         {
             if (battleManager.MulligansRemaining <= 0) mulliganButtonText.text = "次数耗尽";
             else if (hasMarkedSelected) mulliganButtonText.text = "茧缚";
+            else if (tooManyForMulligan) mulliganButtonText.text = $"最多{battleManager.MaxMulliganCards}张";
             else mulliganButtonText.text = "弃牌重抽";
         }
 

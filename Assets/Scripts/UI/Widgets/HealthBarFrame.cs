@@ -2,10 +2,11 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>生成的九宫格外框，以及血量变化的显示插值。</summary>
-public sealed class HealthBarFrame : MaskableGraphic
+public sealed class HealthBarFrame : MonoBehaviour
 {
     private Image source;
-    private bool enemy;
+    private Image damageImage;
+    private Image emptyImage;
     private bool initialized;
     private float target, start, elapsed, duration;
     private const float DamageHold = 0.3f;
@@ -24,16 +25,19 @@ public sealed class HealthBarFrame : MaskableGraphic
             frame = go.GetComponent<HealthBarFrame>();
         }
         frame.source = bar;
-        frame.enemy = isEnemy;
         frame.initialized = false;
-        frame.raycastTarget = false;
-        var rt = frame.rectTransform;
+        var rt = (RectTransform)frame.transform;
         rt.anchorMin = Vector2.zero;
         rt.anchorMax = Vector2.one;
         rt.offsetMin = rt.offsetMax = Vector2.zero;
+        frame.damageImage = Layer(frame.transform, "DamageSegment");
+        frame.emptyImage = Layer(frame.transform, "EmptySegment");
+        frame.damageImage.color = isEnemy ? (Color)new Color32(255, 197, 112, 255) : new Color32(255, 224, 151, 255);
+        frame.emptyImage.color = isEnemy ? (Color)new Color32(51, 24, 33, 255) : new Color32(19, 37, 47, 255);
         if (frameSprite == null)
         {
-            var texture = Resources.Load<Texture2D>("UI/HealthBarOutline");
+            var texture = Res.Load<Texture2D>("Battle/HealthBarOutline");
+            if (texture == null) texture = Resources.Load<Texture2D>("UI/HealthBarOutline");
             if (texture != null)
                 frameSprite = Sprite.Create(texture, new Rect(0, 0, texture.width, texture.height),
                     Vector2.one * 0.5f, 100, 0, SpriteMeshType.FullRect, new Vector4(64, 44, 64, 44));
@@ -48,6 +52,7 @@ public sealed class HealthBarFrame : MaskableGraphic
         }
         else outline = outlineTransform.GetComponent<Image>();
         outline.sprite = frameSprite;
+        outline.enabled = frameSprite != null;
         outline.type = Image.Type.Sliced;
         outline.fillCenter = false;
         outline.pixelsPerUnitMultiplier = 8.8f;
@@ -57,7 +62,7 @@ public sealed class HealthBarFrame : MaskableGraphic
         outline.rectTransform.anchorMax = Vector2.one;
         outline.rectTransform.offsetMin = new Vector2(-5, -5);
         outline.rectTransform.offsetMax = new Vector2(5, 5);
-        frame.SetVerticesDirty();
+        frame.RefreshLayers();
     }
 
     public static void SetValue(Image bar, float value)
@@ -77,7 +82,7 @@ public sealed class HealthBarFrame : MaskableGraphic
             initialized = true;
             target = value;
             source.fillAmount = value;
-            SetVerticesDirty();
+            RefreshLayers();
             return;
         }
         // 重复刷新不能重启动画；连击从当前显示位置继续下降。
@@ -86,7 +91,7 @@ public sealed class HealthBarFrame : MaskableGraphic
         target = value;
         elapsed = 0;
         duration = Mathf.Lerp(0.25f, 0.55f, Mathf.Clamp01(start - target));
-        SetVerticesDirty();
+        RefreshLayers();
     }
 
     private void LateUpdate()
@@ -100,35 +105,39 @@ public sealed class HealthBarFrame : MaskableGraphic
         elapsed += deltaTime;
         float t = duration > 0 ? Mathf.Clamp01((elapsed - DamageHold) / duration) : 1;
         source.fillAmount = Mathf.Lerp(start, target, 1 - (1 - t) * (1 - t));
-        SetVerticesDirty();
+        RefreshLayers();
     }
 
-    protected override void OnPopulateMesh(VertexHelper mesh)
+    private void RefreshLayers()
     {
-        mesh.Clear();
         if (source == null) return;
-        Rect r = rectTransform.rect;
-        float left = Mathf.Lerp(r.xMin, r.xMax, source.fillAmount);
-        // 实际血量到当前显示血量之间，是本次待扣除的浅金色伤害段。
-        // 它与填充同步收缩，数字和实际战斗血量仍即时更新。
-        if (initialized && source.fillAmount > target)
-        {
-            Color damage = enemy ? (Color)new Color32(255, 197, 112, 255) : new Color32(255, 224, 151, 255);
-            Quad(mesh, Mathf.Lerp(r.xMin, r.xMax, target), r.yMin, left, r.yMax, damage);
-        }
-        Color shade = enemy ? (Color)new Color32(51, 24, 33, 255) : new Color32(19, 37, 47, 255);
-        Quad(mesh, left, r.yMin, r.xMax, r.yMax, shade);
+        SetRange(damageImage, initialized ? target : source.fillAmount, source.fillAmount);
+        SetRange(emptyImage, source.fillAmount, 1);
     }
 
-    private static void Quad(VertexHelper mesh, float left, float bottom, float right, float top, Color tint)
+    private static Image Layer(Transform parent, string name)
     {
-        if (right <= left) return;
-        int offset = mesh.currentVertCount;
-        mesh.AddVert(new Vector3(left, bottom), tint, Vector2.zero);
-        mesh.AddVert(new Vector3(left, top), tint, Vector2.zero);
-        mesh.AddVert(new Vector3(right, top), tint, Vector2.zero);
-        mesh.AddVert(new Vector3(right, bottom), tint, Vector2.zero);
-        mesh.AddTriangle(offset, offset + 1, offset + 2);
-        mesh.AddTriangle(offset, offset + 2, offset + 3);
+        var child = parent.Find(name);
+        Image image;
+        if (child != null) image = child.GetComponent<Image>();
+        else
+        {
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image));
+            go.layer = parent.gameObject.layer;
+            go.transform.SetParent(parent, false);
+            image = go.GetComponent<Image>();
+        }
+        image.raycastTarget = false;
+        return image;
+    }
+
+    private static void SetRange(Image image, float left, float right)
+    {
+        if (image == null) return;
+        image.enabled = right > left;
+        var rt = image.rectTransform;
+        rt.anchorMin = new Vector2(left, 0);
+        rt.anchorMax = new Vector2(right, 1);
+        rt.offsetMin = rt.offsetMax = Vector2.zero;
     }
 }

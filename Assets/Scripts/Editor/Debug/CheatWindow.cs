@@ -390,6 +390,7 @@ public class CheatWindow : EditorWindow
         EditorGUILayout.BeginHorizontal();
         if (GUILayout.Button("进入下一场")) director.EnterNextBattle();
         if (GUILayout.Button("跳到 Boss")) CallPrivate(director, "EnterBossBattle");
+        if (GUILayout.Button("一键通关")) director.DebugWinRun();
         EditorGUILayout.EndHorizontal();
 
         EditorGUILayout.BeginHorizontal();

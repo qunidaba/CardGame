@@ -10,6 +10,7 @@ using Roguelike.Data;
 public sealed class RunResultData
 {
     public int version = 1;
+    public int difficulty;
     public bool win, hasDamage, hasTotalGold, hasSeed, hasItems;
     public int actId, battleIndex, Gold, totalDamageDealt, totalGoldGained, seed;
     public int mainDestinySuit = -1;
@@ -26,6 +27,7 @@ public sealed class RunResultData
         return new RunResultData
         {
             win = victory, hasDamage = true, hasTotalGold = true, hasSeed = true, hasItems = true,
+            difficulty = run.difficulty,
             actId = run.actId, battleIndex = run.battleIndex, Gold = run.Gold,
             totalDamageDealt = run.totalDamageDealt, totalGoldGained = run.totalGoldGained, seed = run.seed,
             mainDestinySuit = run.mainDestinySuit, PotionSlotCap = run.PotionSlotCap,

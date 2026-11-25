@@ -300,6 +300,7 @@ public class CheatPanel : BasePanel
             ("玩家 +10 防御", () => AddPlayerDefense(10)));
 
         AddSection("进度");
+        AddButtons(("一键通关", () => { RunDirector.Instance?.DebugWinRun(); CloseSelf(); }));
         AddButtons(
             ("进入下一场", () => RunDirector.Instance?.DebugEnterNextBattle()),
             ("跳到 Boss", () => CallPrivate(RunDirector.Instance, "EnterBossBattle")),
