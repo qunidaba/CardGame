@@ -3854,13 +3854,12 @@ private void OnEnemyTurnStart()
         }
         sb.Append("\n");
 
-        bool guaranteedShop = runData != null && runData.battlesSinceShop >= 4;
         int shopSuit = runData != null ? runData.shopSuitIndex : -1;
 
-        // 只有「当前主导花色就是商店槽位」时才提示商店；否则照常显示该花色对应的事件
-        if (guaranteedShop && shopSuit >= 0 && (int)dominant == shopSuit)
+        // 当前主导花色就是商店槽位 → 提示商店；否则照常显示该花色对应的事件
+        if (shopSuit >= 0 && (int)dominant == shopSuit)
         {
-            sb.Append($"打出 {SuitSymbol(dominant)} → 商店（保底）");
+            sb.Append($"最多 {SuitSymbol(dominant)} → 商店");
         }
         else
         {

@@ -658,11 +658,19 @@ namespace Roguelike.Data
         public static List<EncounterData> GetEncountersByPool(string pool)
             => cachedConfig?.encounters.FindAll(e => e.pool == pool) ?? new List<EncounterData>();
 
-        /// <summary>按池加权随机抽一个固定敌人组合（池里没有配置则返回 null）</summary>
-        public static EncounterData PickEncounterByPool(string pool)
+        /// <summary>按池加权随机抽一个固定敌人组合（池里没有配置则返回 null）。
+        /// excludeIds 非空时，只在「没出现过」的组合里抽；若都出现过了才允许重复。</summary>
+        public static EncounterData PickEncounterByPool(string pool, HashSet<int> excludeIds = null)
         {
             var list = GetEncountersByPool(pool);
             if (list.Count == 0) return null;
+
+            if (excludeIds != null && excludeIds.Count > 0)
+            {
+                var fresh = list.FindAll(e => !excludeIds.Contains(e.id));
+                if (fresh.Count > 0) list = fresh;   // 还有没出现过的，就只在这些里抽
+                // 否则：池里的都出现过了 → 用原列表（允许重复）
+            }
 
             int total = 0;
             foreach (var e in list) total += Mathf.Max(1, e.weight);

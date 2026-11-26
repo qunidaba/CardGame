@@ -84,6 +84,7 @@ namespace Roguelike
 
         // 进度
         public List<int> visitedEventIds = new List<int>();     // 已触发事件 ID（防重复）
+        public List<int> usedEncounterIds = new List<int>();    // 本局已用过的敌人组 ID（尽量不重复）
 
         /// <summary>当前事件阶段（多阶段事件用，从 1 起；进入事件时重置为 1）</summary>
         public int currentEventStage = 1;
@@ -165,7 +166,7 @@ namespace Roguelike
         public int fatePower = 0;                 // 命运之力（主命格主动技能充能）
         public bool heartDeathSaveUsed = false;   // 红桃 Lv2「每局一次免死」是否已用
         public bool phoenixUsed = false;          // 遗物「不死鸟」是否已用
-        public int battlesSinceShop = 0;          // 距上次商店经过的战斗数（4 场保底）
+        public int battlesSinceShop = 0;          // 连续「没出现商店」的战斗数（4 场保底）
 
         /// <summary>遗物触发计数（如「滋养手环」每局最多 5 次）</summary>
         public Dictionary<string, int> relicCounters = new Dictionary<string, int>();
@@ -682,9 +683,15 @@ namespace Roguelike
             for (int i = 0; i < hiddenCount && i < suits.Count; i++)
                 hiddenSuitIndices.Add(suits[i]);
 
-            // 商店位置：每场随机落在四个花色之一。
-            // 非保底时该位置正常参与隐藏（可能显示 ？？？），保底时在 UI 上强制揭晓为商店。
-            shopSuitIndex = rng.Next(4);
+            // 商店：每个花色各自 7% 概率成为商店，最多一个；连续 4 场「没出现商店」则保底强制出一个。
+            shopSuitIndex = -1;
+            {
+                var hit = new List<int>();
+                for (int i = 0; i < 4; i++)
+                    if (rng.NextDouble() < 0.07) hit.Add(i);
+                if (hit.Count > 0) shopSuitIndex = hit[rng.Next(hit.Count)];
+                else if (battlesSinceShop >= 4) shopSuitIndex = rng.Next(4);
+            }
         }
 
         private int PickEventForTheme(string theme, System.Random rng)

@@ -217,8 +217,8 @@ public static class Res
     private static string SandboxManifestDir()
         => Path.Combine(Application.dataPath, YooAssetConfiguration.GetYooFolderName(), PackageName, "ManifestFiles");
 
-    /// <summary>离线首启：读取内置版本，并把内置清单/哈希写入沙盒（供 LoadPackageManifest 读取）。失败返回 null。</summary>
-    private static string TryUseBuiltinOffline()
+    /// <summary>读取内置包版本号（没有内置包返回 null）。</summary>
+    private static string ReadBuiltinVersion()
     {
         try
         {
@@ -226,8 +226,18 @@ public static class Res
             string verFile = Path.Combine(pkg, YooAssetConfiguration.GetPackageVersionFileName(PackageName));
             if (!File.Exists(verFile)) return null;
             string ver = File.ReadAllText(verFile).Trim();
-            if (string.IsNullOrEmpty(ver)) return null;
+            return string.IsNullOrEmpty(ver) ? null : ver;
+        }
+        catch { return null; }
+    }
 
+    /// <summary>把内置的清单/哈希写入沙盒（供 LoadPackageManifest 读取该版本）。</summary>
+    private static void SeedBuiltinManifest(string ver)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(ver)) return;
+            string pkg = BuiltinPackageDir();
             string dest = SandboxManifestDir();
             Directory.CreateDirectory(dest);
             string hashName = YooAssetConfiguration.GetPackageHashFileName(PackageName, ver);
@@ -235,13 +245,20 @@ public static class Res
             string hsrc = Path.Combine(pkg, hashName), msrc = Path.Combine(pkg, manifestName);
             if (File.Exists(hsrc)) File.Copy(hsrc, Path.Combine(dest, hashName), true);
             if (File.Exists(msrc)) File.Copy(msrc, Path.Combine(dest, manifestName), true);
-            return ver;
         }
-        catch (System.Exception e)
-        {
-            Debug.LogWarning("[Res] 内置资源离线启动失败：" + e.Message);
-            return null;
-        }
+        catch (System.Exception e) { Debug.LogWarning("[Res] 写入内置清单失败：" + e.Message); }
+    }
+
+    /// <summary>版本比较：remote 是否比 local 新（local 为空视为需要更新）。</summary>
+    private static bool IsVersionNewer(string remote, string local)
+    {
+        remote = remote?.Trim();
+        local = local?.Trim();
+        if (string.IsNullOrEmpty(local)) return true;
+        if (string.IsNullOrEmpty(remote)) return false;
+        if (System.Version.TryParse(remote, out var rv) && System.Version.TryParse(local, out var lv))
+            return rv > lv;
+        return string.CompareOrdinal(remote, local) > 0;
     }
 
     /// <summary>版本 → 清单 → 下载 → 清理（可重复调用：初始化失败后重试会走这里）。</summary>
@@ -264,7 +281,8 @@ public static class Res
             // 首次运行：请求不到远端版本时，尝试用内置资源离线启动
             if (FirstRun)
             {
-                string builtinVer = TryUseBuiltinOffline();
+                string builtinVer = ReadBuiltinVersion();
+                if (!string.IsNullOrEmpty(builtinVer)) SeedBuiltinManifest(builtinVer);
                 if (!string.IsNullOrEmpty(builtinVer))
                 {
                     RemoteVersion = builtinVer;
@@ -291,25 +309,41 @@ public static class Res
         else
         {
             RemoteVersion = versionOp.PackageVersion;
-            bool updateAvailable = !FirstRun && InstalledVersion != RemoteVersion;
 
-            // 后续更新：提示玩家，是否更新由玩家决定（首次不询问，强制下载最新）
-            bool accepted = true;
-            if (updateAvailable)
+            // 内置版本也作为本地基线：取「已安装 / 内置」中较新的那个
+            string builtinVer = ReadBuiltinVersion();
+            bool useBuiltinAsLocal = !string.IsNullOrEmpty(builtinVer) &&
+                (string.IsNullOrEmpty(InstalledVersion) || IsVersionNewer(builtinVer, InstalledVersion));
+            if (useBuiltinAsLocal) SeedBuiltinManifest(builtinVer);
+            string localVersion = useBuiltinAsLocal ? builtinVer : InstalledVersion;
+
+            bool remoteNewer = IsVersionNewer(RemoteVersion, localVersion);
+
+            if (!string.IsNullOrEmpty(localVersion) && !remoteNewer)
             {
-                UpdateAccepted = false;
-                if (AskUpdate != null)
-                {
-                    yield return AskUpdate(RemoteVersion);
-                    accepted = UpdateAccepted;
-                }
-                Debug.Log($"[Res] 发现新版本 {RemoteVersion}（当前 {InstalledVersion}）：玩家{(accepted ? "选择更新" : "跳过")}");
+                // 远端不比本地新：直接用本地（内置/已装），不提示、不降级
+                LoadedVersion = localVersion;
+                skipDownload = true;
+                Debug.Log($"[Res] 远端版本 {RemoteVersion} 不高于本地 {localVersion}，直接用本地，不更新");
             }
-
-            // 是否加载/采用新版本：首次强制；无更新用最新；有更新则看玩家是否同意，拒绝则回退到已安装版本
-            bool useNewVersion = FirstRun || !updateAvailable || accepted;
-            LoadedVersion = useNewVersion ? RemoteVersion : InstalledVersion;
-            skipDownload = !useNewVersion;   // 玩家选择跳过 → 不下载
+            else
+            {
+                // 远端更新（或本地没有版本）：采用远端；非首次且已有已装版本时询问玩家
+                bool ask = !FirstRun && !string.IsNullOrEmpty(InstalledVersion);
+                bool accepted = true;
+                if (ask)
+                {
+                    UpdateAccepted = false;
+                    if (AskUpdate != null)
+                    {
+                        yield return AskUpdate(RemoteVersion);
+                        accepted = UpdateAccepted;
+                    }
+                    Debug.Log($"[Res] 发现新版本 {RemoteVersion}（当前 {InstalledVersion}）：玩家{(accepted ? "选择更新" : "跳过")}");
+                }
+                LoadedVersion = accepted ? RemoteVersion : localVersion;
+                skipDownload = !accepted;
+            }
         }
 
         Phase = "更新资源清单";

@@ -39,3 +39,11 @@ desktop.ini
 /HybridCLRData/
 *.rar
 *.zip
+
+# ===== 热更/内置包构建产物（可由 ② 与 YooAsset 构建再生成，不入库）=====
+/Assets/StreamingAssets/*.dll.bytes
+/Assets/StreamingAssets/*.dll.bytes.meta
+/Assets/StreamingAssets/hotfix_stamp.txt
+/Assets/StreamingAssets/hotfix_stamp.txt.meta
+/Assets/StreamingAssets/yoo/
+/Assets/StreamingAssets/yoo.meta

@@ -85,6 +85,15 @@ public static class DifficultyCheck
             pending.AbortBattle();
             while(ending.MoveNext()) {}
             Require(!winEvent,"Aborted battle must not produce delayed victory");
+            // 没有奖励系统也应完成最终 Boss 结算，证明没有进入奖励生成分支。
+            var finalRun=new RunData {difficulty=0,actId=1,isBossBattle=true};
+            Field(director,"<RunData>k__BackingField",finalRun);
+            Field(director,"<InRun>k__BackingField",true);
+            Field(director,"rewardSystem",null);
+            int beforeFinal=RunHistory.Count;
+            typeof(RunDirector).GetMethod("HandleBattleOver",Private).Invoke(director,new object[]{true});
+            Require(!director.InRun && finalRun.battlesWon==1 && RunHistory.Count==beforeFinal+1,
+                "Final boss must bypass rewards and record victory");
             Render();
             Debug.Log("DIFFICULTY_PASS: rule regressions, cheat win/history/unlock/idempotence, aborted victory cancellation, arrow boundaries/locked selection, horizontal button labels and UI rendering verified.");
             EditorApplication.Exit(0);

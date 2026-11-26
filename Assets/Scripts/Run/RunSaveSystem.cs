@@ -545,6 +545,7 @@ namespace Roguelike
                 ["hiddenSuitIndices"] = r.hiddenSuitIndices ?? new List<int>(),
                 ["nextBattleSealedSuits"] = r.nextBattleSealedSuits ?? new List<int>(),
                 ["visitedEventIds"] = r.visitedEventIds ?? new List<int>(),
+                ["usedEncounterIds"] = r.usedEncounterIds ?? new List<int>(),
                 ["unlockedContent"] = r.unlockedContent ?? new List<string>(),
                 ["relicIds"] = new List<int>(r.RelicIds),
                 ["potionIds"] = new List<int>(r.PotionIds),
@@ -625,6 +626,7 @@ namespace Roguelike
             r.hiddenSuitIndices = GetIntList(d, "hiddenSuitIndices");
             r.nextBattleSealedSuits = GetIntList(d, "nextBattleSealedSuits");
             r.visitedEventIds = GetIntList(d, "visitedEventIds");
+            r.usedEncounterIds = GetIntList(d, "usedEncounterIds");
             r.unlockedContent = GetStrList(d, "unlockedContent");
             r.battleLog = GetStrList(d, "battleLog");
 

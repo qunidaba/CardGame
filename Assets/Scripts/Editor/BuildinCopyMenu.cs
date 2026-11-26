@@ -1,58 +1,37 @@
 #if UNITY_EDITOR
 using System.IO;
-using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
 /// <summary>
-/// 内置包工具：把最近一次 YooAsset 构建产物（Bundles/&lt;平台&gt;/GameRes/&lt;版本&gt;）
-/// 拷贝到 StreamingAssets 下的内置目录（YooAsset 默认 &lt;StreamingAssets&gt;/&lt;YooFolderName&gt;/GameRes）。
-/// 供 Offline 或 Host+内置 使用。
+/// 内置包检查工具（只读，不做任何拷贝/删除）。
+/// 说明：YooAsset 构建时（BundledFileRoot = StreamingAssets 根）会**自动**把完整的
+/// 内置包写入 &lt;StreamingAssets&gt;/&lt;YooFolderName&gt;/GameRes（含 BuiltinCatalog.bytes），
+/// 所以不需要手动拷贝；手动拷贝反而可能造成缺文件。
 /// </summary>
 public static class BuildinCopyMenu
 {
     private const string PackageName = "GameRes";
+    private const string YooFolder = "yoo";   // 与 YooAsset 默认 YooFolderName 一致
 
-    [MenuItem("Tools/内置包：把最新构建拷入 StreamingAssets(Builtin)")]
-    public static void CopyLatest()
+    [MenuItem("Tools/检查内置包（StreamingAssets）")]
+    public static void Verify()
     {
-        string projectRoot = Path.GetDirectoryName(Application.dataPath);
-        string platform = EditorUserBuildSettings.activeBuildTarget.ToString();
-        string srcRoot = Path.Combine(projectRoot, "Bundles", platform, PackageName);
-        if (!Directory.Exists(srcRoot))
+        string pkg = Path.Combine(Application.dataPath, "StreamingAssets", YooFolder, PackageName);
+        if (!Directory.Exists(pkg))
         {
-            Debug.LogError("[内置包] 找不到构建输出目录：" + srcRoot + "（先在 YooAsset 里构建）");
+            Debug.LogError("[内置包] 不存在：" + pkg + "\n请在 YooAsset Bundle Builder 里 Build 一次（会自动写入内置包）。");
             return;
         }
 
-        string versionFile = PackageName + ".version";
-        var dirs = Directory.GetDirectories(srcRoot)
-            .Where(d => File.Exists(Path.Combine(d, versionFile)))
-            .OrderByDescending(d => Directory.GetLastWriteTime(d))
-            .ToList();
-        if (dirs.Count == 0)
-        {
-            Debug.LogError("[内置包] 没找到含 " + versionFile + " 的版本目录：" + srcRoot);
-            return;
-        }
+        string catalog = Path.Combine(pkg, "BuiltinCatalog.bytes");
+        string version = Path.Combine(pkg, PackageName + ".version");
+        bool ok = File.Exists(catalog) && File.Exists(version);
 
-        string src = dirs[0];
-        string yooFolder = YooAsset.YooAssetConfiguration.GetYooFolderName();
-        string builtinPkg = Path.Combine(Application.dataPath, "StreamingAssets", yooFolder, PackageName);
-
-        if (Directory.Exists(builtinPkg)) Directory.Delete(builtinPkg, true);
-        Directory.CreateDirectory(builtinPkg);
-        int copied = 0;
-        foreach (var f in Directory.GetFiles(src))
-        {
-            string ext = Path.GetExtension(f).ToLowerInvariant();
-            if (ext != ".bundle" && ext != ".version" && ext != ".hash" && ext != ".bytes") continue;
-            File.Copy(f, Path.Combine(builtinPkg, Path.GetFileName(f)), true);
-            copied++;
-        }
-
-        AssetDatabase.Refresh();
-        Debug.Log($"[内置包] 已拷贝版本「{Path.GetFileName(src)}」共 {copied} 个文件 → {builtinPkg}");
+        if (ok)
+            Debug.Log($"[内置包] OK：{pkg}\n（含 BuiltinCatalog.bytes / {PackageName}.version）");
+        else
+            Debug.LogError($"[内置包] 关键文件缺失（BuiltinCatalog.bytes / {PackageName}.version）：{pkg}\n请在 YooAsset 里重新 Build 一次。");
     }
 }
 #endif

@@ -431,6 +431,9 @@ namespace Roguelike
 
             // 每场战斗重新随机「花色 → 事件」映射与隐藏花色（预览为本场命运）
             RunData.GenerateSuitEventMap(RunData.seed + battleCount * 131);
+            // 商店计数：本场出现商店槽 → 清零；没出现 → +1（保底按"出现"算）
+            if (RunData.shopSuitIndex >= 0) RunData.battlesSinceShop = 0;
+            else RunData.battlesSinceShop++;
             Debug.Log($"[RunDirector] 花色命运映射(第{battleCount}战): ♠={RunData.spadeEventId} ♥={RunData.heartEventId} ♣={RunData.clubEventId} ♦={RunData.diamondEventId}");
 
             GetActBattleConfig(out int totalBattles, out string commonPool, out string elitePool, out float[] eliteChances);
@@ -559,12 +562,15 @@ namespace Roguelike
         /// </summary>
         private List<EnemyData> BuildEncounter(string enemyPool, bool isElite)
         {
-            var picked = Roguelike.Data.ConfigLoader.PickEncounterByPool(enemyPool);
+            HashSet<int> exclude = RunData != null ? new HashSet<int>(RunData.usedEncounterIds) : null;
+            var picked = Roguelike.Data.ConfigLoader.PickEncounterByPool(enemyPool, exclude);
             if (picked != null)
             {
                 var resolved = Roguelike.Data.ConfigLoader.ResolveEncounter(picked);
                 if (resolved.Count > 0)
                 {
+                    if (RunData != null && !RunData.usedEncounterIds.Contains(picked.id))
+                        RunData.usedEncounterIds.Add(picked.id);
                     Debug.Log($"[RunDirector] 遭遇「{picked.name}」: {string.Join("、", resolved.ConvertAll(e => e.name))}");
                     return resolved;
                 }
@@ -704,6 +710,14 @@ namespace Roguelike
                 // 战斗轨迹：命运花色
                 var dominantWin = BattleManager != null ? BattleManager.GetDominantSuit() : Suit.Spade;
                 RunData.LogBattle($"胜利 · 命运花色：{DestinyInfo.SuitName(dominantWin)}");
+
+                // 最后一章的 Boss 已击败：本局结束，不再生成或展示战斗奖励。
+                if (RunData.isBossBattle && ConfigLoader.GetAct(RunData.actId + 1) == null)
+                {
+                    currentCombatReward = null;
+                    ShowVictory();
+                    return;
+                }
 
                 // 生成战斗奖励（金币 = 本场每个敌人各滚一次之和；isBoss 取本场敌人里是否有 boss）
                 var isElite = BattleManager != null && BattleManager.IsElite;
@@ -1180,26 +1194,20 @@ namespace Roguelike
             // 主导花色：商店与事件都按它决定
             var suit = BattleManager.GetDominantSuit();
 
-            // 商店只出现在 RunData.shopSuitIndex 对应的花色槽位：
-            // - 保底（连续 4 场没进商店）：该槽位在「命运一览」里揭晓为「商店（保底）」，打出该花色必进
-            // - 非保底：打出该花色时 10% 概率进商店
-            bool guaranteed = RunData.battlesSinceShop >= 4;
-            bool isShopSuit = (int)suit == RunData.shopSuitIndex;
+            // 商店在「战斗开始时」就已决定落在某个花色槽（每个花色 7%，最多一个；4 场保底）。
+            // 战斗结束若命运花色命中该槽 → 进商店；否则进该花色对应事件。
+            bool isShopSuit = RunData.shopSuitIndex >= 0 && (int)suit == RunData.shopSuitIndex;
 
-            if (allowShop && isShopSuit && (guaranteed || UnityEngine.Random.value < 0.1f))
+            if (allowShop && isShopSuit)
             {
                 if (OpenShop(EnterNextBattle))
                 {
-                    RunData.battlesSinceShop = 0;
                     RunSaveSystem.SaveShop(RunData, currentShopInv);   // 重置保底计数后再存一次
-                    Debug.Log(guaranteed
-                        ? $"[RunDirector] 保底商店已开启（花色槽 {suit}）"
-                        : $"[RunDirector] 命运事件刷出商店（花色槽 {suit}）");
+                    Debug.Log($"[RunDirector] 商店已开启（花色槽 {suit}）");
                     return;
                 }
                 // 商店开启失败则继续本场命运事件
             }
-            RunData.battlesSinceShop++;
 
             int eventId = RunData.GetSuitEventId(suit);
             var ev = Roguelike.Data.ConfigLoader.GetEvent(eventId);

@@ -94,6 +94,7 @@ public class ShopPanel : BasePanel
                     {
                         if (shopSystem.BuyEnchant(entry, runData, true, rank, suit, out _, out _))
                         {
+                            ShowEnchantResult(entry.enchantmentId, rank, suit);
                             Refresh();
                             onChangedCb?.Invoke();
                         }
@@ -117,23 +118,21 @@ public class ShopPanel : BasePanel
 
     }
 
-    /// <summary>随机牌附魔结果：用事件结算面板展示「哪张牌获得了什么附魔」</summary>
+    /// <summary>随机和指定附魔都使用商店专属购买结果面板。</summary>
     private void ShowEnchantResult(int enchantmentId, int rank, Suit suit)
     {
         if (UIManager.Instance == null) return;
 
-        var outcome = new EventOutcome();
-        outcome.enchantments.Add(new GrantedEnchantment
-        {
-            cardKey = RunData.GetCardKey(rank, suit),
-            cardDisplayName = $"{RankLabel(rank)}{SuitSymbol(suit)}",
-            enchantmentId = enchantmentId
-        });
-
-        UIManager.Instance.ShowPanel<EventResultPanel>()?.ShowOutcome(outcome, null);
+        UIManager.Instance.ShowPanel<ShopEnchantmentResultPanel>()?.ShowResult(enchantmentId, rank, suit);
     }
 
     // ===== 行构建 =====
+
+    private void OnDisable()
+    {
+        // 离开商店或切换流程时，不留下购买凭证遮罩。
+        if (UIManager.Instance != null) UIManager.Instance.Hide<ShopEnchantmentResultPanel>();
+    }
 
     // ===== 横向物品栏（遗物 / 药水）=====
 

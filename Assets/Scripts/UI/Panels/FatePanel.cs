@@ -25,17 +25,16 @@ public class FatePanel : BasePanel
 
         Suit[] order = { Suit.Spade, Suit.Heart, Suit.Club, Suit.Diamond };
 
-        // 保底商店：连续 4 场未刷商店时，本场必出商店（只在指定花色槽显示）
-        bool guaranteedShop = runData != null && runData.battlesSinceShop >= 4;
+        // 商店在战斗开始时已决定（每花色 7%，最多一个；连续 4 场保底）
         int shopSuit = runData != null ? runData.shopSuitIndex : -1;
         // 事件效果：本场命运一览不隐藏
         bool revealAll = runData != null && runData.nextBattleRevealAll;
 
         foreach (var suit in order)
         {
-            if (guaranteedShop && (int)suit == shopSuit)
+            if (shopSuit >= 0 && (int)suit == shopSuit)
             {
-                CreateRow(suit, "商店（保底）", false, true);
+                CreateRow(suit, "商店", false, true);
                 continue;
             }
 
