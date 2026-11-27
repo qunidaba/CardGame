@@ -349,7 +349,7 @@
         {
             "id": 32,
             "name": "吸血",
-            "description": "打出时：回复本次造成伤害的 50%",
+            "description": "打出时：回复本次造成伤害的 50%（上限15）",
             "trigger": "OnHandType",
             "effects": [
                 {

@@ -155,7 +155,7 @@ namespace Roguelike
 
                     case HandEffectTable.EffectType.HealPercentOfDamage:
                         if (lastDamageDealt > 0)
-                            ctx.Player.Heal(Mathf.RoundToInt(lastDamageDealt * effect.value / 100f));
+                            ctx.Player.Heal(Mathf.Min(15, Mathf.RoundToInt(lastDamageDealt * effect.value / 100f)));
                         break;
                 }
             }

@@ -99,7 +99,7 @@ namespace Roguelike
             Reg(StatusEffectType.DefenseUp, "坚壁", "壁", desc: (a, s, o) => "本回合获得防御翻倍");
 
             // 附魔遗留增益
-            Reg(StatusEffectType.TurnDamageBonus, "顺风耳", "顺", desc: (a, s, o) => $"本回合每次出牌额外造成 {a} 点伤害（回合结束移除）");
+            Reg(StatusEffectType.TurnDamageBonus, "顺风耳", "顺", desc: (a, s, o) => $"本回合每次出牌伤害 +{a}（回合结束移除）");
             Reg(StatusEffectType.NextTurnDraw, "同花之魂", "魂", desc: (a, s, o) => $"下回合开始时额外抽 {a} 张牌");
             Reg(StatusEffectType.SuitDamageBonus, name: "同花顺之巅", shortLabel: "花",
                 nameFunc: (suit, useSuit) => useSuit ? "同花顺之巅 " + SuitSymbol(suit) : "同花顺之巅",

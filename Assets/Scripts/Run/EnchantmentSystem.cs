@@ -768,7 +768,8 @@ namespace Roguelike
                         var playerUnit = battleManager?.GetPlayer();
                         if (playerUnit != null && battleManager != null)
                         {
-                            var suit = battleManager.GetDominantSuit();
+                            // 用「打出前」的命运花色（不能用统计本手之后的结果）
+                            var suit = battleManager.DominantSuitBeforePlay;
                             playerUnit.AddStatus(SuitToBuffStatus(suit), GetIntValue(eff.value), eff.duration);
                         }
                         break;

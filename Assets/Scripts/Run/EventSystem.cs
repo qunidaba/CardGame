@@ -845,6 +845,31 @@ namespace Roguelike
                     }
                     break;
                 }
+                case "CurseAndEnchantCards":
+                {
+                    int curseId = GetInt(result.value);
+                    if (curseId <= 0 || ConfigLoader.GetEnchantment(curseId) == null)
+                        curseId = EnchantCurseId;
+
+                    int count = result.count > 0 ? result.count : 1;
+                    var picks = ShuffledAllCards();
+                    int n = Mathf.Min(count, picks.Count);
+                    string rarity = string.IsNullOrEmpty(result.rarity) ? "Epic" : result.rarity;
+                    for (int i = 0; i < n; i++)
+                    {
+                        // 同一张牌：先上诅咒，再给该稀有度附魔
+                        runData.AddEnchantment(picks[i].rank, picks[i].suit, curseId);
+                        outcome.enchantments.Add(MakeGranted(picks[i].rank, picks[i].suit, curseId));
+
+                        int enchId = PickEnchantmentByRarity(rarity);
+                        if (enchId > 0)
+                        {
+                            runData.AddEnchantment(picks[i].rank, picks[i].suit, enchId);
+                            outcome.enchantments.Add(MakeGranted(picks[i].rank, picks[i].suit, enchId));
+                        }
+                    }
+                    break;
+                }
                 case "EnchantRandomCardWith":
                 {
                     int enchId = GetInt(result.value);

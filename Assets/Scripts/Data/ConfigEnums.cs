@@ -177,6 +177,7 @@ namespace Roguelike.Data
         GiveDestinyCard,
         EnchantSuitRandom,
         CurseCardRandom,
+        CurseAndEnchantCards,
         RerollAllEnchantments,
         CopyEnchantsBetweenCards,
         SacrificeEnchantsByRarity,

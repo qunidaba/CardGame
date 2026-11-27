@@ -230,6 +230,8 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
     /// 玩家是否可以操作（回合开始效果全部执行完，进入等待输入阶段）
     /// </summary>
     public bool CanPlayerAct { get; private set; }
+    /// <summary>本次出牌「打出前」的命运花色（四色印记等要用打出前的）</summary>
+    public Suit DominantSuitBeforePlay { get; private set; } = Suit.Spade;
 
     // 当前打出的牌型结果（用于 OnHandType 触发时传给遗物处理器）
     private HandTypeResult currentHandTypeResult;
@@ -405,11 +407,7 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         int turnBonus = player.GetStatusAmount(StatusEffectType.TurnDamageBonus);
         if (turnBonus > 0) HandEffectUtil.AddDamageToEffects(effects, turnBonus);
 
-        // 同花顺之巅：本场该花色每张牌的额外伤害
-        int suitBonus = 0;
-        foreach (var card in selected)
-            suitBonus += player.GetStatusAmount(StatusEffectType.SuitDamageBonus, card.suit);
-        if (suitBonus > 0) HandEffectUtil.AddDamageToEffects(effects, suitBonus);
+        // 同花顺之巅：改为「每张该花色牌额外打一次」的独立命中（在结算/预览里逐个造成）
 
         // 遗物「花色调和」：主命格花色每张牌额外 +N 伤害
         if (relicSystem != null && runData != null && runData.HasMainDestiny)
@@ -568,6 +566,14 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         var effects = HandEffectTable.GetEffects(result);
         ApplyPlayBonuses(effects, selected, result, playsThisTurn + 1, consumeRage: false);
         enchantmentSystem?.ApplyPreviewModifiers(selected, result, effects);
+
+        // 预览防御按玩家当前状态（坚壁翻倍 / 敏捷）显示实际获得值
+        var def = effects.Find(e => e.effectType == HandEffectTable.EffectType.Defense);
+        if (def != null && def.value > 0)
+        {
+            int shown = player.StatusEffects.OnGainDefense(def.value);
+            if (shown != def.value) { def.value = shown; def.description = $"获得 {shown} 点防御"; }
+        }
         return effects;
     }
 
@@ -601,6 +607,13 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
                 if (c.EffectiveSuit == Suit.Spade) spades++;
             for (int i = 0; i < spades; i++)
                 total += target.StatusEffects.PreviewTakeDamage(player.DealDamage(1));
+        }
+
+        // 同花顺之巅：每张该花色牌额外一次命中
+        foreach (var c in selected)
+        {
+            int per = player.GetStatusAmount(StatusEffectType.SuitDamageBonus, c.suit);
+            if (per > 0) total += target.StatusEffects.PreviewTakeDamage(player.DealDamage(per));
         }
 
         return total;
@@ -1307,6 +1320,7 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         EnemyAbilities.ApplyWeaknessOnPlay(result.type);
 
         // 花色命运：统计本场打出的花色
+        DominantSuitBeforePlay = Suits.Dominant();   // 记录「打出前」的命运花色
         CountPlayedSuits(selected);
 
         // 茧缚：打出被标记花色的牌 → 失去生命（无视防御）
@@ -1418,6 +1432,18 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
 
         // 应用基础牌型效果（伤害/防御/抽牌/治疗，包含遗物额外伤害）
         relicProcessor.ApplyHandTypeEffects(effects, ctx);
+
+        // 同花顺之巅：本场该花色每张牌额外造成一次伤害（每次独立命中，吃力量）
+        foreach (var card in selected)
+        {
+            int per = player.GetStatusAmount(StatusEffectType.SuitDamageBonus, card.suit);
+            if (per > 0)
+            {
+                var suitTarget = GetEnemy();
+                if (suitTarget != null && !suitTarget.IsDead)
+                    suitTarget.TakeDamage(player.DealDamage(per), player);
+            }
+        }
 
         // 遗物「跳动的心脏」：红桃回 1 血；黑桃失去 1 血并额外造成 1 次 1 点伤害
         if (relicSystem != null && relicSystem.GetFlatBonus("BeatingHeart", 0) > 0)

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace Roguelike
 {
@@ -25,22 +26,22 @@ namespace Roguelike
         /// <summary>本场战斗打出的最多花色；平局时以最后打出的花色优先</summary>
         public Suit Dominant()
         {
-            int max = -1;
+            int max = 0;
             Suit best = lastPlayed;
             foreach (Suit s in Enum.GetValues(typeof(Suit)))
             {
                 int c = GetCount(s);
                 if (c > max) { max = c; best = s; }
             }
-            if (max > 0 && GetCount(lastPlayed) == max)
-                best = lastPlayed;
+            if (max <= 0) return lastPlayed;                 // 还没出牌：用本场初始（随机）花色
+            if (GetCount(lastPlayed) == max) best = lastPlayed;
             return best;
         }
 
         public void Reset()
         {
             tally.Clear();
-            lastPlayed = Suit.Spade;
+            lastPlayed = (Suit)UnityEngine.Random.Range(0, 4);   // 每场随机初始命运花色
         }
 
         /// <summary>直接给某花色计数加成（事件「下场开局花色计数 +N」用）</summary>

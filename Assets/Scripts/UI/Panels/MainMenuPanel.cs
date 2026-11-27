@@ -102,9 +102,9 @@ public class MainMenuPanel : BasePanel
         CreateButton(container.transform, "设置", new Vector2(400, 74), OnOpenSettings, font, false);
         CreateButton(container.transform, "退出游戏", new Vector2(400, 74), OnQuit, font, false);
 
-        // 版本号
-        var ver = CreateText(transform, "Version", font, 18, TextAlignmentOptions.BottomRight, new Vector2(400, 30));
-        ver.text = "v0.5 prototype";
+        // 版本号（右下角：客户端版本 + 当前资源版本）
+        var ver = CreateText(transform, "Version", font, 18, TextAlignmentOptions.BottomRight, new Vector2(700, 30));
+        ver.text = BuildVersionLabel();
         ver.color = new Color(0.45f, 0.45f, 0.5f);
         Anchor(ver.rectTransform, new Vector2(1f, 0f), new Vector2(1f, 0f), new Vector2(-20, 15));
 
@@ -119,6 +119,12 @@ public class MainMenuPanel : BasePanel
     private void OnOpenHistory()
     {
         if (UIManager.Instance != null) UIManager.Instance.ShowPanel<RunHistoryPanel>();
+    }
+
+    private static string BuildVersionLabel()
+    {
+        string res = Res.LoadedVersion;
+        return string.IsNullOrEmpty(res) ? "-" : res;
     }
 
     private void OnStartTutorial()

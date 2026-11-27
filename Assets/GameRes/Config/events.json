@@ -2213,23 +2213,8 @@
                     "condition": null,
                     "results": [
                         {
-                            "type": "CurseCardRandom",
+                            "type": "CurseAndEnchantCards",
                             "value": 69,
-                            "count": 2,
-                            "rarity": null,
-                            "suit": null,
-                            "enemyId": 0,
-                            "require": null,
-                            "status": null,
-                            "preview": false,
-                            "weight": 1,
-                            "outcomes": null,
-                            "win": null,
-                            "lose": null
-                        },
-                        {
-                            "type": "EnchantRandomCard",
-                            "value": null,
                             "count": 2,
                             "rarity": "Epic",
                             "suit": null,
