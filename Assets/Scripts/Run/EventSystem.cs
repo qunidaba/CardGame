@@ -1381,61 +1381,31 @@ namespace Roguelike
             }
         }
 
-        /// <summary>按稀有度筛选权重随机一个附魔 id（支持 Any / RareOrAbove；0 = 没有可用的）</summary>
+        /// <summary>按稀有度筛选随机一个附魔 id（先定档 55/35/10，再档内按 weight；支持 Any / RareOrAbove；0 = 没有可用的）</summary>
         private static int PickEnchantmentByRarity(string rarityFilter)
         {
             var pool = ConfigLoader.Config.enchantments.FindAll(e => e.weight > 0 && RarityUtil.Matches(e.rarity, rarityFilter));
             if (pool.Count == 0) pool = ConfigLoader.Config.enchantments.FindAll(e => e.weight > 0);
-            if (pool.Count == 0) return 0;
-
-            int total = 0;
-            foreach (var e in pool) total += e.weight;
-            int roll = UnityEngine.Random.Range(0, total);
-            int cum = 0;
-            foreach (var e in pool)
-            {
-                cum += e.weight;
-                if (roll < cum) return e.id;
-            }
-            return pool[0].id;
+            var picked = RewardSystem.PickEnchantmentByRarityTier(pool);
+            return picked != null ? picked.id : 0;
         }
 
-        /// <summary>从给定附魔池按 weight 加权随机一个 id（0 = 空池）</summary>
+        /// <summary>从给定附魔池抽取（同样先定档再档内按 weight；0 = 空池）</summary>
         private static int PickWeightedEnchantment(List<EnchantmentData> pool)
         {
-            if (pool == null || pool.Count == 0) return 0;
-
-            int total = 0;
-            foreach (var e in pool) total += Mathf.Max(1, e.weight);
-            int roll = UnityEngine.Random.Range(0, total);
-            int cum = 0;
-            foreach (var e in pool)
-            {
-                cum += Mathf.Max(1, e.weight);
-                if (roll < cum) return e.id;
-            }
-            return pool[0].id;
+            var picked = RewardSystem.PickEnchantmentByRarityTier(pool);
+            return picked != null ? picked.id : 0;
         }
 
-        /// <summary>按稀有度筛选权重随机一个附魔 id（排除某个 id；用于「附魔重构」）</summary>
+        /// <summary>按稀有度筛选随机一个附魔 id（排除某个 id；用于「附魔重构」）</summary>
         private static int PickEnchantmentByRarityExcluding(string rarityFilter, int excludeId)
         {
             var pool = ConfigLoader.Config.enchantments.FindAll(e =>
                 e.weight > 0 && e.id != excludeId && RarityUtil.Matches(e.rarity, rarityFilter));
             if (pool.Count == 0)
                 pool = ConfigLoader.Config.enchantments.FindAll(e => e.weight > 0 && e.id != excludeId);
-            if (pool.Count == 0) return 0;
-
-            int total = 0;
-            foreach (var e in pool) total += e.weight;
-            int roll = UnityEngine.Random.Range(0, total);
-            int cum = 0;
-            foreach (var e in pool)
-            {
-                cum += e.weight;
-                if (roll < cum) return e.id;
-            }
-            return pool[0].id;
+            var picked = RewardSystem.PickEnchantmentByRarityTier(pool);
+            return picked != null ? picked.id : 0;
         }
 
         private static GrantedEnchantment MakeGranted(int rank, Suit suit, int enchantmentId)

@@ -695,7 +695,7 @@
         {
             "id": 63,
             "name": "回手",
-            "description": "打出后：此牌回到手牌",
+            "description": "打出后：此牌回到手牌（每张牌每回合最多一次）",
             "trigger": "Passive",
             "effects": [
                 {

@@ -1030,7 +1030,7 @@
                     "actions": [
                         {
                             "type": "Attack",
-                            "value": 8,
+                            "value": 14,
                             "multiHit": false,
                             "hitCount": 1,
                             "description": null,
@@ -1067,7 +1067,7 @@
                     "actions": [
                         {
                             "type": "Defense",
-                            "value": 15,
+                            "value": 32,
                             "multiHit": false,
                             "hitCount": 1,
                             "description": null,
@@ -1154,7 +1154,7 @@
                         },
                         {
                             "type": "Sunder",
-                            "value": 6,
+                            "value": 10,
                             "multiHit": false,
                             "hitCount": 1,
                             "description": null,
@@ -1180,7 +1180,7 @@
                 },
                 {
                     "type": "Swallow",
-                    "value": 2,
+                    "value": 3,
                     "multiHit": false,
                     "hitCount": 1,
                     "description": null,
@@ -1203,7 +1203,7 @@
                     "actions": [
                         {
                             "type": "Attack",
-                            "value": 12,
+                            "value": 16,
                             "multiHit": false,
                             "hitCount": 1,
                             "description": null,
@@ -1267,7 +1267,7 @@
             "intents": [
                 {
                     "type": "MultiAttack",
-                    "value": 2,
+                    "value": 3,
                     "multiHit": false,
                     "hitCount": 3,
                     "description": null,
@@ -1290,7 +1290,7 @@
                     "actions": [
                         {
                             "type": "Defense",
-                            "value": 15,
+                            "value": 25,
                             "multiHit": false,
                             "hitCount": 1,
                             "description": null,
@@ -1354,7 +1354,7 @@
             "intents": [
                 {
                     "type": "Burrow",
-                    "value": 5,
+                    "value": 7,
                     "multiHit": false,
                     "hitCount": 1,
                     "description": null,
@@ -1377,7 +1377,7 @@
                     "actions": [
                         {
                             "type": "Attack",
-                            "value": 8,
+                            "value": 20,
                             "multiHit": false,
                             "hitCount": 1,
                             "description": null,
@@ -1414,7 +1414,7 @@
                     "actions": [
                         {
                             "type": "MultiAttack",
-                            "value": 4,
+                            "value": 6,
                             "multiHit": false,
                             "hitCount": 2,
                             "description": null,
@@ -1489,7 +1489,7 @@
                     "actions": [
                         {
                             "type": "Attack",
-                            "value": 13,
+                            "value": 17,
                             "multiHit": false,
                             "hitCount": 1,
                             "description": null,
@@ -1526,7 +1526,7 @@
                     "actions": [
                         {
                             "type": "Defense",
-                            "value": 23,
+                            "value": 40,
                             "multiHit": false,
                             "hitCount": 1,
                             "description": null,
@@ -1552,7 +1552,7 @@
                 },
                 {
                     "type": "HandSizeAttack",
-                    "value": 5,
+                    "value": 7,
                     "multiHit": false,
                     "hitCount": 2,
                     "description": null,
@@ -1625,7 +1625,7 @@
                     "actions": [
                         {
                             "type": "Attack",
-                            "value": 12,
+                            "value": 17,
                             "multiHit": false,
                             "hitCount": 1,
                             "description": null,
@@ -1714,7 +1714,7 @@
                     "actions": [
                         {
                             "type": "Attack",
-                            "value": 12,
+                            "value": 20,
                             "multiHit": false,
                             "hitCount": 1,
                             "description": null,
@@ -1740,7 +1740,7 @@
                 },
                 {
                     "type": "MultiAttack",
-                    "value": 2,
+                    "value": 4,
                     "multiHit": false,
                     "hitCount": 3,
                     "description": null,
@@ -1850,7 +1850,7 @@
                     "actions": [
                         {
                             "type": "Attack",
-                            "value": 12,
+                            "value": 16,
                             "multiHit": false,
                             "hitCount": 1,
                             "description": null,
@@ -1876,23 +1876,11 @@
                 },
                 {
                     "type": "MultiAttack",
-                    "value": 6,
+                    "value": 3,
                     "multiHit": false,
                     "hitCount": 4,
                     "description": null,
                     "weight": 25,
-                    "status": null,
-                    "duration": -1,
-                    "battleStart": false,
-                    "actions": null
-                },
-                {
-                    "type": "Defense",
-                    "value": 20,
-                    "multiHit": false,
-                    "hitCount": 1,
-                    "description": null,
-                    "weight": 15,
                     "status": null,
                     "duration": -1,
                     "battleStart": false,
@@ -1923,7 +1911,7 @@
                         },
                         {
                             "type": "MultiAttack",
-                            "value": 9,
+                            "value": 7,
                             "multiHit": false,
                             "hitCount": 3,
                             "description": null,
@@ -1959,7 +1947,7 @@
 
 ],
             "passive": "Pollute",
-            "polluteCount": 10
+            "polluteCount": 7
         }
     ]
 }

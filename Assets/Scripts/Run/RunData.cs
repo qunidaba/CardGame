@@ -307,7 +307,7 @@ namespace Roguelike
         /// <summary>
         /// 给某张牌添加附魔
         /// </summary>
-        public void AddEnchantment(int rank, Suit suit, int enchantmentId, bool allowBonus = true)
+        public void AddEnchantment(int rank, Suit suit, int enchantmentId, bool allowBonus = false)
         {
             CodexData.DiscoverEnchantment(enchantmentId);   // 图鉴：获得即算发现
             string key = GetCardKey(rank, suit);
@@ -354,12 +354,12 @@ namespace Roguelike
                 if (e != null && !string.IsNullOrEmpty(e.exclusiveGroup)) usedGroups.Add(e.exclusiveGroup);
             }
 
-            // 只挑「正常」附魔：有权重、非诅咒、非事件专属、不重复、不与已有互斥组冲突
+            // 只挑「正常」附魔：普通或稀有、有权重、非诅咒、非事件专属、不重复、不与已有互斥组冲突
             var candidates = pool.FindAll(e =>
                 e != null &&
                 e.id != excludeId &&
                 e.weight > 0 &&
-                RarityUtil.Matches(e.rarity, "") &&
+                (e.rarity == "Common" || e.rarity == "Rare") &&
                 !existing.Contains(e.id) &&
                 (string.IsNullOrEmpty(e.exclusiveGroup) || !usedGroups.Contains(e.exclusiveGroup)));
 

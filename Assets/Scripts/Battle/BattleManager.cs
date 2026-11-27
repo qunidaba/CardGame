@@ -1788,7 +1788,7 @@ else
                 case StatusEffectType.Poison:
                 case StatusEffectType.Burn:
                     // DoT 属于 buff 伤害，不算「受击」（不消耗遁地层数等）
-                    target.TakeDamage(effect.amount, isAttack: false);
+                    target.TakeDamage(effect.amount, isAttack: false, ignoreVulnerable: true);
                 break;
             case StatusEffectType.Regeneration:
                 target.Heal(effect.amount);

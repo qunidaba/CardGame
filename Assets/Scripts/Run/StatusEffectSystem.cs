@@ -405,15 +405,16 @@ namespace Roguelike
         /// <summary>
         /// 受击时处理（荆棘、无形、神器等）
         /// </summary>
-        public int OnTakeDamage(int incomingDamage, BattleUnit attacker, bool isAttack = true)
+        public int OnTakeDamage(int incomingDamage, BattleUnit attacker, bool isAttack = true, bool ignoreVulnerable = false)
         {
             int finalDamage = incomingDamage;
 
-            // 易伤：每层 +10% 受到伤害
-            int vulnerable = GetAmount(StatusEffectType.Vulnerable);
-            if (vulnerable > 0)
+            // 易伤：放大受到伤害（毒/灼烧等 DoT 通过 ignoreVulnerable 跳过）
+            if (!ignoreVulnerable)
             {
-                finalDamage = Mathf.RoundToInt(finalDamage * (1f + vulnerable * 0.1f));
+                int vulnerable = GetAmount(StatusEffectType.Vulnerable);
+                if (vulnerable > 0)
+                    finalDamage = Mathf.RoundToInt(finalDamage * (1f + vulnerable * 0.1f));
             }
 
             // 无形
@@ -444,15 +445,18 @@ namespace Roguelike
         /// 预览受击伤害：与 OnTakeDamage 相同的修正，但不产生副作用
         /// （不移除「无形」、不触发「荆棘」反伤），仅用于 UI 显示。
         /// </summary>
-        public int PreviewTakeDamage(int incomingDamage)
+        public int PreviewTakeDamage(int incomingDamage, bool isAttack = true, bool ignoreVulnerable = false)
         {
             int finalDamage = incomingDamage;
-            int vulnerable = GetAmount(StatusEffectType.Vulnerable);
-            if (vulnerable > 0)
-                finalDamage = Mathf.RoundToInt(finalDamage * (1f + vulnerable * 0.1f));
+            if (!ignoreVulnerable)
+            {
+                int vulnerable = GetAmount(StatusEffectType.Vulnerable);
+                if (vulnerable > 0)
+                    finalDamage = Mathf.RoundToInt(finalDamage * (1f + vulnerable * 0.1f));
+            }
             if (HasStatus(StatusEffectType.Intangible))
                 finalDamage = 1;
-            if (HasStatus(StatusEffectType.Burrow))
+            if (isAttack && HasStatus(StatusEffectType.Burrow))
                 finalDamage = 1;
             return finalDamage;
         }
@@ -503,7 +507,7 @@ namespace Roguelike
             switch (effect.type)
             {
                 case StatusEffectType.Poison:
-                    owner.TakeDamage(effect.amount, isAttack: false);   // DoT 不算受击
+                    owner.TakeDamage(effect.amount, isAttack: false, ignoreVulnerable: true);   // DoT 不吃易伤
                     break;
                 case StatusEffectType.Burn:
                     // 灼烧的伤害与层数衰减由 BattleManager 的 DoT 结算处理，

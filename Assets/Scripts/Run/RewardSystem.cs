@@ -108,7 +108,7 @@ namespace Roguelike
             var options = new List<EnchantmentRewardOption>();
             var availableCards = GetAvailableCardKeys(runData);
 
-            // 随机选择 count 张不同的牌
+            // 随机打乱所有牌
             var shuffled = new List<string>(availableCards);
             for (int i = 0; i < shuffled.Count; i++)
             {
@@ -118,28 +118,39 @@ namespace Roguelike
                 shuffled[j] = temp;
             }
 
-            int optionsNeeded = Mathf.Min(count, shuffled.Count);
-            for (int i = 0; i < optionsNeeded; i++)
+            var usedCards = new HashSet<string>();
+
+            // 逐张牌尝试：排除该牌「已有的附魔」，抽不到就换下一张
+            for (int i = 0; i < shuffled.Count && options.Count < count; i++)
             {
                 string cardKey = shuffled[i];
-                var enchantment = PickRandomEnchantment(runData, rarityFilter);
-                if (enchantment != null)
+                if (usedCards.Contains(cardKey)) continue;
+
+                var existing = ExistingEnchants(runData, cardKey);
+                var enchantment = PickRandomEnchantment(runData, rarityFilter, existing);
+                if (enchantment == null) continue;   // 这张牌的候选都被排除了
+
+                usedCards.Add(cardKey);
+                options.Add(new EnchantmentRewardOption
                 {
-                    options.Add(new EnchantmentRewardOption
-                    {
-                        cardKey = cardKey,
-                        cardDisplayName = GetCardDisplayName(cardKey),
-                        enchantmentId = enchantment.id
-                    });
-                }
+                    cardKey = cardKey,
+                    cardDisplayName = GetCardDisplayName(cardKey),
+                    enchantmentId = enchantment.id
+                });
             }
 
-            // 如果不够，补齐
-            while (options.Count < count)
+            // 不足时补充（同样排除已有附魔，且不重复牌）
+            int guard = 0;
+            while (options.Count < count && guard++ < 300 && availableCards.Count > 0)
             {
-                var enchantment = PickRandomEnchantment(runData, rarityFilter);
-                if (enchantment == null) break;
-                string cardKey = availableCards.Count > 0 ? availableCards[UnityEngine.Random.Range(0, availableCards.Count)] : "Spade_14";
+                string cardKey = availableCards[UnityEngine.Random.Range(0, availableCards.Count)];
+                if (usedCards.Contains(cardKey)) continue;
+
+                var existing = ExistingEnchants(runData, cardKey);
+                var enchantment = PickRandomEnchantment(runData, rarityFilter, existing);
+                if (enchantment == null) continue;
+
+                usedCards.Add(cardKey);
                 options.Add(new EnchantmentRewardOption
                 {
                     cardKey = cardKey,
@@ -149,6 +160,17 @@ namespace Roguelike
             }
 
             return options;
+        }
+
+        /// <summary>某张牌身上已有的附魔 id 集合。</summary>
+        private static HashSet<int> ExistingEnchants(RunData runData, string cardKey)
+        {
+            var set = new HashSet<int>();
+            if (runData == null || string.IsNullOrEmpty(cardKey)) return set;
+            var parts = cardKey.Split('_');
+            if (parts.Length == 2 && System.Enum.TryParse(parts[0], out Suit suit) && int.TryParse(parts[1], out int rank))
+                foreach (var id in runData.GetCardEnchantments(rank, suit)) set.Add(id);
+            return set;
         }
 
         public void ApplyEnchantmentReward(RunData runData, EnchantmentRewardOption option)
@@ -163,7 +185,7 @@ namespace Roguelike
             {
                 int goldBefore = runData.Gold;
                 var before = JourneyLootRecord.CopyEnchantments(runData.cardEnchantmentIds);
-                runData.AddEnchantment(rank, suit, option.enchantmentId);
+                runData.AddEnchantment(rank, suit, option.enchantmentId, allowBonus: true);
                 foreach (var added in JourneyLootRecord.AddedEnchantments(before, runData.cardEnchantmentIds))
                     runData.LogBattle(JourneyLootRecord.Encode("enchantment", added.Id, cardKey: added.CardKey));
                 if (runData.Gold != goldBefore)
@@ -241,27 +263,77 @@ namespace Roguelike
             return pool[UnityEngine.Random.Range(0, pool.Count)];
         }
 
-        private EnchantmentData PickRandomEnchantment(RunData runData, string rarityFilter)
+        // 附魔抽取统一规则：先按稀有度比例定档、档内再按各附魔 weight 抽
+        public static readonly (string rarity, int weight)[] EnchantRarityWeights =
         {
-            // 候选：正常附魔（weight>0）且在稀有度过滤内（RareOrAbove / Any / 具体稀有度）
-            var candidates = ConfigLoader.Config.enchantments.FindAll(e => e.weight > 0 && RarityUtil.Matches(e.rarity, rarityFilter));
+            ("Common", 55), ("Rare", 35), ("Epic", 10)
+        };
 
-            // 保底：过滤后为空则放宽到所有正常附魔
-            if (candidates.Count == 0)
-                candidates = ConfigLoader.Config.enchantments.FindAll(e => e.weight > 0 && RarityUtil.Matches(e.rarity, ""));
-            if (candidates.Count == 0) return null;
+        /// <summary>
+        /// 统一抽取：candidates 需已做资格过滤（weight>0 / 稀有度过滤 / 排除已有）。
+        /// 先在 Common/Rare/Epic 间按 55/35/10 定档（只在实际有候选的档位间归一化），再档内按 weight 抽。
+        /// </summary>
+        public static EnchantmentData PickEnchantmentByRarityTier(List<EnchantmentData> candidates)
+        {
+            if (candidates == null || candidates.Count == 0) return null;
 
-            // 按 weight 随机
-            int totalWeight = 0;
-            foreach (var e in candidates) totalWeight += e.weight;
-            int roll = UnityEngine.Random.Range(0, totalWeight);
-            int cumulative = 0;
-            foreach (var e in candidates)
+            var buckets = new Dictionary<string, List<EnchantmentData>>();
+            var usable = new List<(string rarity, int weight)>();
+            int totalTierWeight = 0;
+            foreach (var w in EnchantRarityWeights)
             {
-                cumulative += e.weight;
-                if (roll < cumulative) return e;
+                var list = new List<EnchantmentData>();
+                foreach (var e in candidates)
+                {
+                    if (e == null || e.weight <= 0 || e.rarity != w.rarity) continue;
+                    list.Add(e);
+                }
+                if (list.Count == 0) continue;
+                buckets[w.rarity] = list;
+                usable.Add(w);
+                totalTierWeight += w.weight;
             }
-            return candidates[candidates.Count - 1];
+            if (usable.Count == 0) return null;
+
+            // 第一步：按稀有度比例定档（可用档位间归一化）
+            int roll = UnityEngine.Random.Range(0, totalTierWeight);
+            int cumulative = 0;
+            string chosen = usable[usable.Count - 1].rarity;
+            foreach (var u in usable)
+            {
+                cumulative += u.weight;
+                if (roll < cumulative) { chosen = u.rarity; break; }
+            }
+
+            // 第二步：档内按 weight 抽
+            var pool = buckets[chosen];
+            int totalWeight = 0;
+            foreach (var e in pool) totalWeight += e.weight;
+            int roll2 = UnityEngine.Random.Range(0, totalWeight);
+            int cumulative2 = 0;
+            foreach (var e in pool)
+            {
+                cumulative2 += e.weight;
+                if (roll2 < cumulative2) return e;
+            }
+            return pool[pool.Count - 1];
+        }
+
+        private EnchantmentData PickRandomEnchantment(RunData runData, string rarityFilter, HashSet<int> excludeIds = null)
+        {
+            var all = ConfigLoader.Config.enchantments;
+
+            // 候选：正常附魔（weight>0）、匹配稀有度过滤、排除该牌已有
+            var candidates = all.FindAll(e => e.weight > 0
+                && RarityUtil.Matches(e.rarity, rarityFilter)
+                && (excludeIds == null || !excludeIds.Contains(e.id)));
+            var picked = PickEnchantmentByRarityTier(candidates);
+            if (picked != null) return picked;
+
+            // 保底：过滤后为空则放宽到所有正常附魔（仍排除已有）
+            candidates = all.FindAll(e => e.weight > 0
+                && (excludeIds == null || !excludeIds.Contains(e.id)));
+            return PickEnchantmentByRarityTier(candidates);
         }
     }
 }

@@ -503,23 +503,13 @@ namespace Roguelike
         // 随机附魔池（weight > 0 的附魔；诅咒 weight=0 不会出现）
         private static List<EnchantmentData> randomEnchantPool;
 
-        /// <summary>按 weight 加权随机一个可用附魔 id（0 = 无）</summary>
+        /// <summary>随机一个可用附魔 id（先定档 55/35/10，再档内按 weight；0 = 无）</summary>
         private static int PickRandomEnchantment()
         {
             if (randomEnchantPool == null)
                 randomEnchantPool = ConfigLoader.Config.enchantments.FindAll(e => e.weight > 0);
-            if (randomEnchantPool.Count == 0) return 0;
-
-            int total = 0;
-            foreach (var e in randomEnchantPool) total += e.weight;
-            int roll = UnityEngine.Random.Range(0, total);
-            int cum = 0;
-            foreach (var e in randomEnchantPool)
-            {
-                cum += e.weight;
-                if (roll < cum) return e.id;
-            }
-            return randomEnchantPool[0].id;
+            var picked = RewardSystem.PickEnchantmentByRarityTier(randomEnchantPool);
+            return picked != null ? picked.id : 0;
         }
 
         private int GetIntValue(object value)        {

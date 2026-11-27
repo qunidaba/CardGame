@@ -207,8 +207,8 @@ namespace Roguelike
         {
             switch (rarity)
             {
-                case "Common": return 40;
-                case "Rare": return 80;
+                case "Common": return 60;
+                case "Rare": return 90;
                 case "Epic": return 120;
                 default: return 120;
             }
@@ -230,8 +230,8 @@ namespace Roguelike
         {
             switch (tier)
             {
-                case 1: return 20;
-                case 2: return 40;
+                case 1: return 30;
+                case 2: return 45;
                 case 3: return 60;
                 default: return 60;
             }

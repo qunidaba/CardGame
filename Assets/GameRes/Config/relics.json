@@ -150,13 +150,13 @@
         {
             "id": 10,
             "name": "命运共鸣",
-            "description": "打出一对时，命运之力 +1",
+            "description": "打出一对时，命运之力 +2",
             "rarity": "Rare",
             "effects": [
                 {
                     "trigger": "OnHandType",
                     "type": "AddFatePower",
-                    "value": 1,
+                    "value": 2,
                     "condition": "OnePair",
                     "duration": 0
                 }
@@ -470,7 +470,7 @@
         {
             "id": 27,
             "name": "双倍附魔",
-            "description": "每次获得附魔时，额外获得 1 个随机附魔",
+            "description": "在奖励面板选择附魔时：额外获得 1 个普通或稀有附魔",
             "rarity": "Epic",
             "effects": [
                 {

@@ -336,7 +336,8 @@ namespace Roguelike
             int redCount = 0;
             foreach (var c in playedCards)
             {
-                if (c.suit == Suit.Heart || c.suit == Suit.Diamond) redCount++;
+                var s = c.EffectiveSuit;   // 用万能牌/变色后的实际花色
+                if (s == Suit.Heart || s == Suit.Diamond) redCount++;
             }
             if (redCount == 0) return;
 
@@ -786,22 +787,12 @@ namespace Roguelike
                             foreach (var c in hand.HandCards)
                                 if (!played.Contains(c)) candidates.Add(c);
 
-                            // 随机附魔：按配置权重（weight > 0），诅咒 weight=0 不会出现
+                            // 随机附魔：先定档 55/35/10，再档内按 weight（诅咒 weight=0 不会出现）
                             var pool = ConfigLoader.Config.enchantments.FindAll(e => e.weight > 0);
-                            if (candidates.Count > 0 && pool.Count > 0)
+                            var picked = RewardSystem.PickEnchantmentByRarityTier(pool);
+                            if (candidates.Count > 0 && picked != null)
                             {
                                 var targetCard = candidates[UnityEngine.Random.Range(0, candidates.Count)];
-
-                                int total = 0;
-                                foreach (var e in pool) total += e.weight;
-                                int roll = UnityEngine.Random.Range(0, total);
-                                int cum = 0;
-                                var picked = pool[0];
-                                foreach (var e in pool)
-                                {
-                                    cum += e.weight;
-                                    if (roll < cum) { picked = e; break; }
-                                }
 
                                 // 魔导给的附魔只在本场战斗有效
                                 runData.AddTempEnchantment(targetCard.EnchantRank, targetCard.EnchantSuit, picked.id);

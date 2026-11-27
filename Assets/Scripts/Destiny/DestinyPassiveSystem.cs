@@ -42,7 +42,7 @@ namespace Roguelike
         public const int DiamondLv2GoldGainPercent = 15;     // Lv2：战斗结束时金币 +N%
 
         // ---- 主动技 ----
-        public const int ActiveSpadeHitsBase = 3;          // 破军：(N + 等级) 次 1 点伤害 → Lv1:4 / Lv2:5 / Lv3:6
+        public const int ActiveSpadeHitsBase = 4;          // 破军：(N + 等级) 次 1 点伤害 → Lv1:5 / Lv2:6 / Lv3:7
         public const int ActiveHeartRegenBase = 3;         // 回春：N + 等级 层再生
         public const int ActiveHeartRegenTurns = 3;        //       持续 N 回合
         public const int ActiveClubDraw = 4;               // 顿悟：抽 N 张
