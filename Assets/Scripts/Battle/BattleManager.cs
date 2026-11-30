@@ -1008,6 +1008,9 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         cardsPlayedThisTurn = 0;     // 苛求：本回合出牌计数
         RollExactionDemand();
 
+        // 新回合：清除「护心」（只保护上一个敌方回合）
+        player?.StatusEffects.RemoveStatus(StatusEffectType.DamageReduction);
+
         // 敌人被动：愤怒骷髅头——每回合刷新 2 个弱点牌型
         EnemyAbilities.RefreshWeaknesses();
 

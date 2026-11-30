@@ -45,6 +45,7 @@ namespace Roguelike
             AddTurnDamageBonus,   // 本回合后续出牌伤害 +value（顺风耳）
             AddDrawNextTurn,      // 下回合开始额外抽 value 张（同花之魂）
             AddDamageEqualRank,   // 额外造成等同于该牌点数的伤害（葫芦大师）
+            AddDamagePerDefensePercent, // 本次伤害 +当前防御的 value%（以守为攻）
             ReturnCardsToHand,    // 本次出牌后返回 value 张牌到手牌（连对专家）
             AddSuitDamageBonus,   // 本场战斗中该牌花色每张牌额外造成 value 伤害（同花顺之巅）
 
@@ -228,6 +229,13 @@ namespace Roguelike
                 case EffectType.AddDamagePerEnemyDebuff:
                 {
                     if (enemy != null) { int c = CountEnemyDebuffs(enemy); if (c > 0) HandEffectUtil.AddDamageToEffects(effects, c * iv); }
+                    break;
+                }
+                case EffectType.AddDamagePerDefensePercent:
+                {
+                    int def = battleManager?.GetPlayer()?.Defense ?? 0;
+                    int bonus = Mathf.FloorToInt(def * iv / 100f);
+                    if (bonus > 0) HandEffectUtil.AddDamageToEffects(effects, bonus);
                     break;
                 }
                 case EffectType.HealPerEnemyPoison:
@@ -738,6 +746,15 @@ namespace Roguelike
                             if (count > 0)
                                 AddEffectValue(effects, HandEffectTable.EffectType.Damage, count * GetIntValue(eff.value));
                         }
+                        break;
+                    }
+                    case EffectType.AddDamagePerDefensePercent:
+                    {
+                        var playerUnit = battleManager?.GetPlayer();
+                        int def = playerUnit != null ? playerUnit.Defense : 0;
+                        int bonus = Mathf.FloorToInt(def * GetIntValue(eff.value) / 100f);
+                        if (effects != null && bonus > 0)
+                            AddEffectValue(effects, HandEffectTable.EffectType.Damage, bonus);
                         break;
                     }
                     case EffectType.LoseHp:

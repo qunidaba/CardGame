@@ -911,6 +911,152 @@
             "pool": null,
             "exclusiveGroup": null,
             "condition": ""
+        },
+        {
+            "id": 74,
+            "name": "磐石",
+            "description": "打出时：获得 3 层金属化（2 回合）",
+            "trigger": "OnPlay",
+            "effects": [
+                {
+                    "type": "ApplySelfStatus",
+                    "value": 3,
+                    "duration": 2,
+                    "status": "Metallicize"
+                }
+            ],
+            "rarity": "Common",
+            "weight": 7,
+            "isUnique": true,
+            "pool": "Buff",
+            "exclusiveGroup": null,
+            "condition": ""
+        },
+        {
+            "id": 75,
+            "name": "生命之泉",
+            "description": "打出对子时：回复 3 点生命",
+            "trigger": "OnHandType",
+            "effects": [
+                {
+                    "type": "AddHeal",
+                    "value": 3,
+                    "duration": -1,
+                    "status": null
+                }
+            ],
+            "rarity": "Common",
+            "weight": 7,
+            "isUnique": true,
+            "pool": "HandType",
+            "exclusiveGroup": null,
+            "condition": "OnePair"
+        },
+        {
+            "id": 76,
+            "name": "舍身",
+            "description": "打出时：失去 4 点生命，获得 10 点防御",
+            "trigger": "OnPlay",
+            "effects": [
+                {
+                    "type": "LoseHp",
+                    "value": 4,
+                    "duration": -1,
+                    "status": null
+                },
+                {
+                    "type": "AddDefense",
+                    "value": 10,
+                    "duration": -1,
+                    "status": null
+                }
+            ],
+            "rarity": "Rare",
+            "weight": 5,
+            "isUnique": true,
+            "pool": null,
+            "exclusiveGroup": null,
+            "condition": ""
+        },
+        {
+            "id": 77,
+            "name": "圣盾",
+            "description": "参与同花时：获得 6 点防御",
+            "trigger": "OnHandType",
+            "effects": [
+                {
+                    "type": "AddDefense",
+                    "value": 6,
+                    "duration": -1,
+                    "status": null
+                }
+            ],
+            "rarity": "Rare",
+            "weight": 5,
+            "isUnique": true,
+            "pool": "HandType",
+            "exclusiveGroup": null,
+            "condition": "FlushAny"
+        },
+        {
+            "id": 78,
+            "name": "无形壁垒",
+            "description": "参与三条时：获得 1 层无形（下次受到的攻击伤害变为 1）",
+            "trigger": "OnHandType",
+            "effects": [
+                {
+                    "type": "ApplySelfStatus",
+                    "value": 1,
+                    "duration": -1,
+                    "status": "Intangible"
+                }
+            ],
+            "rarity": "Epic",
+            "weight": 3,
+            "isUnique": true,
+            "pool": "Buff",
+            "exclusiveGroup": null,
+            "condition": "ThreeOfAKind"
+        },
+        {
+            "id": 79,
+            "name": "以守为攻",
+            "description": "打出时：本次伤害 +当前防御的 50%",
+            "trigger": "OnPlay",
+            "effects": [
+                {
+                    "type": "AddDamagePerDefensePercent",
+                    "value": 50,
+                    "duration": -1,
+                    "status": null
+                }
+            ],
+            "rarity": "Rare",
+            "weight": 4,
+            "isUnique": true,
+            "pool": null,
+            "exclusiveGroup": null,
+            "condition": ""
+        },
+        {
+            "id": 80,
+            "name": "护心",
+            "description": "打出时：本回合受到的伤害 -3（最低 1）",
+            "trigger": "OnPlay",
+            "effects": [
+                {
+                    "type": "ApplySelfStatus",
+                    "value": 3,
+                    "duration": 1,
+                    "status": "DamageReduction"
+                }
+            ],
+            "rarity": "Epic",
+            "weight": 4,
+            "isUnique": true,
+            "pool": "Buff",
+            "exclusiveGroup": null,
+            "condition": ""
         }
     ]
 }

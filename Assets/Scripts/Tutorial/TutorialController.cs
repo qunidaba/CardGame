@@ -73,6 +73,10 @@ public class TutorialController : MonoBehaviour
         {
             id = 9001,
             name = "稻草人",
+            image = "Enemies/TutorialScarecrow",
+            frameRate = 6f,
+            imageWidth = 160f,
+            imageHeight = 160f,
             hp = 77,
             maxHp = 77,
             intents = new List<IntentData> { new IntentData { type = "Attack", value = 6, hitCount = 1, weight = 100 } },
@@ -433,6 +437,10 @@ public class TutorialController : MonoBehaviour
         {
             id = 9002,
             name = "稻草人",
+            image = "Enemies/TutorialScarecrow",
+            frameRate = 6f,
+            imageWidth = 160f,
+            imageHeight = 160f,
             hp = 30,
             maxHp = 30,
             intents = new List<IntentData> { new IntentData { type = "Attack", value = 3, hitCount = 1, weight = 100 } },

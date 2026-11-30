@@ -56,6 +56,7 @@ namespace Roguelike
         Pollute = 38,             // 污染：Boss 每回合污染玩家若干张牌（层数 = 每回合污染张数）
         CocoonMark = 39,          // 茧缚标记：玩家打出的被标记花色每张失去生命（带花色维度，挂在玩家身上）
         Demand = 40,              // 苛求：本回合必须恰好打出 amount 张牌（挂在玩家身上）
+        DamageReduction = 41,     // 护心：本回合受到的伤害 -层数（最低 1；回合开始时清除）
     }
 
     /// <summary>
@@ -352,7 +353,8 @@ namespace Roguelike
                 // 跳过 DoT 类型的即时效果处理（中毒、灼烧、再生在 BattleManager 协程中单独处理）
                 bool isDoT = effect.type == StatusEffectType.Poison || 
                             effect.type == StatusEffectType.Burn || 
-                            effect.type == StatusEffectType.Regeneration;
+                            effect.type == StatusEffectType.Regeneration ||
+                            effect.type == StatusEffectType.DamageReduction;
                 
                 if (!isDoT)
                 {
@@ -417,6 +419,11 @@ namespace Roguelike
                     finalDamage = Mathf.RoundToInt(finalDamage * (1f + vulnerable * 0.1f));
             }
 
+            // 护心：本回合受到的伤害减免（最低 1）
+            int damageReduction = GetAmount(StatusEffectType.DamageReduction);
+            if (damageReduction > 0)
+                finalDamage = Mathf.Max(1, finalDamage - damageReduction);
+
             // 无形
             if (HasStatus(StatusEffectType.Intangible))
             {
@@ -454,6 +461,9 @@ namespace Roguelike
                 if (vulnerable > 0)
                     finalDamage = Mathf.RoundToInt(finalDamage * (1f + vulnerable * 0.1f));
             }
+            int damageReduction = GetAmount(StatusEffectType.DamageReduction);
+            if (damageReduction > 0)
+                finalDamage = Mathf.Max(1, finalDamage - damageReduction);
             if (HasStatus(StatusEffectType.Intangible))
                 finalDamage = 1;
             if (isAttack && HasStatus(StatusEffectType.Burrow))

@@ -1280,6 +1280,10 @@ public partial class BattlePanel : BasePanel
 
         // 玩家 buff/debuff 变化（如暴怒药水）会改变出牌预览，立即刷新
         UpdatePreview();
+
+        // 玩家状态也可能改变敌人意图数值（如护心减伤），立即刷新敌方意图显示
+        if (battleManager != null && battleManager.IsPlayerTurn)
+            OnEnemyIntentReady();
     }
 
     private void OnEnemyStatusChanged(BattleUnit unit, StatusEffectType type, int amount)

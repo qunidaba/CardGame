@@ -97,6 +97,7 @@ namespace Roguelike
             Reg(StatusEffectType.Vulnerable, "易伤", "易", desc: (a, s, o) => $"受到伤害 +{a * 10}%（每层 +10%）", neg: true);
             Reg(StatusEffectType.Rage, "暴怒", "怒", desc: (a, s, o) => "下一次出牌伤害翻倍（每层对应 1 次，出牌消耗 1 层）");
             Reg(StatusEffectType.DefenseUp, "坚壁", "壁", desc: (a, s, o) => "本回合获得防御翻倍");
+            Reg(StatusEffectType.DamageReduction, "护心", "护", desc: (a, s, o) => $"本回合受到的伤害 -{a}（最低 1）", showDuration: false);
 
             // 附魔遗留增益
             Reg(StatusEffectType.TurnDamageBonus, "顺风耳", "顺", desc: (a, s, o) => $"本回合每次出牌伤害 +{a}（回合结束移除）");
