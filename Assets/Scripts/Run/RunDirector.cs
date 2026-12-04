@@ -815,6 +815,8 @@ namespace Roguelike
                 image = src.image,
                 frames = new System.Collections.Generic.List<string>(src.frames),
                 frameRate = src.frameRate,
+                deathImage = src.deathImage,
+                deathFrameRate = src.deathFrameRate,
                 burrowImage = src.burrowImage,
                 burrowFrames = new System.Collections.Generic.List<string>(src.burrowFrames),
                 emergeImage = src.emergeImage,

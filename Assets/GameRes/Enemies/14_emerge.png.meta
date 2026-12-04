@@ -1,31 +1,7 @@
 fileFormatVersion: 2
 guid: 4790c4d50dc333f4cb262f0ae47d71a7
 TextureImporter:
-  internalIDToNameTable:
-  - first:
-      213: 258881067832302799
-    second: m20_Appear_0
-  - first:
-      213: -6872831606280724880
-    second: m20_Appear_1
-  - first:
-      213: 7026441661875149903
-    second: m20_Appear_2
-  - first:
-      213: 1118974043197179739
-    second: m20_Appear_3
-  - first:
-      213: -8692263317047665654
-    second: m20_Appear_4
-  - first:
-      213: -6834558398273126167
-    second: m20_Appear_5
-  - first:
-      213: 2444898782468977199
-    second: m20_Appear_6
-  - first:
-      213: -7304853819921231673
-    second: m20_Appear_7
+  internalIDToNameTable: []
   externalObjects: {}
   serializedVersion: 12
   mipmaps:
@@ -54,7 +30,7 @@ TextureImporter:
   cubemapConvolution: 0
   seamlessCubemap: 0
   textureFormat: 1
-  maxTextureSize: 2048
+  maxTextureSize: 4096
   textureSettings:
     serializedVersion: 2
     filterMode: 0
@@ -68,7 +44,7 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 2
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
@@ -91,10 +67,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
-    textureFormat: 4
-    textureCompression: 1
+    textureFormat: -1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -103,10 +79,10 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
     buildTarget: Standalone
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
-    textureFormat: 4
-    textureCompression: 1
+    textureFormat: -1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -117,168 +93,160 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: m20_Appear_0
+      name: BurrowingWormEmerge_00
       rect:
         serializedVersion: 2
-        x: 24
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 0
+        y: 640
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: fccd737a5fab79300800000000000000
+      spriteID: 00d53eb462894eebb0f88741e0dcbac1
       internalID: 258881067832302799
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m20_Appear_1
+      name: BurrowingWormEmerge_01
       rect:
         serializedVersion: 2
-        x: 120
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 640
+        y: 640
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 07e5f82611cce90a0800000000000000
+      spriteID: 496ff8cac34a4cd8bcd645187e2be359
       internalID: -6872831606280724880
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m20_Appear_2
+      name: BurrowingWormEmerge_02
       rect:
         serializedVersion: 2
-        x: 216
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 1280
+        y: 640
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: f4cd21bb67fe28160800000000000000
+      spriteID: 580b8cdb7709448a905ba3d9c0a41589
       internalID: 7026441661875149903
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m20_Appear_3
+      name: BurrowingWormEmerge_03
       rect:
         serializedVersion: 2
-        x: 312
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 1920
+        y: 640
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: b5786a5b6f4678f00800000000000000
+      spriteID: 301c3efa74f347caa104af0e8d0f44b4
       internalID: 1118974043197179739
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m20_Appear_4
+      name: BurrowingWormEmerge_04
       rect:
         serializedVersion: 2
-        x: 408
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 0
+        y: 0
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: a0c17351190ee5780800000000000000
+      spriteID: 0fccbc1f31d0492b82641ac5be5193b0
       internalID: -8692263317047665654
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m20_Appear_5
+      name: BurrowingWormEmerge_05
       rect:
         serializedVersion: 2
-        x: 504
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 640
+        y: 0
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 9e0844a0955c621a0800000000000000
+      spriteID: 88025d1453fc4f258d0d150d1fbeb0a5
       internalID: -6834558398273126167
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m20_Appear_6
+      name: BurrowingWormEmerge_06
       rect:
         serializedVersion: 2
-        x: 600
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 1280
+        y: 0
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: f2239d03d760ee120800000000000000
+      spriteID: b099c140ebe74376a8fde61e08d5713b
       internalID: 2444898782468977199
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m20_Appear_7
+      name: BurrowingWormEmerge_07
       rect:
         serializedVersion: 2
-        x: 696
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 1920
+        y: 0
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 7c0907f4722ff9a90800000000000000
+      spriteID: cb1bc56ad17941ac98b4c9796914fd6c
       internalID: -7304853819921231673
       vertices: []
       indices: 
@@ -287,7 +255,7 @@ TextureImporter:
     outline: []
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: c5f48109e6f74c739caa111b4552e4b0
     internalID: 0
     vertices: []
     indices: 
@@ -295,17 +263,15 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      m20_Appear_0: 258881067832302799
-      m20_Appear_1: -6872831606280724880
-      m20_Appear_2: 7026441661875149903
-      m20_Appear_3: 1118974043197179739
-      m20_Appear_4: -8692263317047665654
-      m20_Appear_5: -6834558398273126167
-      m20_Appear_6: 2444898782468977199
-      m20_Appear_7: -7304853819921231673
+      BurrowingWormEmerge_00: 258881067832302799
+      BurrowingWormEmerge_01: -6872831606280724880
+      BurrowingWormEmerge_02: 7026441661875149903
+      BurrowingWormEmerge_03: 1118974043197179739
+      BurrowingWormEmerge_04: -8692263317047665654
+      BurrowingWormEmerge_05: -6834558398273126167
+      BurrowingWormEmerge_06: 2444898782468977199
+      BurrowingWormEmerge_07: -7304853819921231673
   spritePackingTag: 
-  pSDRemoveMatte: 0
-  pSDShowRemoveMatteOption: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 

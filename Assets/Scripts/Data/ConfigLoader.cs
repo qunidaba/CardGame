@@ -103,6 +103,8 @@ namespace Roguelike.Data
                 name = GetString(d, "name"),
                 image = GetString(d, "image"),
                 frameRate = GetFloat(d, "frameRate"),
+                deathImage = GetString(d, "deathImage"),
+                deathFrameRate = GetFloat(d, "deathFrameRate", 8f),
                 burrowImage = GetString(d, "burrowImage"),
                 emergeImage = GetString(d, "emergeImage"),
                 imageWidth = GetFloat(d, "imageWidth"),

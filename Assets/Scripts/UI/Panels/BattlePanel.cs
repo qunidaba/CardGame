@@ -590,7 +590,7 @@ public partial class BattlePanel : BasePanel
 
         if (drainingEnemySlots.Contains(slot)) return;
         slot.RefreshHp();
-        if (isActiveAndEnabled && slot.IsHealthAnimating)
+        if (isActiveAndEnabled && (slot.IsHealthAnimating || (slot.HasDeathAnimation && !slot.DeathAnimationPlayed)))
         {
             drainingEnemySlots.Add(slot);
             StartCoroutine(RemoveEnemyAfterHealthDrain(slot));
@@ -610,6 +610,8 @@ public partial class BattlePanel : BasePanel
     private IEnumerator RemoveEnemyAfterHealthDrain(EnemySlotUI slot)
     {
         while (slot != null && slot.IsHealthAnimating) yield return null;
+        if (slot != null && slot.isActiveAndEnabled && slot.HasDeathAnimation)
+            yield return slot.PlayDeathAnimation();
         drainingEnemySlots.Remove(slot);
         if (slot != null) RemoveEnemySlot(slot);
     }
@@ -951,6 +953,8 @@ public partial class BattlePanel : BasePanel
                 ResolveStateFrames(data != null ? data.burrowImage : null, data != null ? data.burrowFrames : null),
                 ResolveStateFrames(data != null ? data.emergeImage : null, data != null ? data.emergeFrames : null),
                 enemyFrameRate);
+            slot.SetDeathAnimation(ResolveStateFrames(data != null ? data.deathImage : null, null),
+                data != null ? data.deathFrameRate : 8f);
 
             enemySlots.Add(slot);
         }

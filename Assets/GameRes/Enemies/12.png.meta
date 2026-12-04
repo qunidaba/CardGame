@@ -1,25 +1,7 @@
 fileFormatVersion: 2
 guid: 0014c5ebceac9574da7a9cae7a4e4ffa
 TextureImporter:
-  internalIDToNameTable:
-  - first:
-      213: -4515576133434618272
-    second: m13_Idle_0
-  - first:
-      213: 3451442475398536671
-    second: m13_Idle_1
-  - first:
-      213: 284245046398528574
-    second: m13_Idle_2
-  - first:
-      213: -8006495932516353113
-    second: m13_Idle_3
-  - first:
-      213: -8762969501390151536
-    second: m13_Idle_4
-  - first:
-      213: 799754006850587391
-    second: m13_Idle_5
+  internalIDToNameTable: []
   externalObjects: {}
   serializedVersion: 12
   mipmaps:
@@ -48,7 +30,7 @@ TextureImporter:
   cubemapConvolution: 0
   seamlessCubemap: 0
   textureFormat: 1
-  maxTextureSize: 2048
+  maxTextureSize: 4096
   textureSettings:
     serializedVersion: 2
     filterMode: 0
@@ -62,7 +44,7 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 2
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
@@ -85,10 +67,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
-    textureFormat: 4
-    textureCompression: 1
+    textureFormat: -1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -97,10 +79,10 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
     buildTarget: Standalone
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
-    textureFormat: 4
-    textureCompression: 1
+    textureFormat: -1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -111,126 +93,120 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: m13_Idle_0
+      name: DevourerIdle_00
       rect:
         serializedVersion: 2
-        x: 25
-        y: 25
-        width: 40
-        height: 40
-      alignment: 0
+        x: 0
+        y: 640
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 06ec5626e637551c0800000000000000
+      spriteID: 456ae944247d42a6ad8bc442bad75b96
       internalID: -4515576133434618272
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m13_Idle_1
+      name: DevourerIdle_01
       rect:
         serializedVersion: 2
-        x: 121
-        y: 25
-        width: 40
-        height: 40
-      alignment: 0
+        x: 640
+        y: 640
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: fdd13d415acf5ef20800000000000000
+      spriteID: ac92dc3ee1d248bfbf572194dd427194
       internalID: 3451442475398536671
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m13_Idle_2
+      name: DevourerIdle_02
       rect:
         serializedVersion: 2
-        x: 217
-        y: 25
-        width: 40
-        height: 40
-      alignment: 0
+        x: 1280
+        y: 640
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: e3cafbb1d57d1f300800000000000000
+      spriteID: 2a80dbf4b58b493e84862b06561bccf3
       internalID: 284245046398528574
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m13_Idle_3
+      name: DevourerIdle_03
       rect:
         serializedVersion: 2
-        x: 313
-        y: 25
-        width: 40
-        height: 40
-      alignment: 0
+        x: 0
+        y: 0
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 7abb0ce9e5633e090800000000000000
+      spriteID: 71a2b12457cb48419f0088832e23e73a
       internalID: -8006495932516353113
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m13_Idle_4
+      name: DevourerIdle_04
       rect:
         serializedVersion: 2
-        x: 409
-        y: 25
-        width: 40
-        height: 40
-      alignment: 0
+        x: 640
+        y: 0
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 090ee0caaada36680800000000000000
+      spriteID: 9c291d1bd8d14eeeafce50fb1883eba9
       internalID: -8762969501390151536
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m13_Idle_5
+      name: DevourerIdle_05
       rect:
         serializedVersion: 2
-        x: 505
-        y: 25
-        width: 40
-        height: 40
-      alignment: 0
+        x: 1280
+        y: 0
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: ffa460e280c491b00800000000000000
+      spriteID: 6d7761bf64de444ebac77129e4a30576
       internalID: 799754006850587391
       vertices: []
       indices: 
@@ -239,7 +215,7 @@ TextureImporter:
     outline: []
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: c7fc6bacb71d450896b2bb9c71e9b749
     internalID: 0
     vertices: []
     indices: 
@@ -247,15 +223,13 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      m13_Idle_0: -4515576133434618272
-      m13_Idle_1: 3451442475398536671
-      m13_Idle_2: 284245046398528574
-      m13_Idle_3: -8006495932516353113
-      m13_Idle_4: -8762969501390151536
-      m13_Idle_5: 799754006850587391
+      DevourerIdle_00: -4515576133434618272
+      DevourerIdle_01: 3451442475398536671
+      DevourerIdle_02: 284245046398528574
+      DevourerIdle_03: -8006495932516353113
+      DevourerIdle_04: -8762969501390151536
+      DevourerIdle_05: 799754006850587391
   spritePackingTag: 
-  pSDRemoveMatte: 0
-  pSDShowRemoveMatteOption: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 

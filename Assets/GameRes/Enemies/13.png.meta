@@ -1,37 +1,7 @@
 fileFormatVersion: 2
 guid: a18688a9b4e08bd43b5697e8d865461c
 TextureImporter:
-  internalIDToNameTable:
-  - first:
-      213: 1372674395968758342
-    second: m18_Idle_0
-  - first:
-      213: 2666295444184457460
-    second: m18_Idle_1
-  - first:
-      213: 526938455420208681
-    second: m18_Idle_2
-  - first:
-      213: -4133373923561337995
-    second: m18_Idle_3
-  - first:
-      213: 8678926523526601063
-    second: m18_Idle_4
-  - first:
-      213: 1056026790713506876
-    second: m18_Idle_5
-  - first:
-      213: -6491265116242685262
-    second: m18_Idle_6
-  - first:
-      213: 7917945190445956695
-    second: m18_Idle_7
-  - first:
-      213: -6557941475226914890
-    second: m18_Idle_8
-  - first:
-      213: -1972946994634132654
-    second: m18_Idle_9
+  internalIDToNameTable: []
   externalObjects: {}
   serializedVersion: 12
   mipmaps:
@@ -60,7 +30,7 @@ TextureImporter:
   cubemapConvolution: 0
   seamlessCubemap: 0
   textureFormat: 1
-  maxTextureSize: 2048
+  maxTextureSize: 4096
   textureSettings:
     serializedVersion: 2
     filterMode: 0
@@ -74,7 +44,7 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 2
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
@@ -97,10 +67,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
-    textureFormat: 4
-    textureCompression: 1
+    textureFormat: -1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -109,10 +79,10 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
     buildTarget: Standalone
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
-    textureFormat: 4
-    textureCompression: 1
+    textureFormat: -1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -123,211 +93,121 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: 13_0
+      name: AngrySkullIdle_00
       rect:
         serializedVersion: 2
-        x: 24
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 0
+        y: 640
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 642edf32718bc0310800000000000000
+      spriteID: c1e2b8925bb54fbeb484d1e8bce2022c
       internalID: 1372674395968758342
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 13_1
+      name: AngrySkullIdle_01
       rect:
         serializedVersion: 2
-        x: 120
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 640
+        y: 640
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 4f06bd07495900520800000000000000
+      spriteID: fcb901a44b544d14aed492d6125e82b6
       internalID: 2666295444184457460
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 13_2
+      name: AngrySkullIdle_02
       rect:
         serializedVersion: 2
-        x: 216
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 1280
+        y: 640
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 92680ddbbbf005700800000000000000
+      spriteID: 67691552dc274564a88cfd5937afe013
       internalID: 526938455420208681
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 13_3
+      name: AngrySkullIdle_03
       rect:
         serializedVersion: 2
-        x: 312
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 0
+        y: 0
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 57b834ae05e43a6c0800000000000000
+      spriteID: bd88be75371d4571ad729c341b8133cf
       internalID: -4133373923561337995
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 13_4
+      name: AngrySkullIdle_04
       rect:
         serializedVersion: 2
-        x: 408
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 640
+        y: 0
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 769d482b0bdb17870800000000000000
+      spriteID: 976f775fed44434d82ae684efb8eb75d
       internalID: 8678926523526601063
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 13_5
+      name: AngrySkullIdle_05
       rect:
         serializedVersion: 2
-        x: 504
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 1280
+        y: 0
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: c3c36c565c2c7ae00800000000000000
+      spriteID: 9518f72880414e37a1ebcb676e0a1258
       internalID: 1056026790713506876
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 13_6
-      rect:
-        serializedVersion: 2
-        x: 600
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 2b2587bd4c46ae5a0800000000000000
-      internalID: -6491265116242685262
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 13_7
-      rect:
-        serializedVersion: 2
-        x: 696
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 75e3b8b133132ed60800000000000000
-      internalID: 7917945190445956695
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 13_8
-      rect:
-        serializedVersion: 2
-        x: 792
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 6bf6c4749f28df4a0800000000000000
-      internalID: -6557941475226914890
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 13_9
-      rect:
-        serializedVersion: 2
-        x: 888
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 2537828592fae94e0800000000000000
-      internalID: -1972946994634132654
       vertices: []
       indices: 
       edges: []
@@ -335,7 +215,7 @@ TextureImporter:
     outline: []
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 402dbb9b4af74c3f8cd720008ff9b74d
     internalID: 0
     vertices: []
     indices: 
@@ -343,19 +223,13 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      13_0: 1372674395968758342
-      13_1: 2666295444184457460
-      13_2: 526938455420208681
-      13_3: -4133373923561337995
-      13_4: 8678926523526601063
-      13_5: 1056026790713506876
-      13_6: -6491265116242685262
-      13_7: 7917945190445956695
-      13_8: -6557941475226914890
-      13_9: -1972946994634132654
+      AngrySkullIdle_00: 1372674395968758342
+      AngrySkullIdle_01: 2666295444184457460
+      AngrySkullIdle_02: 526938455420208681
+      AngrySkullIdle_03: -4133373923561337995
+      AngrySkullIdle_04: 8678926523526601063
+      AngrySkullIdle_05: 1056026790713506876
   spritePackingTag: 
-  pSDRemoveMatte: 0
-  pSDShowRemoveMatteOption: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 

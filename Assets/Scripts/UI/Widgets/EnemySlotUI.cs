@@ -46,6 +46,51 @@ public class EnemySlotUI : MonoBehaviour, IPointerClickHandler
     private bool wasBurrowed;           // 上一帧的遁地状态（用于检测进出遁地）
     private int frameIndex;
     private Coroutine animRoutine;
+    private Sprite[] deathFrames;
+    private float deathRate = 8f;
+    public bool HasDeathAnimation => deathFrames != null && deathFrames.Length > 0;
+    public bool DeathAnimationPlayed { get; private set; }
+
+    public void SetDeathAnimation(Sprite[] sprites, float rate)
+    {
+        deathFrames = sprites;
+        deathRate = rate > 0 ? rate : 8f;
+        DeathAnimationPlayed = false;
+    }
+
+    public IEnumerator PlayDeathAnimation()
+    {
+        if (!HasDeathAnimation || DeathAnimationPlayed || artwork == null) yield break;
+        DeathAnimationPlayed = true;
+        StopAnim();
+        if (windupRoutine != null) { StopCoroutine(windupRoutine); windupRoutine = null; }
+        artwork.rectTransform.localScale = Vector3.one;
+        artwork.color = Color.white;
+        artwork.raycastTarget = false;
+        if (selectionBox != null) selectionBox.enabled = false;
+        if (intentText != null) intentText.enabled = false;
+        // 按像素密度和死亡帧的原点对齐，避免站立到倒地时突然缩小或跳位。
+        var idle = frames != null && frames.Length > 0 ? frames[0] : artwork.sprite;
+        if (idle != null)
+        {
+            var rect = artwork.rectTransform.rect;
+            float scale = Mathf.Min(rect.width / idle.rect.width, rect.height / idle.rect.height);
+            var first = deathFrames[0];
+            artwork.rectTransform.sizeDelta = first.rect.size * scale;
+            artwork.rectTransform.pivot = new Vector2(first.pivot.x / first.rect.width, first.pivot.y / first.rect.height);
+        }
+        var wait = new WaitForSeconds(1f / deathRate);
+        foreach (var sprite in deathFrames)
+        {
+            if (artwork == null) yield break;
+            artwork.sprite = sprite;
+            artwork.rectTransform.pivot = new Vector2(sprite.pivot.x / sprite.rect.width, sprite.pivot.y / sprite.rect.height);
+            yield return wait;
+        }
+        // 最后一帧额外保留片刻，再允许战斗面板移除整个敌人槽位。
+        yield return new WaitForSeconds(0.3f);
+    }
+
     private float frameRate = 12f;
     private bool selected;
     private Vector2 artDefaultSize = new Vector2(120f, 120f);
@@ -239,6 +284,7 @@ public class EnemySlotUI : MonoBehaviour, IPointerClickHandler
 
     public void RefreshAll()
     {
+        if (DeathAnimationPlayed) return;
         RefreshHp();
         RefreshStatus();
         SyncBurrowVisual();
@@ -351,7 +397,7 @@ public class EnemySlotUI : MonoBehaviour, IPointerClickHandler
     private void ApplySelectedVisual()
     {
         // 阵亡不做特殊处理：命中后整个槽位会被删除
-        bool on = selected;
+        bool on = selected && !DeathAnimationPlayed;
 
         if (selectionBox != null)
         {

@@ -1,31 +1,7 @@
 fileFormatVersion: 2
 guid: d4b2d292579aeea479149f97506a57a2
 TextureImporter:
-  internalIDToNameTable:
-  - first:
-      213: 7405485397502971187
-    second: m20_Idle_0
-  - first:
-      213: -1542506914822485481
-    second: m20_Idle_1
-  - first:
-      213: -5944869497858518039
-    second: m20_Idle_2
-  - first:
-      213: -5637191795034435280
-    second: m20_Idle_3
-  - first:
-      213: 4720461968982245204
-    second: m20_Idle_4
-  - first:
-      213: 5148699869781584711
-    second: m20_Idle_5
-  - first:
-      213: 6529025178140404571
-    second: m20_Idle_6
-  - first:
-      213: 6563636218425796458
-    second: m20_Idle_7
+  internalIDToNameTable: []
   externalObjects: {}
   serializedVersion: 12
   mipmaps:
@@ -54,7 +30,7 @@ TextureImporter:
   cubemapConvolution: 0
   seamlessCubemap: 0
   textureFormat: 1
-  maxTextureSize: 2048
+  maxTextureSize: 4096
   textureSettings:
     serializedVersion: 2
     filterMode: 0
@@ -68,7 +44,7 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 2
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
@@ -91,10 +67,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
-    textureFormat: 4
-    textureCompression: 1
+    textureFormat: -1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -103,10 +79,10 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
     buildTarget: Standalone
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
-    textureFormat: 4
-    textureCompression: 1
+    textureFormat: -1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -117,169 +93,121 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: 14_0
+      name: BurrowingWormIdle_00
       rect:
         serializedVersion: 2
-        x: 24
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 0
+        y: 640
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 33dc18babb195c660800000000000000
+      spriteID: a768be17c09a4ec58e29bdf758b71e4c
       internalID: 7405485397502971187
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 14_1
+      name: BurrowingWormIdle_01
       rect:
         serializedVersion: 2
-        x: 120
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 640
+        y: 640
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 71a0c6e222ae79ae0800000000000000
+      spriteID: 27382332e846448ebdab379e551608a5
       internalID: -1542506914822485481
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 14_2
+      name: BurrowingWormIdle_02
       rect:
         serializedVersion: 2
-        x: 216
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 1280
+        y: 640
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 9e3961060b49f7da0800000000000000
+      spriteID: b81d9f6b2d7441e597dd4b6956b12b86
       internalID: -5944869497858518039
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 14_3
+      name: BurrowingWormIdle_03
       rect:
         serializedVersion: 2
-        x: 312
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 0
+        y: 0
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 031d936fdeba4c1b0800000000000000
+      spriteID: 6cf3a507a75b42eeab050c0e49479f1b
       internalID: -5637191795034435280
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 14_4
+      name: BurrowingWormIdle_04
       rect:
         serializedVersion: 2
-        x: 408
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 640
+        y: 0
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 45f7de49623728140800000000000000
+      spriteID: ae3815ae1bf1427a8bfb0107dc74f955
       internalID: 4720461968982245204
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: 14_5
+      name: BurrowingWormIdle_05
       rect:
         serializedVersion: 2
-        x: 504
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 1280
+        y: 0
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 74b6e69a04bd37740800000000000000
+      spriteID: dedfba23f23848e0ba1ebc46f88fbb77
       internalID: 5148699869781584711
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 14_6
-      rect:
-        serializedVersion: 2
-        x: 600
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b5be3a8aec1cb9a50800000000000000
-      internalID: 6529025178140404571
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 14_7
-      rect:
-        serializedVersion: 2
-        x: 696
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: a6768227d58b61b50800000000000000
-      internalID: 6563636218425796458
       vertices: []
       indices: 
       edges: []
@@ -287,7 +215,7 @@ TextureImporter:
     outline: []
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 5514478362674f0ebd83ea7969fc2d7c
     internalID: 0
     vertices: []
     indices: 
@@ -295,17 +223,13 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      14_0: 7405485397502971187
-      14_1: -1542506914822485481
-      14_2: -5944869497858518039
-      14_3: -5637191795034435280
-      14_4: 4720461968982245204
-      14_5: 5148699869781584711
-      14_6: 6529025178140404571
-      14_7: 6563636218425796458
+      BurrowingWormIdle_00: 7405485397502971187
+      BurrowingWormIdle_01: -1542506914822485481
+      BurrowingWormIdle_02: -5944869497858518039
+      BurrowingWormIdle_03: -5637191795034435280
+      BurrowingWormIdle_04: 4720461968982245204
+      BurrowingWormIdle_05: 5148699869781584711
   spritePackingTag: 
-  pSDRemoveMatte: 0
-  pSDShowRemoveMatteOption: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 

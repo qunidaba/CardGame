@@ -1,37 +1,7 @@
 fileFormatVersion: 2
 guid: aa951e671aa4c944ba743fce26ebb337
 TextureImporter:
-  internalIDToNameTable:
-  - first:
-      213: 3138668064292814035
-    second: m16_Idle_0
-  - first:
-      213: -6254697531471865503
-    second: m16_Idle_1
-  - first:
-      213: 8750419640474752497
-    second: m16_Idle_2
-  - first:
-      213: -6590919384002523517
-    second: m16_Idle_3
-  - first:
-      213: -8677673117171833025
-    second: m16_Idle_4
-  - first:
-      213: 8871365978626285873
-    second: m16_Idle_5
-  - first:
-      213: 668459368266015956
-    second: m16_Idle_6
-  - first:
-      213: -3901036486310624124
-    second: m16_Idle_7
-  - first:
-      213: 641520506094901713
-    second: m16_Idle_8
-  - first:
-      213: -4947974993714929292
-    second: m16_Idle_9
+  internalIDToNameTable: []
   externalObjects: {}
   serializedVersion: 12
   mipmaps:
@@ -60,7 +30,7 @@ TextureImporter:
   cubemapConvolution: 0
   seamlessCubemap: 0
   textureFormat: 1
-  maxTextureSize: 2048
+  maxTextureSize: 4096
   textureSettings:
     serializedVersion: 2
     filterMode: 0
@@ -74,7 +44,7 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 2
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
@@ -97,10 +67,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
-    textureFormat: 4
-    textureCompression: 1
+    textureFormat: -1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -109,10 +79,10 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
     buildTarget: Standalone
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
-    textureFormat: 4
-    textureCompression: 1
+    textureFormat: -1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -126,18 +96,17 @@ TextureImporter:
       name: 4_0
       rect:
         serializedVersion: 2
-        x: 50
-        y: 20
-        width: 70
-        height: 100
-      alignment: 0
+        x: 16
+        y: 528
+        width: 480
+        height: 480
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 3dc3900a9f9ce8b20800000000000000
+      spriteID: c21117b3dd9b4811afe7b634b19a5446
       internalID: 3138668064292814035
       vertices: []
       indices: 
@@ -147,18 +116,17 @@ TextureImporter:
       name: 4_1
       rect:
         serializedVersion: 2
-        x: 225
-        y: 20
-        width: 70
-        height: 100
-      alignment: 0
+        x: 528
+        y: 528
+        width: 480
+        height: 480
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 1695b13ebb9d239a0800000000000000
+      spriteID: 25c625998ed74e47be2811936e7ffbaa
       internalID: -6254697531471865503
       vertices: []
       indices: 
@@ -168,18 +136,17 @@ TextureImporter:
       name: 4_2
       rect:
         serializedVersion: 2
-        x: 400
-        y: 20
-        width: 70
-        height: 100
-      alignment: 0
+        x: 1040
+        y: 528
+        width: 480
+        height: 480
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 1f559122d4cbf6970800000000000000
+      spriteID: 984d1ade7a824be48b8639c6932a3f57
       internalID: 8750419640474752497
       vertices: []
       indices: 
@@ -189,18 +156,17 @@ TextureImporter:
       name: 4_3
       rect:
         serializedVersion: 2
-        x: 575
-        y: 20
-        width: 70
-        height: 100
-      alignment: 0
+        x: 16
+        y: 13
+        width: 480
+        height: 480
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 38e0b4d8db95884a0800000000000000
+      spriteID: ba2c538661e3432bbc1331ca46954089
       internalID: -6590919384002523517
       vertices: []
       indices: 
@@ -210,18 +176,17 @@ TextureImporter:
       name: 4_4
       rect:
         serializedVersion: 2
-        x: 750
-        y: 20
-        width: 70
-        height: 100
-      alignment: 0
+        x: 528
+        y: 19
+        width: 480
+        height: 480
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: f372406b646b29780800000000000000
+      spriteID: 03a4e24225dc4fe5bb9aee970bb61742
       internalID: -8677673117171833025
       vertices: []
       indices: 
@@ -231,103 +196,18 @@ TextureImporter:
       name: 4_5
       rect:
         serializedVersion: 2
-        x: 925
-        y: 20
-        width: 70
-        height: 100
-      alignment: 0
+        x: 1041
+        y: 19
+        width: 480
+        height: 480
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 1316184ea5c6d1b70800000000000000
+      spriteID: 47f9a96981c8434eaa3783f2ae8c2cbf
       internalID: 8871365978626285873
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 4_6
-      rect:
-        serializedVersion: 2
-        x: 1100
-        y: 20
-        width: 70
-        height: 100
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4d42748f048d64900800000000000000
-      internalID: 668459368266015956
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 4_7
-      rect:
-        serializedVersion: 2
-        x: 1275
-        y: 20
-        width: 70
-        height: 100
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4840e99fbfbbcd9c0800000000000000
-      internalID: -3901036486310624124
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 4_8
-      rect:
-        serializedVersion: 2
-        x: 1450
-        y: 20
-        width: 70
-        height: 100
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 1d95ae9508327e800800000000000000
-      internalID: 641520506094901713
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: 4_9
-      rect:
-        serializedVersion: 2
-        x: 1625
-        y: 20
-        width: 70
-        height: 100
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4712b1e65f2455bb0800000000000000
-      internalID: -4947974993714929292
       vertices: []
       indices: 
       edges: []
@@ -335,7 +215,7 @@ TextureImporter:
     outline: []
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 961a4a78a4d84a508f38351fd34f046c
     internalID: 0
     vertices: []
     indices: 
@@ -349,13 +229,7 @@ TextureImporter:
       4_3: -6590919384002523517
       4_4: -8677673117171833025
       4_5: 8871365978626285873
-      4_6: 668459368266015956
-      4_7: -3901036486310624124
-      4_8: 641520506094901713
-      4_9: -4947974993714929292
   spritePackingTag: 
-  pSDRemoveMatte: 0
-  pSDShowRemoveMatteOption: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 

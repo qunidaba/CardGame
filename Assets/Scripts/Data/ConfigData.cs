@@ -6,6 +6,8 @@ namespace Roguelike.Data
     public class EnemyData
     {
         public int id;
+        public string deathImage;                         // 可选死亡图集，播放一次后移除
+        public float deathFrameRate = 8f;
         public string name;
         public string image;                              // 单张立绘 或 帧文件夹路径（Resources）
         public List<string> frames = new List<string>();  // 多帧名称（图集/切片），按顺序循环播放

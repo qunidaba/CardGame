@@ -2,6 +2,8 @@
     "enemies": [
         {
             "id": 1,
+            "deathImage": "Enemies/GoblinDeath",
+            "deathFrameRate": 8,
             "name": "哥布林",
             "image": "Enemies/1",
             "frames": [
@@ -114,12 +116,14 @@
         },
         {
             "id": 2,
+            "deathImage": "Enemies/BeetleDeath",
+            "deathFrameRate": 8,
             "name": "小甲虫",
-            "image": "",
+            "image": "Enemies/2",
             "frames": [
 
 ],
-            "frameRate": 0,
+            "frameRate": 6,
             "burrowImage": null,
             "burrowFrames": [
 
@@ -201,6 +205,8 @@
         },
         {
             "id": 3,
+            "deathImage": "Enemies/GoblinBerserkerDeath",
+            "deathFrameRate": 8,
             "name": "哥布林狂战士",
             "image": "Enemies/3",
             "frames": [
@@ -313,12 +319,14 @@
         },
         {
             "id": 4,
+            "deathImage": "Enemies/CyclopsDeath",
+            "deathFrameRate": 8,
             "name": "独眼怪",
-            "image": "",
+            "image": "Enemies/4",
             "frames": [
 
 ],
-            "frameRate": 0,
+            "frameRate": 6,
             "burrowImage": null,
             "burrowFrames": [
 
@@ -437,12 +445,14 @@
         },
         {
             "id": 5,
+            "deathImage": "Enemies/HolyHammerGuardDeath",
+            "deathFrameRate": 8,
             "name": "圣锤守卫",
             "image": "Enemies/5",
             "frames": [
 
 ],
-            "frameRate": 4,
+            "frameRate": 6,
             "burrowImage": null,
             "burrowFrames": [
 
@@ -536,6 +546,8 @@
         },
         {
             "id": 6,
+            "deathImage": "Enemies/LocksmithGhostDeath",
+            "deathFrameRate": 8,
             "name": "锁匠的亡魂",
             "image": "Enemies/6",
             "frames": [
@@ -610,12 +622,14 @@
         },
         {
             "id": 7,
+            "deathImage": "Enemies/PoisonBatDeath",
+            "deathFrameRate": 8,
             "name": "剧毒蝙蝠",
-            "image": null,
+            "image": "Enemies/7",
             "frames": [
 
 ],
-            "frameRate": 0,
+            "frameRate": 6,
             "burrowImage": null,
             "burrowFrames": [
 
@@ -697,12 +711,14 @@
         },
         {
             "id": 8,
+            "deathImage": "Enemies/TreantDeath",
+            "deathFrameRate": 8,
             "name": "树人",
-            "image": null,
+            "image": "Enemies/8",
             "frames": [
 
 ],
-            "frameRate": 0,
+            "frameRate": 6,
             "burrowImage": null,
             "burrowFrames": [
 
@@ -784,12 +800,14 @@
         },
         {
             "id": 9,
+            "deathImage": "Enemies/FireImpDeath",
+            "deathFrameRate": 8,
             "name": "火焰小鬼",
-            "image": null,
+            "image": "Enemies/9",
             "frames": [
 
 ],
-            "frameRate": 0,
+            "frameRate": 6,
             "burrowImage": null,
             "burrowFrames": [
 
@@ -871,12 +889,14 @@
         },
         {
             "id": 10,
+            "deathImage": "Enemies/SwampFrogDeath",
+            "deathFrameRate": 8,
             "name": "毒沼蛙",
-            "image": null,
+            "image": "Enemies/10",
             "frames": [
 
 ],
-            "frameRate": 0,
+            "frameRate": 6,
             "burrowImage": null,
             "burrowFrames": [
 
@@ -995,12 +1015,14 @@
         },
         {
             "id": 11,
+            "deathImage": "Enemies/WeirdWormDeath",
+            "deathFrameRate": 8,
             "name": "诡异蠕虫",
-            "image": null,
+            "image": "Enemies/11",
             "frames": [
 
 ],
-            "frameRate": 0,
+            "frameRate": 6,
             "burrowImage": null,
             "burrowFrames": [
 
@@ -1107,12 +1129,14 @@
         },
         {
             "id": 12,
+            "deathImage": "Enemies/DevourerDeath",
+            "deathFrameRate": 8,
             "name": "吞噬怪",
-            "image": null,
+            "image": "Enemies/12",
             "frames": [
 
 ],
-            "frameRate": 0,
+            "frameRate": 6,
             "burrowImage": null,
             "burrowFrames": [
 
@@ -1243,12 +1267,14 @@
         },
         {
             "id": 13,
+            "deathImage": "Enemies/AngrySkullDeath",
+            "deathFrameRate": 8,
             "name": "愤怒骷髅头",
-            "image": null,
+            "image": "Enemies/13",
             "frames": [
 
 ],
-            "frameRate": 0,
+            "frameRate": 6,
             "burrowImage": null,
             "burrowFrames": [
 
@@ -1330,17 +1356,19 @@
         },
         {
             "id": 14,
+            "deathImage": "Enemies/BurrowingWormDeath",
+            "deathFrameRate": 8,
             "name": "遁地蠕虫",
-            "image": null,
+            "image": "Enemies/14",
             "frames": [
 
 ],
-            "frameRate": 0,
-            "burrowImage": "14_burrow",
+            "frameRate": 8,
+            "burrowImage": "Enemies/14_burrow",
             "burrowFrames": [
 
 ],
-            "emergeImage": "14_emerge",
+            "emergeImage": "Enemies/14_emerge",
             "emergeFrames": [
 
 ],
@@ -1454,6 +1482,8 @@
         },
         {
             "id": 15,
+            "deathImage": "Enemies/CocoonSpiderDeath",
+            "deathFrameRate": 8,
             "name": "缚茧蛛",
             "image": "",
             "frames": [
@@ -1578,6 +1608,8 @@
         },
         {
             "id": 16,
+            "deathImage": "Enemies/GoblinWizardDeath",
+            "deathFrameRate": 8,
             "name": "哥布林巫师",
             "image": "Enemies/16",
             "frames": [
@@ -1597,8 +1629,8 @@
             "imageScale": 0,
             "imageOffsetX": 0,
             "imageOffsetY": 0,
-            "hp": 350,
-            "maxHp": 350,
+            "hp": 300,
+            "maxHp": 300,
             "intents": [
                 {
                     "type": "Summon",
@@ -1679,6 +1711,8 @@
         },
         {
             "id": 17,
+            "deathImage": "Enemies/DemanderDeath",
+            "deathFrameRate": 8,
             "name": "苛求者",
             "image": "",
             "frames": [
@@ -1803,6 +1837,8 @@
         },
         {
             "id": 22,
+            "deathImage": null,
+            "deathFrameRate": 8,
             "name": "深渊之主",
             "image": null,
             "frames": [

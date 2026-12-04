@@ -1,37 +1,7 @@
 fileFormatVersion: 2
 guid: d63bf1e26a338bd4b9936eca6f5069cd
 TextureImporter:
-  internalIDToNameTable:
-  - first:
-      213: 5187976300472921208
-    second: m20_Disappear_0
-  - first:
-      213: 8456539960492030030
-    second: m20_Disappear_1
-  - first:
-      213: -5254469162709452605
-    second: m20_Disappear_2
-  - first:
-      213: 7264941554451464993
-    second: m20_Disappear_3
-  - first:
-      213: 6312040672034086931
-    second: m20_Disappear_4
-  - first:
-      213: -2973856800374044296
-    second: m20_Disappear_5
-  - first:
-      213: 2966306284987112136
-    second: m20_Disappear_6
-  - first:
-      213: -6835269857169010722
-    second: m20_Disappear_7
-  - first:
-      213: 1885128724615356104
-    second: m20_Disappear_8
-  - first:
-      213: 4259974421239263589
-    second: m20_Disappear_9
+  internalIDToNameTable: []
   externalObjects: {}
   serializedVersion: 12
   mipmaps:
@@ -60,7 +30,7 @@ TextureImporter:
   cubemapConvolution: 0
   seamlessCubemap: 0
   textureFormat: 1
-  maxTextureSize: 2048
+  maxTextureSize: 4096
   textureSettings:
     serializedVersion: 2
     filterMode: 0
@@ -74,7 +44,7 @@ TextureImporter:
   compressionQuality: 50
   spriteMode: 2
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
@@ -97,10 +67,10 @@ TextureImporter:
   platformSettings:
   - serializedVersion: 3
     buildTarget: DefaultTexturePlatform
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
-    textureFormat: 4
-    textureCompression: 1
+    textureFormat: -1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -109,10 +79,10 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   - serializedVersion: 3
     buildTarget: Standalone
-    maxTextureSize: 2048
+    maxTextureSize: 4096
     resizeAlgorithm: 0
-    textureFormat: 4
-    textureCompression: 1
+    textureFormat: -1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -123,211 +93,161 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: m20_Disappear_0
+      name: BurrowingWormBurrow_00
       rect:
         serializedVersion: 2
-        x: 24
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 0
+        y: 640
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 87c65dc45f46ff740800000000000000
+      spriteID: 24c5564129c142458973bc9cb943880a
       internalID: 5187976300472921208
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m20_Disappear_1
+      name: BurrowingWormBurrow_01
       rect:
         serializedVersion: 2
-        x: 120
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 640
+        y: 640
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: e48f5061a4aab5570800000000000000
+      spriteID: 61db8f36c33a4954bf0f256a769ac2ae
       internalID: 8456539960492030030
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m20_Disappear_2
+      name: BurrowingWormBurrow_02
       rect:
         serializedVersion: 2
-        x: 216
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 1280
+        y: 640
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 3c87579c2206417b0800000000000000
+      spriteID: a0ce688e955b4aafb9fe402f7fa5c3a3
       internalID: -5254469162709452605
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m20_Disappear_3
+      name: BurrowingWormBurrow_03
       rect:
         serializedVersion: 2
-        x: 300
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 1920
+        y: 640
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 123cd0b3ad142d460800000000000000
+      spriteID: edbc8b43f11a4b0eb2dd250ef67bb995
       internalID: 7264941554451464993
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m20_Disappear_4
+      name: BurrowingWormBurrow_04
       rect:
         serializedVersion: 2
-        x: 396
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 0
+        y: 0
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 310e8607c8fd89750800000000000000
+      spriteID: 9a47e762ceca481ea7468d89a9fc4dc2
       internalID: 6312040672034086931
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m20_Disappear_5
+      name: BurrowingWormBurrow_05
       rect:
         serializedVersion: 2
-        x: 492
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 640
+        y: 0
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 87943d80ffcbab6d0800000000000000
+      spriteID: 08c795dc5fc64e0c975ec81bf14fc34a
       internalID: -2973856800374044296
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m20_Disappear_6
+      name: BurrowingWormBurrow_06
       rect:
         serializedVersion: 2
-        x: 576
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 1280
+        y: 0
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: 8ca5aab99df6a2920800000000000000
+      spriteID: d4c68dd2e26146a6abac31ee86035c18
       internalID: 2966306284987112136
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: m20_Disappear_7
+      name: BurrowingWormBurrow_07
       rect:
         serializedVersion: 2
-        x: 672
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
+        x: 1920
+        y: 0
+        width: 640
+        height: 640
+      alignment: 9
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
-      tessellationDetail: 0
       bones: []
-      spriteID: edf818b974e3421a0800000000000000
+      spriteID: 7ab6b6ca870e490c9565218abbfae8a5
       internalID: -6835269857169010722
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: m20_Disappear_8
-      rect:
-        serializedVersion: 2
-        x: 768
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 8ce55925692592a10800000000000000
-      internalID: 1885128724615356104
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: m20_Disappear_9
-      rect:
-        serializedVersion: 2
-        x: 864
-        y: 24
-        width: 50
-        height: 50
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 56177327a287e1b30800000000000000
-      internalID: 4259974421239263589
       vertices: []
       indices: 
       edges: []
@@ -335,7 +255,7 @@ TextureImporter:
     outline: []
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 7e685e46e8cf4fb2b3b8eaad9de554ed
     internalID: 0
     vertices: []
     indices: 
@@ -343,19 +263,15 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      m20_Disappear_0: 5187976300472921208
-      m20_Disappear_1: 8456539960492030030
-      m20_Disappear_2: -5254469162709452605
-      m20_Disappear_3: 7264941554451464993
-      m20_Disappear_4: 6312040672034086931
-      m20_Disappear_5: -2973856800374044296
-      m20_Disappear_6: 2966306284987112136
-      m20_Disappear_7: -6835269857169010722
-      m20_Disappear_8: 1885128724615356104
-      m20_Disappear_9: 4259974421239263589
+      BurrowingWormBurrow_00: 5187976300472921208
+      BurrowingWormBurrow_01: 8456539960492030030
+      BurrowingWormBurrow_02: -5254469162709452605
+      BurrowingWormBurrow_03: 7264941554451464993
+      BurrowingWormBurrow_04: 6312040672034086931
+      BurrowingWormBurrow_05: -2973856800374044296
+      BurrowingWormBurrow_06: 2966306284987112136
+      BurrowingWormBurrow_07: -6835269857169010722
   spritePackingTag: 
-  pSDRemoveMatte: 0
-  pSDShowRemoveMatteOption: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 
