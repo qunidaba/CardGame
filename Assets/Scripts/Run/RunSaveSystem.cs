@@ -487,6 +487,7 @@ namespace Roguelike
                 ["difficulty"] = r.difficulty,
                 ["actId"] = r.actId,
                 ["battleIndex"] = r.battleIndex,
+                ["totalBattleIndex"] = r.totalBattleIndex,
                 ["isBossBattle"] = r.isBossBattle,
 
                 ["maxHp"] = r.MaxHp,
@@ -535,6 +536,8 @@ namespace Roguelike
                 ["heartDeathSaveUsed"] = r.heartDeathSaveUsed,
                 ["phoenixUsed"] = r.phoenixUsed,
                 ["battlesSinceShop"] = r.battlesSinceShop,
+                ["chestScheduledBattle"] = r.chestScheduledBattle,
+                ["chestRetryUsed"] = r.chestRetryUsed,
 
                 ["battlesWon"] = r.battlesWon,
                 ["totalDamageDealt"] = r.totalDamageDealt,
@@ -567,6 +570,7 @@ namespace Roguelike
                 difficulty = Mathf.Clamp(GetInt(d, "difficulty", 0), 0, DifficultySystem.MaxDifficulty),
                 actId = GetInt(d, "actId", 1),
                 battleIndex = GetInt(d, "battleIndex", 0),
+                totalBattleIndex = GetInt(d, "totalBattleIndex", 0),
                 isBossBattle = GetBool(d, "isBossBattle", false),
 
                 currentEventStage = GetInt(d, "currentEventStage", 1),
@@ -611,6 +615,8 @@ namespace Roguelike
                 heartDeathSaveUsed = GetBool(d, "heartDeathSaveUsed", false),
                 phoenixUsed = GetBool(d, "phoenixUsed", false),
                 battlesSinceShop = GetInt(d, "battlesSinceShop", 0),
+                chestScheduledBattle = GetInt(d, "chestScheduledBattle", 0),
+                chestRetryUsed = GetBool(d, "chestRetryUsed", false),
 
                 battlesWon = GetInt(d, "battlesWon", 0),
                 totalDamageDealt = GetInt(d, "totalDamageDealt", 0),

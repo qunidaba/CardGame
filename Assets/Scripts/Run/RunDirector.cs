@@ -428,9 +428,10 @@ namespace Roguelike
             if (RunData == null) return;
 
             battleCount++;
+            RunData.totalBattleIndex++;
 
             // 每场战斗重新随机「花色 → 事件」映射与隐藏花色（预览为本场命运）
-            RunData.GenerateSuitEventMap(RunData.seed + battleCount * 131);
+            RunData.GenerateSuitEventMap(RunData.seed + battleCount * 131, RunData.totalBattleIndex);
             // 商店计数：本场出现商店槽 → 清零；没出现 → +1（保底按"出现"算）
             if (RunData.shopSuitIndex >= 0) RunData.battlesSinceShop = 0;
             else RunData.battlesSinceShop++;
@@ -1097,16 +1098,14 @@ namespace Roguelike
                 RunData.nextBattleBonusRelicId = 0;
             }
 
-            // 发放药水
+            // 发放药水（按实际上限，含「炼金术士之石」等 +槽遗物）；满槽则遗物结算后弹替换面板
+            bool rewardPotionNeedsReplace = false;
             if (reward.potionId > 0)
             {
-                if (RunData.potionIds.Count < 3)
-                {
-                    RunData.potionIds.Add(reward.potionId);
+                if (RunData.TryAddPotion(reward.potionId))
                     RunData.LogBattle(JourneyLootRecord.Encode("potion", reward.potionId));
-                }
                 else
-                    Debug.Log("[RunDirector] 药水槽已满，药水丢失");
+                    rewardPotionNeedsReplace = true;
             }
 
             // 发放附魔（RewardPanel 已经处理了选择，这里直接应用选中的）
@@ -1150,8 +1149,45 @@ namespace Roguelike
                 RunData.LogBattle("获得：" + string.Join(" · ", parts));
             }
 
-            // 遗物发完后继续原流程（Boss 胜利 / 事件结算 / 下一场）
-            AcquireRelics(relicIds, () => ContinueAfterReward());
+            // 遗物发完后继续原流程（Boss 胜利 / 事件结算 / 下一场）；药水满槽则先弹替换
+            Action afterRelics;
+            if (rewardPotionNeedsReplace)
+                afterRelics = () => ShowRewardPotionReplace(reward.potionId, ContinueAfterReward);
+            else
+                afterRelics = ContinueAfterReward;
+            AcquireRelics(relicIds, afterRelics);
+        }
+
+        /// <summary>战斗奖励药水满槽：弹「替换 / 丢弃」面板，选完再继续</summary>
+        private void ShowRewardPotionReplace(int potionId, Action onDone)
+        {
+            var potion = ConfigLoader.GetPotion(potionId);
+            var panel = (potion != null && uiManager != null) ? uiManager.ShowPanel<ReplacePickerPanel>() : null;
+            if (panel == null)
+            {
+                Debug.Log("[RunDirector] 药水槽已满，药水丢失");
+                onDone?.Invoke();
+                return;
+            }
+
+            panel.Show("药水槽已满",
+                potion.name, potion.description, "#7FE3A0",
+                ReplacePickerPanel.BuildPotionEntries(RunData),
+                replacedId =>
+                {
+                    if (RunData.TryReplacePotion(replacedId, potionId))
+                    {
+                        RunData.LogBattle(JourneyLootRecord.Encode("potion", potionId, replacedId: replacedId));
+                        Debug.Log($"[RunDirector] 药水替换 → {potion.name}");
+                    }
+                    onDone?.Invoke();
+                },
+                () =>
+                {
+                    Debug.Log($"[RunDirector] 丢弃药水：{potion.name}");
+                    onDone?.Invoke();
+                },
+                "丢弃新药水", newItemIcon: potion.icon, potion: true);
         }
 
         /// <summary>奖励遗物发放完毕后的流程分支</summary>
@@ -1199,6 +1235,19 @@ namespace Roguelike
             // 商店在「战斗开始时」就已决定落在某个花色槽（每个花色 7%，最多一个；4 场保底）。
             // 战斗结束若命运花色命中该槽 → 进商店；否则进该花色对应事件。
             bool isShopSuit = RunData.shopSuitIndex >= 0 && (int)suit == RunData.shopSuitIndex;
+
+            // 「诡异宝箱」保底：命中安排场则判定是否真的进入，没进去就顺延/作废
+            bool chestDue = RunData.IsChestScheduledThisBattle(RunData.totalBattleIndex);
+            if (chestDue)
+            {
+                bool shopTakesSlot = allowShop && isShopSuit;
+                bool enteredChest = !shopTakesSlot
+                    && RunData.GetSuitEventId(suit) == RunData.ChestEventId;
+                if (enteredChest)
+                    RunData.ClearChestSchedule();
+                else
+                    RunData.OnMissedScheduledChest(RunData.totalBattleIndex);
+            }
 
             if (allowShop && isShopSuit)
             {
@@ -1567,7 +1616,7 @@ namespace Roguelike
             if (RunData == null || uiManager == null) return;
 
             // 用与 EnterNextBattle 相同的 seed 预生成下一场的花色→事件映射（保证显示与实际一致）
-            RunData.GenerateSuitEventMap(RunData.seed + (battleCount + 1) * 131);
+            RunData.GenerateSuitEventMap(RunData.seed + (battleCount + 1) * 131, RunData.totalBattleIndex + 1);
             RunData.nextBattleRevealAll = true;   // 占卜后下一场命运一览全显示
 
             var menu = new Roguelike.Data.EventData

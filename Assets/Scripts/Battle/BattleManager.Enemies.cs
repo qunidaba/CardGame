@@ -53,6 +53,7 @@ public partial class BattleManager
                 if (forced != null)
                 {
                     Debug.Log($"[敌人] {unit.Name} 第一回合必定使用「{forced.type}」");
+                    RecordEnemyIntent(unit, forced);
                     return forced;
                 }
             }
@@ -64,6 +65,7 @@ public partial class BattleManager
             var next = queue[0];
             queue.RemoveAt(0);
             Debug.Log($"[敌人] {unit.Name} 序列行动：执行「{next.type}」（剩余 {queue.Count} 步）");
+            RecordEnemyIntent(unit, next);
             return next;
         }
 
@@ -71,7 +73,9 @@ public partial class BattleManager
         if (data == null || data.intents == null || data.intents.Count == 0)
         {
             // 默认行为：普通攻击
-            return new Roguelike.Data.IntentData { type = "Attack", value = 5, hitCount = 1 };
+            var fallback = new Roguelike.Data.IntentData { type = "Attack", value = 5, hitCount = 1 };
+            RecordEnemyIntent(unit, fallback);
+            return fallback;
         }
 
         // 2) 遁地：未遁地时优先使用遁地；已遁地时不能再用（从随机池里排除）
@@ -82,6 +86,7 @@ public partial class BattleManager
             if (burrowIntent != null)
             {
                 Debug.Log($"[敌人] {unit.Name} 优先使用「遁地」");
+                RecordEnemyIntent(unit, burrowIntent);
                 return burrowIntent;
             }
         }
@@ -97,9 +102,22 @@ public partial class BattleManager
         });
         if (candidates.Count == 0) candidates = data.intents;
 
+        // 同一意图最多连续 2 次：若上两次都是同一个意图，本次从候选里排除它（有替代时）
+        if (lastEnemyIntent.TryGetValue(unit, out var lastPicked) && lastPicked != null
+            && enemyIntentStreak.TryGetValue(unit, out var sameStreak) && sameStreak >= 2)
+        {
+            var filtered = candidates.FindAll(i => !SameIntent(i, lastPicked));
+            if (filtered.Count > 0) candidates = filtered;
+        }
+
         int totalWeight = 0;
         foreach (var intent in candidates) totalWeight += Mathf.Max(0, intent.weight);
-        if (totalWeight <= 0) return candidates[0];
+        if (totalWeight <= 0)
+        {
+            var first = candidates[0];
+            RecordEnemyIntent(unit, first);
+            return first;
+        }
 
         int roll = UnityEngine.Random.Range(0, totalWeight);
         int cumulative = 0;
@@ -115,6 +133,7 @@ public partial class BattleManager
         }
 
         // 4) 抽到「序列行动」：整段排入队列，本回合先执行第一步，之后几回合按顺序固定执行
+        RecordEnemyIntent(unit, picked);
         if (picked.type == "Sequence" && picked.actions != null && picked.actions.Count > 0)
         {
             var newQueue = new List<Roguelike.Data.IntentData>(picked.actions);
@@ -126,6 +145,25 @@ public partial class BattleManager
         }
 
         return picked;
+    }
+
+    private static bool SameIntent(Roguelike.Data.IntentData a, Roguelike.Data.IntentData b)
+    {
+        if (a == null || b == null) return false;
+        if (ReferenceEquals(a, b)) return true;
+        return a.type == b.type && a.value == b.value && a.hitCount == b.hitCount
+            && string.Equals(a.status, b.status)
+            && (a.actions?.Count ?? 0) == (b.actions?.Count ?? 0);
+    }
+
+    private void RecordEnemyIntent(BattleUnit unit, Roguelike.Data.IntentData intent)
+    {
+        if (unit == null || intent == null) return;
+        if (lastEnemyIntent.TryGetValue(unit, out var last) && SameIntent(last, intent))
+            enemyIntentStreak[unit] = (enemyIntentStreak.TryGetValue(unit, out var s) ? s : 1) + 1;
+        else
+            enemyIntentStreak[unit] = 1;
+        lastEnemyIntent[unit] = intent;
     }
 
     /// <summary>取指定敌人的配置数据</summary>

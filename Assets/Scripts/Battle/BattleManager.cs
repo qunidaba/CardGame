@@ -123,6 +123,7 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
     public event Action<int> OnDeckCountChanged;
     public event Action<int> OnDiscardCountChanged;
     public event Action OnHandChanged;
+    public event Action OnHandFull;   // 手牌已满仍要抽牌
 
     /// <summary>牌面附魔发生变化（魔导/改造等），UI 订阅强制刷新手牌</summary>
     public event Action OnCardEnchantmentsChanged;
@@ -239,6 +240,12 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
     // 每个敌人各自的意图（本回合将执行的那个）
     private readonly Dictionary<BattleUnit, Roguelike.Data.IntentData> enemyIntents =
         new Dictionary<BattleUnit, Roguelike.Data.IntentData>();
+
+    // 同一意图最多连续 2 次：记录上一次意图与连续次数
+    private readonly Dictionary<BattleUnit, Roguelike.Data.IntentData> lastEnemyIntent =
+        new Dictionary<BattleUnit, Roguelike.Data.IntentData>();
+    private readonly Dictionary<BattleUnit, int> enemyIntentStreak =
+        new Dictionary<BattleUnit, int>();
 
     // --- 对外访问 ---
     public BattleUnit GetPlayer() => player;
@@ -689,6 +696,8 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         enemies.Clear();
         enemyDatas.Clear();
         enemyIntents.Clear();
+        lastEnemyIntent.Clear();
+        enemyIntentStreak.Clear();
         queuedIntents.Clear();
         EnemyAbilities.Clear();
         CurrentTargetIndex = -1;   // 开局不预选敌人，需要玩家点选目标
@@ -725,6 +734,7 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
 
         // 创建遗物效果处理器
         relicProcessor = new RelicEffectProcessor(relicSystem);
+        relicProcessor.OnHandFull = () => OnHandFull?.Invoke();
         relicProcessor.OnPlayerHpChanged = (unit, amount) => OnPlayerHpChanged?.Invoke(unit, amount);
         relicProcessor.OnEnemyHpChanged = (unit, amount) => OnEnemyHpChanged?.Invoke(unit, amount);
         relicProcessor.OnPlayerDefenseChanged = (unit, amount) => OnPlayerDefenseChanged?.Invoke(unit, amount);
@@ -748,6 +758,8 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         enemies.Clear();
         enemyDatas.Clear();
         enemyIntents.Clear();
+        lastEnemyIntent.Clear();
+        enemyIntentStreak.Clear();
         queuedIntents.Clear();
         EnemyAbilities.Clear();
         CurrentTargetIndex = -1;   // 开局不预选敌人，需要玩家点选目标
@@ -1170,6 +1182,7 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         {
             deckPile.ReturnToDeck(overflow);
             foreach (var c in overflow) added.Remove(c);
+            OnHandFull?.Invoke();
         }
 
         if (triggerOnDraw)
@@ -1399,6 +1412,12 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         // 出牌结算窗口开始：本手施加的状态（玩家 buff / 对敌负面状态）延后到本手伤害结算后再生效
         StatusEffectSystem.BeginDeferAdds();
 
+        // 「搜寻」先入队，并为它预留手牌槽位（后续抽牌不会把它挤掉）
+        int searchesThisPlay = 0;
+        foreach (var card in selected)
+            if (card.HasSearch) { PendingSearchCount++; searchesThisPlay++; }
+        relicProcessor.ReservedHandSlots = searchesThisPlay;
+
         // 遗物触发：OnCardPlayed（应用即时效果）
         var ctx = BuildContext();
         ctx.PlayedCards = selected;
@@ -1433,8 +1452,37 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
             foreach (var card in selected)
                 runData.CleansePollution(card.rank, card.suit);
 
+        // 「获得特定牌」类附魔优先于抽牌：回手/连对专家先把牌放回手，再抽牌
+        var toReturn = new List<CardData>();
+        var remaining = new List<CardData>();
+        foreach (var card in selected)
+        {
+            if (card.IsReturnToHand && !returnedThisTurn.Contains(card))
+            {
+                toReturn.Add(card);
+                returnedThisTurn.Add(card);
+            }
+            else
+            {
+                remaining.Add(card);
+            }
+        }
+        if (returnToHandCount > 0)
+        {
+            int n = Mathf.Min(returnToHandCount, remaining.Count);
+            toReturn.AddRange(remaining.Take(n));
+            remaining = remaining.Skip(n).ToList();
+        }
+        returnToHandCount = 0;
+
+        // 回手的牌：动画从弃牌堆位置飞出
+        var actuallyReturned = AddToHand(toReturn, triggerOnDraw: false);
+        foreach (var c in actuallyReturned) fromDiscardToHand.Add(c);
+
         // 应用基础牌型效果（伤害/防御/抽牌/治疗，包含遗物额外伤害）
         relicProcessor.ApplyHandTypeEffects(effects, ctx);
+
+        relicProcessor.ReservedHandSlots = 0;
 
         // 同花顺之巅：本场该花色每张牌额外造成一次伤害（每次独立命中，吃力量）
         foreach (var card in selected)
@@ -1476,38 +1524,8 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         // 本次出牌全部结算完毕：触发「出牌后」类遗物（如魔导书——新附魔下一手才生效）
         relicProcessor?.ApplyEffects("OnPlayResolved", ctx);
 
-        // 附魔「搜寻」：打出后可从弃牌堆取牌回手
-        foreach (var card in selected)
-            if (card.HasSearch) PendingSearchCount++;
-
-        // 回手（每张牌每回合最多一次）/ 连对专家：把部分牌返回手牌而非回牌堆
-        var toReturn = new List<CardData>();
-        var remaining = new List<CardData>();
-        foreach (var card in selected)
-        {
-            if (card.IsReturnToHand && !returnedThisTurn.Contains(card))
-            {
-                toReturn.Add(card);
-                returnedThisTurn.Add(card);
-            }
-            else
-            {
-                remaining.Add(card);
-            }
-        }
-        if (returnToHandCount > 0)
-        {
-            int n = Mathf.Min(returnToHandCount, remaining.Count);
-            toReturn.AddRange(remaining.Take(n));
-            remaining = remaining.Skip(n).ToList();
-        }
-        returnToHandCount = 0;
-
+        // 打出的牌进弃牌堆（放在抽牌之后，避免本手抽回刚打出的牌）
         deckPile.Discard(remaining);
-
-        // 回手的牌：动画从弃牌堆位置飞出
-        var actuallyReturned = AddToHand(toReturn, triggerOnDraw: false);
-        foreach (var c in actuallyReturned) fromDiscardToHand.Add(c);
 
         // 教学：出牌成功事件（在胜负结算前触发，便于教学推进）
         OnPlayerPlayedCards?.Invoke();

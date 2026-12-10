@@ -18,6 +18,8 @@ public class EventPanel : BasePanel
     private Action<int> onOptionChosen;
     private bool built;
     private InventoryBar inventoryBar;
+    private GameObject potionMenu;
+    private RectTransform potionMenuOwner;
     private Image frameImage;
     private Button deckButton;
     private ScrollRect optionsScroll;
@@ -34,6 +36,7 @@ public class EventPanel : BasePanel
     {
         onOptionChosen = onChosen;
         EnsureBuilt();
+        ClosePotionMenu();
         frameImage.gameObject.SetActive(true);
         ChapterBackgroundUI.Apply(transform, RunDirector.Instance?.RunData?.actId ?? 1);
         ApplyEventTheme(ev != null ? ev.theme : null);
@@ -128,6 +131,7 @@ public class EventPanel : BasePanel
     /// <summary>只隐藏中间事件卡，背景和原有槽位保持原位。</summary>
     public void HideEventCard()
     {
+        ClosePotionMenu();
         if (frameImage != null) frameImage.gameObject.SetActive(false);
     }
 
@@ -303,6 +307,139 @@ public class EventPanel : BasePanel
 
         // 左上角：只读遗物栏 + 药水栏（布局同战斗面板）
         inventoryBar = InventoryBar.Build(transform);
+        // 事件中药水可点击：治疗药水可使用，其它药水可丢弃
+        inventoryBar.onPotionClicked = OnEventPotionClicked;
+    }
+
+    private void OnEventPotionClicked(PotionData p, RectTransform slot)
+    {
+        if (p == null || slot == null) return;
+        var run = RunDirector.Instance != null ? RunDirector.Instance.RunData : null;
+        if (run == null) return;
+
+        // 同一个槽再次点击 → 收起
+        if (potionMenu != null && potionMenuOwner == slot)
+        {
+            ClosePotionMenu();
+            return;
+        }
+        ClosePotionMenu();
+
+        bool canUse = p.effect != null && p.effect.type == "HealPercent";
+
+        var menu = new GameObject("PotionQuickMenu", typeof(RectTransform));
+        menu.transform.SetParent(slot, false);
+        var rt = menu.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0f);
+        rt.pivot = new Vector2(0.5f, 1f);
+        rt.anchoredPosition = new Vector2(0f, -6f);
+        potionMenu = menu;
+        potionMenuOwner = slot;
+
+        var items = new System.Collections.Generic.List<(string label, Action action)>();
+        if (canUse) items.Add(("使用", () => UseHealPotionInEvent(run, p)));
+        items.Add(("丢弃", () => DiscardPotionInEvent(run, p)));
+        items.Add(("×", null));
+
+        const float h = 34f;
+        const float gap = 6f;
+        var widths = new float[items.Count];
+        float total = 0f;
+        for (int i = 0; i < items.Count; i++)
+        {
+            widths[i] = items[i].label == "×" ? 30f : 76f;
+            total += widths[i];
+        }
+        total += gap * (items.Count - 1);
+        rt.sizeDelta = new Vector2(total, h);
+
+        float x = -total / 2f;
+        for (int i = 0; i < items.Count; i++)
+        {
+            float cx = x + widths[i] / 2f;
+            CreateMenuButton(menu.transform, items[i].label, widths[i], h, cx, items[i].action);
+            x += widths[i] + gap;
+        }
+    }
+
+    private void CreateMenuButton(Transform parent, string label, float width, float height, float x, Action onClick)
+    {
+        var go = new GameObject("MenuBtn", typeof(RectTransform), typeof(Image), typeof(Button));
+        go.transform.SetParent(parent, false);
+        var rt = go.GetComponent<RectTransform>();
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(width, height);
+        rt.anchoredPosition = new Vector2(x, 0f);
+
+        var img = go.GetComponent<Image>();
+        img.color = new Color(0.24f, 0.26f, 0.33f, 0.98f);
+        var btn = go.GetComponent<Button>();
+        btn.targetGraphic = img;
+        var colors = btn.colors;
+        colors.highlightedColor = new Color(0.36f, 0.4f, 0.5f, 1f);
+        colors.pressedColor = new Color(0.18f, 0.2f, 0.26f, 1f);
+        btn.colors = colors;
+        btn.onClick.AddListener(() =>
+        {
+            if (onClick != null) onClick();
+            else ClosePotionMenu();
+        });
+
+        var t = CreateText(go.transform, "Label", Res.Load<TMP_FontAsset>("Fonts/simhei SDF"), 18, TextAlignmentOptions.Center, new Vector2(width, height));
+        t.text = label;
+        t.enableWordWrapping = false;
+        var lrt = t.rectTransform;
+        lrt.anchorMin = Vector2.zero;
+        lrt.anchorMax = Vector2.one;
+        lrt.offsetMin = Vector2.zero;
+        lrt.offsetMax = Vector2.zero;
+    }
+
+    private void UseHealPotionInEvent(RunData run, PotionData p)
+    {
+        if (run == null || p == null) return;
+        float pct = ToFloat(p.effect != null ? p.effect.value : null);
+        int heal = Mathf.Max(1, Mathf.RoundToInt(run.MaxHp * pct));
+        run.CurrentHp = Mathf.Min(run.MaxHp, run.CurrentHp + heal);
+        run.TryRemovePotion(p.id);
+        ClosePotionMenu();
+        RefreshEventVitals();
+    }
+
+    private void DiscardPotionInEvent(RunData run, PotionData p)
+    {
+        if (run == null || p == null) return;
+        run.TryRemovePotion(p.id);
+        ClosePotionMenu();
+        RefreshEventVitals();
+    }
+
+    private void ClosePotionMenu()
+    {
+        if (potionMenu != null) Destroy(potionMenu);
+        potionMenu = null;
+        potionMenuOwner = null;
+    }
+
+    private void RefreshEventVitals()
+    {
+        inventoryBar?.Refresh();
+        if (infoText == null) return;
+
+        var run = RunDirector.Instance != null ? RunDirector.Instance.RunData : null;
+        CurrencyUI.Set(infoText, run != null ? $"生命 {run.CurrentHp}/{run.MaxHp}\n金币 {run.Gold}" : "");
+    }
+
+    private static float ToFloat(object value)
+    {
+        if (value == null) return 0f;
+        if (value is float f) return f;
+        if (value is double d) return (float)d;
+        if (value is int i) return i;
+        if (value is long l) return l;
+        if (float.TryParse(value.ToString(), out var parsed)) return parsed;
+        return 0f;
     }
 
     private void CreateOptionButton(string text, Action onClick, bool interactable = true)

@@ -56,7 +56,8 @@ public class DeckPile
     }
 
     /// <summary>
-    /// 从牌堆顶部抽取指定数量的牌（牌堆为空则抽多少算多少）
+    /// 从牌堆顶部抽取指定数量的牌。牌堆空了但还需要抽时，会把弃牌堆洗回牌堆再继续。
+    /// 牌堆和弃牌堆都空时才抽多少算多少。
     /// </summary>
     public List<CardData> Draw(int count)
     {
@@ -64,7 +65,12 @@ public class DeckPile
 
         for (int i = 0; i < count; i++)
         {
-            if (cards.Count == 0) break;
+            if (cards.Count == 0)
+            {
+                if (discard.Count == 0) break;
+                ReshuffleDiscardIntoDeck();
+                if (cards.Count == 0) break;
+            }
 
             drawn.Add(cards[cards.Count - 1]);
             cards.RemoveAt(cards.Count - 1);

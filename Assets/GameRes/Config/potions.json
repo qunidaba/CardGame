@@ -3,11 +3,11 @@
         {
             "id": 1,
             "name": "治疗药水",
-            "description": "回复 10% 最大生命",
+            "description": "回复 20% 最大生命",
             "rarity": "Common",
             "effect": {
                 "type": "HealPercent",
-                "value": 0.1,
+                "value": 0.2,
                 "duration": -1,
                 "status": null,
                 "target": null

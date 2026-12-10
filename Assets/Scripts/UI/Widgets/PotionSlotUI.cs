@@ -25,6 +25,7 @@ public class PotionSlotUI : MonoBehaviour, IPointerClickHandler, IPointerEnterHa
     }
 
     public bool IsEmpty => potion == null;
+    public PotionData Potion => potion;
 
     public void SetPotion(PotionData p)
     {

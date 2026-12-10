@@ -26,6 +26,8 @@ namespace Roguelike
         public Action OnHandChanged;
         public Action<int> OnDeckCountChanged;
         public Action OnCardVisualsChanged;   // 牌面（花色/点数）被临时改变时通知 UI 刷新
+    public Action OnHandFull;             // 手牌已满仍要抽牌时通知 UI
+    public int ReservedHandSlots;         // 为待处理的「搜寻」预留的手牌槽位
 
         // 「同化之心」临时变成红桃的手牌（记录原判定花色，回合结束恢复）
         private class HeartifiedCard
@@ -96,6 +98,30 @@ namespace Roguelike
         /// <summary>
         /// 应用牌型效果（包含遗物额外加成）
         /// </summary>
+        /// <summary>抽牌进手牌：遵守手牌上限与「搜寻」预留槽位；被挤掉/抽不下时通知手牌已满。</summary>
+        private void DrawIntoHand(Context ctx, int count)
+        {
+            if (ctx?.HandArea == null || ctx.DeckPile == null || count <= 0) return;
+
+            int reserve = Mathf.Max(0, ReservedHandSlots);
+            int freeSpace = ctx.HandArea.MaxSize - ctx.HandArea.Count;
+            int space = freeSpace - reserve;
+            int canDraw = Mathf.Min(count, Mathf.Max(0, space));
+            // 只有「手牌本身已经装不下」才提示；单纯被搜寻预留挤掉不提示
+            if (canDraw < count && freeSpace < count) OnHandFull?.Invoke();
+            if (canDraw <= 0) return;
+
+            var drawn = ctx.DeckPile.Draw(canDraw);
+            var overflow = ctx.HandArea.AddCards(drawn);
+            if (overflow != null && overflow.Count > 0)
+            {
+                ctx.DeckPile.ReturnToDeck(overflow);
+                OnHandFull?.Invoke();
+            }
+            OnHandChanged?.Invoke();
+            OnDeckCountChanged?.Invoke(ctx.DeckPile.Count);
+        }
+
         public void ApplyHandTypeEffects(List<HandEffectTable.HandEffect> effects, Context ctx)
         {
             int lastDamageDealt = 0;
@@ -140,12 +166,7 @@ namespace Roguelike
                         break;
 
                     case HandEffectTable.EffectType.DrawCard:
-                        var drawn = ctx.DeckPile.Draw(effect.value);
-                        var drawOverflow = ctx.HandArea.AddCards(drawn);
-                        if (drawOverflow != null && drawOverflow.Count > 0) ctx.DeckPile.ReturnToDeck(drawOverflow);
-                        Debug.Log($"额外抽了 {drawn.Count} 张牌");
-                        OnHandChanged?.Invoke();
-                        OnDeckCountChanged?.Invoke(ctx.DeckPile.Count);
+                        DrawIntoHand(ctx, effect.value);
                         break;
 
                     case HandEffectTable.EffectType.Heal:
@@ -250,11 +271,7 @@ namespace Roguelike
                     break;
 
                 case "AddDrawOnPlay":
-                    var drawn = ctx.DeckPile.Draw(GetIntValue(effect.value));
-                    var overflow = ctx.HandArea.AddCards(drawn);
-                    if (overflow != null && overflow.Count > 0) ctx.DeckPile.ReturnToDeck(overflow);
-                    OnHandChanged?.Invoke();
-                    OnDeckCountChanged?.Invoke(ctx.DeckPile.Count);
+                    DrawIntoHand(ctx, GetIntValue(effect.value));
                     break;
 
                 case "AddHealOnPlay":
@@ -411,13 +428,7 @@ namespace Roguelike
                     {
                         ctx.Player.LoseHp(amount);   // 失去生命（无视防御）
                         if (ctx.DeckPile != null && ctx.HandArea != null)
-                        {
-                            var bonusDraw = ctx.DeckPile.Draw(1);
-                            var over = ctx.HandArea.AddCards(bonusDraw);
-                            if (over != null && over.Count > 0) ctx.DeckPile.ReturnToDeck(over);
-                            OnHandChanged?.Invoke();
-                            OnDeckCountChanged?.Invoke(ctx.DeckPile.Count);
-                        }
+                            DrawIntoHand(ctx, 1);
                     }
                     else
                     {

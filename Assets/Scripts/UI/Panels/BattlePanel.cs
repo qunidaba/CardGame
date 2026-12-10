@@ -402,6 +402,7 @@ public partial class BattlePanel : BasePanel
         battleManager.OnDeckCountChanged += count => RefreshPileCounts();
         battleManager.OnDiscardCountChanged += count => RefreshPileCounts();
         battleManager.OnHandChanged += OnHandChanged;
+        battleManager.OnHandFull += OnHandFull;
 
         battleManager.OnGoldChanged += gold => { CurrencyUI.Set(goldText, $"金币: {gold}"); AudioManager.Instance?.Play(Sfx.Coin); };
         battleManager.OnRelicsChanged += RefreshRelics;
@@ -455,6 +456,7 @@ public partial class BattlePanel : BasePanel
         battleManager.OnDeckCountChanged -= count => RefreshPileCounts();
         battleManager.OnDiscardCountChanged -= count => RefreshPileCounts();
         battleManager.OnHandChanged -= OnHandChanged;
+        battleManager.OnHandFull -= OnHandFull;
 
         battleManager.OnGoldChanged -= gold => goldText.text = $"金币: {gold}";
         battleManager.OnRelicsChanged -= RefreshRelics;
@@ -1029,6 +1031,19 @@ public partial class BattlePanel : BasePanel
         hlg.childControlHeight = false;
         hlg.childForceExpandWidth = false;
         hlg.childForceExpandHeight = false;
+        hlg.padding = new RectOffset(0, 0, 0, 0);
+
+        // HorizontalLayoutGroup 只有在「容器比内容宽」时才做 MiddleCenter 偏移；
+        // 容器太窄（预制体里只有 100 宽）时图标一多就会从左侧开始排。
+        // 把容器按屏幕宽度撑开，保证始终以锚点为中心居中。
+        var rt = container as RectTransform;
+        if (rt != null)
+        {
+            rt.pivot = new Vector2(0.5f, rt.pivot.y);
+            rt.anchoredPosition = new Vector2(0f, rt.anchoredPosition.y);
+            if (rt.sizeDelta.x < DesignW)
+                rt.sizeDelta = new Vector2(DesignW, rt.sizeDelta.y);
+        }
     }
 
     private void ApplyResponsiveLayout()
@@ -1357,6 +1372,11 @@ private void OnEnemyTurnStart()
         // 手牌数变化会影响「抽髓」这类按手牌数算伤害的意图数值，出牌时立即刷新敌人意图显示
         if (battleManager != null && battleManager.IsPlayerTurn)
             OnEnemyIntentReady();
+    }
+
+    private void OnHandFull()
+    {
+        ShowToast("手牌已满");
     }
 
     private void OnSelectionChanged()

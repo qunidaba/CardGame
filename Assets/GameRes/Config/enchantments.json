@@ -635,7 +635,7 @@
         {
             "id": 60,
             "name": "万能牌",
-            "description": "常驻：可手动改变此牌的判定花色与点数",
+            "description": "改造：可手动改变此牌的判定花色与点数",
             "trigger": "Passive",
             "effects": [
                 {
@@ -655,7 +655,7 @@
         {
             "id": 61,
             "name": "变色",
-            "description": "常驻：可手动改变此牌的判定花色",
+            "description": "改造：可手动改变此牌的判定花色",
             "trigger": "Passive",
             "effects": [
                 {
@@ -675,7 +675,7 @@
         {
             "id": 62,
             "name": "镜牌",
-            "description": "常驻：可变为手牌中另一张牌的复制（花色、点数、附魔一致）",
+            "description": "改造：可变为手牌中另一张牌的复制（花色、点数、附魔一致）",
             "trigger": "Passive",
             "effects": [
                 {

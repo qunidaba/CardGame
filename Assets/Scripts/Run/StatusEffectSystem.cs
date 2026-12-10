@@ -370,6 +370,11 @@ namespace Roguelike
                             effects.RemoveAt(i);
                             OnEffectRemoved?.Invoke(effect.type, effect.amount);
                         }
+                        else
+                        {
+                            // 回合数减少但还在：通知刷新，否则状态栏会一直显示旧回合数
+                            OnEffectChanged?.Invoke(effect.type, effect.amount);
+                        }
                     }
                 }
             }

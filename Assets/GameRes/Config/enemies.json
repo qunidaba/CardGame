@@ -397,7 +397,7 @@
                     "value": 0,
                     "multiHit": false,
                     "hitCount": 1,
-                    "description": "攻击10 + 易伤5（2回合）",
+                    "description": "",
                     "weight": 20,
                     "status": null,
                     "duration": -1,

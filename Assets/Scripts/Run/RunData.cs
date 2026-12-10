@@ -168,6 +168,13 @@ namespace Roguelike
         public bool phoenixUsed = false;          // 遗物「不死鸟」是否已用
         public int battlesSinceShop = 0;          // 连续「没出现商店」的战斗数（4 场保底）
 
+        // 「诡异宝箱」保底：拿到钥匙(遗物30/31)后随机 1~3 场，把黑桃事件变为宝箱；
+        // 那一场没进入则往后顺延 2 场；再没进入就失效。宝箱不再自然刷新。
+        public const int ChestEventId = 36;
+        public int totalBattleIndex = 0;          // 全局战斗序号（跨章节连续，Boss 也算）
+        public int chestScheduledBattle = 0;      // 目标全局战斗序号（0=无）
+        public bool chestRetryUsed = false;       // 是否已用过一次「顺延 2 场」
+
         /// <summary>遗物触发计数（如「滋养手环」每局最多 5 次）</summary>
         public Dictionary<string, int> relicCounters = new Dictionary<string, int>();
         public int GetRelicCounter(string key) => relicCounters.TryGetValue(key, out var v) ? v : 0;
@@ -507,7 +514,21 @@ namespace Roguelike
             CodexData.DiscoverRelic(relicId);   // 图鉴
             ApplyRelicAcquireEffects(relicId);   // 应用 OnAcquire 效果（如 神之血 +10 最大生命）
             OnRelicsChanged?.Invoke();
+
+            // 钥匙 → 安排「诡异宝箱」保底
+            if (relicId == 30 || relicId == 31)
+                ScheduleChestForKey();
+
             return true;
+        }
+
+        /// <summary>获得钥匙后安排宝箱：随机 1~3 场后的黑桃事件变成「诡异宝箱」。</summary>
+        private void ScheduleChestForKey()
+        {
+            if (visitedEventIds.Contains(ChestEventId)) return;   // 已经开过箱子，不再安排
+            int delay = UnityEngine.Random.Range(1, 4);           // 1~3
+            chestScheduledBattle = totalBattleIndex + delay;
+            chestRetryUsed = false;
         }
 
         /// <summary>应用遗物的「获得时」效果（trigger = OnAcquire）</summary>
@@ -658,13 +679,21 @@ namespace Roguelike
         /// 每局开始调用：为四个花色各随机分配一个该主题下的事件
         /// 并随机隐藏其中 1~2 个花色的事件
         /// </summary>
-        public void GenerateSuitEventMap(int seed)
+        public void GenerateSuitEventMap(int seed, int battleIndex = -1)
         {
             var rng = new System.Random(seed);
             spadeEventId = PickEventForTheme("Spade", rng);
             heartEventId = PickEventForTheme("Heart", rng);
             clubEventId = PickEventForTheme("Club", rng);
             diamondEventId = PickEventForTheme("Diamond", rng);
+
+            // 「诡异宝箱」保底：命中安排的那一场，把黑桃事件强制设为宝箱
+            if (battleIndex >= 0
+                && chestScheduledBattle == battleIndex
+                && !visitedEventIds.Contains(ChestEventId))
+            {
+                spadeEventId = ChestEventId;
+            }
 
             // 随机隐藏 1~2 个花色
             hiddenSuitIndices.Clear();
@@ -711,6 +740,9 @@ namespace Roguelike
         {
             if (ev == null) return false;
 
+            // 「诡异宝箱」只通过钥匙保底安排出现，不参与自然刷新
+            if (ev.id == ChestEventId) return false;
+
             // 一局只出现一次的事件：已经出现过就不再进入池子
             if (ev.once && visitedEventIds.Contains(ev.id)) return false;
 
@@ -721,6 +753,28 @@ namespace Roguelike
                 case "HasMainDestiny": return HasMainDestiny;
                 default: return true;
             }
+        }
+
+        /// <summary>本场战斗是否是「诡异宝箱」保底安排的那一场。</summary>
+        public bool IsChestScheduledThisBattle(int battleIndex)
+            => chestScheduledBattle > 0 && chestScheduledBattle == battleIndex;
+
+        public void ClearChestSchedule()
+        {
+            chestScheduledBattle = 0;
+            chestRetryUsed = false;
+        }
+
+        /// <summary>本场没进入宝箱：没用过顺延就再往后 2 场，否则作废。</summary>
+        public void OnMissedScheduledChest(int battleIndex)
+        {
+            if (chestRetryUsed)
+            {
+                ClearChestSchedule();
+                return;
+            }
+            chestRetryUsed = true;
+            chestScheduledBattle = battleIndex + 2;
         }
     }
 

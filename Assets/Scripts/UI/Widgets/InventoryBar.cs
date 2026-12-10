@@ -25,6 +25,9 @@ public class InventoryBar : MonoBehaviour
     private readonly List<PotionSlotUI> potionSlots = new List<PotionSlotUI>();
     private TMP_FontAsset font;
 
+    /// <summary>点击药水槽时的回调（事件等场景按需设置；未设置则不可点击）。第二个参数为槽位 RectTransform。</summary>
+    public System.Action<PotionData, RectTransform> onPotionClicked;
+
     public static InventoryBar Build(Transform parent)
     {
         var go = new GameObject("InventoryBar", typeof(RectTransform));
@@ -127,6 +130,8 @@ public class InventoryBar : MonoBehaviour
                 var slot = icon.transform.parent.gameObject.AddComponent<PotionSlotUI>();
                 slot.iconImage = icon;
                 slot.nameText = icon.transform.parent.Find("Name").GetComponent<TextMeshProUGUI>();
+                var captured = slot;
+                slot.OnClick = () => { if (captured.Potion != null) onPotionClicked?.Invoke(captured.Potion, captured.transform as RectTransform); };
                 potionSlots.Add(slot);
             }
         }
