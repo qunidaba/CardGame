@@ -16,7 +16,7 @@ public class InventoryBar : MonoBehaviour
     private const float SlotSpacing = 110f;   // 90 槽 + 20 间距
     private const float StartX = -900f;
     private const float RelicY = 450f;
-    private const float PotionY = 300f;
+    private const float PotionY = 340f;
 
     private static readonly Color RelicSlotBg = new Color(0f, 0f, 0f, 0.58f);       // 同战斗面板遗物槽
     private static readonly Color PotionSlotBg = new Color(0.20f, 0.20f, 0.25f, 0.60f); // 同战斗面板药水槽
@@ -69,7 +69,7 @@ public class InventoryBar : MonoBehaviour
         rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.pivot = new Vector2(0.5f, 0.5f);
         rt.sizeDelta = new Vector2(SlotSize, SlotSize);
-        rt.anchoredPosition = new Vector2(StartX + i * SlotSpacing, y);
+        rt.anchoredPosition = new Vector2(StartX + i * SlotSpacing + SafeAreaUtil.Left, y - SafeAreaUtil.Top);
         go.GetComponent<Image>().color = bg;
 
         var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));

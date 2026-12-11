@@ -51,6 +51,14 @@ public class GameBootstrap : MonoBehaviour
 
     private void StartGame()
     {
+        // 手机默认可能是 30fps；固定 60，并关闭 MSAA/vSync
+        if (Application.isMobilePlatform)
+        {
+            QualitySettings.vSyncCount = 0;
+            QualitySettings.antiAliasing = 0;
+            Application.targetFrameRate = 60;
+        }
+
         // 配置从 YooAsset 读取（资源已就绪）
         Roguelike.Data.ConfigLoader.LoadAll();
 

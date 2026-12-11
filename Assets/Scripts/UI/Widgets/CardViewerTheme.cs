@@ -6,7 +6,7 @@ using UnityEngine.UI;
 /// <summary>牌册的行列标尺、附魔签条及卡牌反馈。</summary>
 public static class CardViewerTheme
 {
-    public static void Board(GameObject card, int theme)
+    public static void Board(GameObject card, int theme, bool clickForDetail = false)
     {
         BattlePanelTheme.Panel(card, theme);
         var title = card.transform.Find("Title").GetComponent<TMP_Text>();
@@ -20,7 +20,12 @@ public static class CardViewerTheme
         }
         var hint = Text(card.transform, "ReadingHint", 19, TextAlignmentOptions.Center);
         BattlePanelTheme.Place(hint.rectTransform, new Vector2(0.5f, 1), new Vector2(26, -95), new Vector2(1200, 30));
-        hint.text = "按花色与点数排列  ·  右键查看附魔详情";
+        if (Application.isMobilePlatform)
+            hint.text = clickForDetail
+                ? "按花色与点数排列  ·  点击查看附魔详情"
+                : "按花色与点数排列  ·  长按查看附魔详情";
+        else
+            hint.text = "按花色与点数排列  ·  右键查看附魔详情";
         hint.color = new Color(0.62f, 0.68f, 0.76f);
         var well = BattlePanelTheme.Graphic(card.transform, "CardWell");
         BattlePanelTheme.Surface(well, theme);

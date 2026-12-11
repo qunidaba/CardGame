@@ -15,6 +15,11 @@ public class HoverTooltip : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
     private bool hovering;
     private bool shown;
 
+    private void Awake()
+    {
+        if (Application.isMobilePlatform) delay = 0f;
+    }
+
     public void Setup(string title, string description)
     {
         this.title = title;

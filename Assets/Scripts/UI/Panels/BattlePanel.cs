@@ -185,6 +185,7 @@ public partial class BattlePanel : BasePanel
     private FatePowerDisplay fatePowerDisplay;
 
     private PotionSlotUI[] potionSlots = new PotionSlotUI[3];   // 药水槽（运行时创建在遗物栏下方）
+    private float lastRelicBaseX = -900f, lastRelicBaseY = 450f, lastSafeL = 0f, lastSafeT = 0f;
 
     // 教学用：命格相关 UI 引用
     public RectTransform DestinyHudRect => destinyHudText != null ? destinyHudText.rectTransform : null;
@@ -1053,6 +1054,9 @@ public partial class BattlePanel : BasePanel
 
         MakeBackgroundCover();
 
+        // 手机安全区（电脑端为 0）
+        float sl = SafeAreaUtil.Left, sr = SafeAreaUtil.Right, st = SafeAreaUtil.Top, sb = SafeAreaUtil.Bottom;
+
         // 顶部：遗物栏贴左上、金币贴右上（遗物槽 90×90，槽间距 10）
         if (relicSlots != null && relicSlots.Length > 0)
         {
@@ -1066,16 +1070,35 @@ public partial class BattlePanel : BasePanel
                 var rrt = Rt(relicSlots[i]);
                 if (rrt == null) continue;
                 rrt.sizeDelta = new Vector2(slotSize, slotSize);
-                rrt.anchoredPosition = new Vector2(baseX + i * (slotSize + gap), baseY);
+                rrt.anchoredPosition = new Vector2(baseX + i * (slotSize + gap) + sl, baseY - st);
                 SnapToEdge(rrt, 0f, 1f);
             }
+
+            lastRelicBaseX = baseX; lastRelicBaseY = baseY; lastSafeL = sl; lastSafeT = st;
+            AlignPotionSlots();
         }
-        SnapToEdge(Rt(goldText), 1f, 1f);
+        var goldRt = Rt(goldText);
+        if (goldRt != null)
+        {
+            var gp = goldRt.anchoredPosition;
+            gp.x -= sr;
+            gp.y -= st;
+            goldRt.anchoredPosition = gp;
+        }
+        SnapToEdge(goldRt, 1f, 1f);
 
         // 底部按钮（居中贴底）——先摆好，下面要用它们的实际位置算安全边距
         SnapToEdge(Rt(playButton), 0.5f, 0f);
         SnapToEdge(Rt(endTurnButton), 0.5f, 0f);
         SnapToEdge(Rt(mulliganButton), 0.5f, 0f);
+
+        // 底部 HUD / 手牌：避开手机底部安全区
+        LiftBottom(Rt(playerHpText), sb);
+        LiftBottom(Rt(playerHpFill), sb);
+        LiftBottom(Rt(playerDefenseText), sb);
+        LiftBottom(Rt(playerShieldIcon), sb);
+        LiftBottom(Rt(playerStatusBar), sb);
+        LiftBottom(Rt(handContainer), sb);
 
         SnapToEdge(Rt(playerHpText), 0.5f, 0f);
         SnapToEdge(Rt(playerHpFill), 0.5f, 0f);
@@ -1085,6 +1108,14 @@ public partial class BattlePanel : BasePanel
         SnapToEdge(Rt(handContainer), 0.5f, 0f);
 
         Debug.Log("[BattlePanel] 已应用分辨率自适应布局");
+    }
+
+    private static void LiftBottom(RectTransform rt, float amount)
+    {
+        if (rt == null || amount == 0f) return;
+        var p = rt.anchoredPosition;
+        p.y += amount;
+        rt.anchoredPosition = p;
     }
 
     /// <summary>
@@ -2749,6 +2780,7 @@ private void OnEnemyTurnStart()
     // ===== 手牌拖选：按下即选，按住时扫过的牌一起选 / 一起取消 =====
     private bool handPainting;
     private bool handPaintTarget;
+    private CardData lastPaintCard;
 
     private void BeginHandPaint(CardData card)
     {
@@ -2764,10 +2796,21 @@ private void OnEnemyTurnStart()
 
         var hand = battleManager.GetHandArea();
         bool wasSelected = hand.GetSelectedCards().Contains(card);
+
         handPaintTarget = !wasSelected;   // 按未选的 → 选；按已选的 → 取消
         handPainting = true;
-        CardUI.GlobalPainting = true;
+
+        // 桌面拖选时抑制 tooltip；手机需要边拖边看详情，所以不抑制
+        if (!Application.isMobilePlatform)
+            CardUI.GlobalPainting = true;
+
         ApplyPaintToCard(card);
+
+        if (Application.isMobilePlatform)
+        {
+            lastPaintCard = card;
+            FindCardUI(card)?.ShowTooltipNow();
+        }
     }
 
     private void ApplyPaintToCard(CardData card)
@@ -2788,6 +2831,11 @@ private void OnEnemyTurnStart()
         {
             handPainting = false;
             CardUI.GlobalPainting = false;
+            if (Application.isMobilePlatform)
+            {
+                lastPaintCard = null;
+                TooltipManager.Instance?.Hide();
+            }
             return;
         }
 
@@ -2800,7 +2848,17 @@ private void OnEnemyTurnStart()
         foreach (var r in results)
         {
             var card = r.gameObject.GetComponentInParent<CardUI>();
-            if (card != null) { ApplyPaintToCard(card.GetCardData()); break; }
+            if (card != null)
+            {
+                var cd = card.GetCardData();
+                ApplyPaintToCard(cd);
+                if (Application.isMobilePlatform && cd != lastPaintCard)
+                {
+                    lastPaintCard = cd;
+                    card.ShowTooltipNow();
+                }
+                break;
+            }
         }
     }
 
@@ -2808,6 +2866,7 @@ private void OnEnemyTurnStart()
     {
         HideTurnPrompt();
         handPainting = false;
+        lastPaintCard = null;
         CardUI.GlobalPainting = false;
     }
 
@@ -3571,6 +3630,29 @@ private void OnEnemyTurnStart()
 
     // ===== 药水栏（遗物栏下方，最左侧）=====
 
+    private void AlignPotionSlots()
+    {
+        if (potionSlots == null || relicSlots == null || relicSlots.Length == 0) return;
+        const float potionGap = 20f;
+
+        for (int i = 0; i < potionSlots.Length; i++)
+        {
+            if (potionSlots[i] == null) continue;
+            var prt = potionSlots[i].transform as RectTransform;
+            var rrt = Rt(relicSlots[Mathf.Min(i, relicSlots.Length - 1)]);
+            if (prt == null || rrt == null) continue;
+
+            // 直接沿用遗物槽的锚点/位置，再往下挪：保证两者左对齐
+            prt.anchorMin = rrt.anchorMin;
+            prt.anchorMax = rrt.anchorMax;
+            prt.pivot = rrt.pivot;
+            prt.sizeDelta = new Vector2(90f, 90f);
+            float half = rrt.sizeDelta.y * 0.5f;
+            float y = rrt.anchoredPosition.y - (half + potionGap + 45f);
+            prt.anchoredPosition = new Vector2(rrt.anchoredPosition.x, y);
+        }
+    }
+
     private void EnsurePotionBar()
     {
         int cap = 3;
@@ -3637,6 +3719,8 @@ private void OnEnemyTurnStart()
             slot.OnClick = () => OnPotionClicked(idx);
             potionSlots[i] = slot;
         }
+
+        AlignPotionSlots();
     }
 
     private void RefreshPotions()

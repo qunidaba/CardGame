@@ -26,6 +26,7 @@ namespace Roguelike
 
         private void Start()
         {
+            if (Application.isMobilePlatform) tooltipDelay = 0f;
             InventorySlotFrame.Apply(transform, "Battle/RelicSlotFrame");
         }
 

@@ -149,7 +149,7 @@ public class CardPickerPanel : BasePanel
         clrt.offsetMax = Vector2.zero;
         clabel.text = "取消";
         cancelLabel = clabel;
-        CardViewerTheme.Board(card, 1);
+        CardViewerTheme.Board(card, 1, viewerMode);
         BattlePanelTheme.Button(cbtn, 1);
         summaryText = CardViewerTheme.Text(card.transform, "Summary", 20, TextAlignmentOptions.Center);
         BattlePanelTheme.Place(summaryText.rectTransform, new Vector2(0.5f, 0), new Vector2(26, 116), new Vector2(1200, 36));
@@ -230,9 +230,12 @@ public class CardPickerPanel : BasePanel
                     onPick?.Invoke(r, s);
                 });
 
-                // 右键：查看这张牌的详情
-                var rc = go.AddComponent<RightClickable>();
-                rc.OnRightClick = () => ShowDetail(r, s);
+                // 右键/长按：查看这张牌的详情（查看模式下左键即可，不需要）
+                if (!viewerMode)
+                {
+                    var rc = go.AddComponent<RightClickable>();
+                    rc.OnRightClick = () => ShowDetail(r, s);
+                }
 
                 if (enchanted)
                 {

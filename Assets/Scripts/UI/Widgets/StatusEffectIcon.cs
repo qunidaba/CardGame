@@ -28,6 +28,11 @@ public class StatusEffectIcon : MonoBehaviour, IPointerEnterHandler, IPointerExi
     private float hoverTimer;
     private bool isHovering;
 
+    private void Awake()
+    {
+        if (Application.isMobilePlatform) tooltipDelay = 0f;
+    }
+
     public void Setup(StatusEffectType type, int amount, int duration, Sprite icon, Suit suit = Suit.Spade, bool useSuit = false, BattleUnit owner = null)
     {
         currentType = type;

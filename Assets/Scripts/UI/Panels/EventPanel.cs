@@ -41,6 +41,7 @@ public class EventPanel : BasePanel
         ChapterBackgroundUI.Apply(transform, RunDirector.Instance?.RunData?.actId ?? 1);
         ApplyEventTheme(ev != null ? ev.theme : null);
         inventoryBar?.Refresh();
+        inventoryBar?.transform.SetAsLastSibling();
 
         titleText.text = ev != null ? ev.title : "事件";
         descText.text = ev != null ? ev.description : "";
@@ -145,6 +146,7 @@ public class EventPanel : BasePanel
         HideEventCard();
         Show();
         inventoryBar?.Refresh();
+        inventoryBar?.transform.SetAsLastSibling();
     }
 
     public Color OutcomeAccent => accent;
@@ -195,7 +197,7 @@ public class EventPanel : BasePanel
         cardRt.anchorMax = new Vector2(0.5f, 0.5f);
         cardRt.pivot = new Vector2(0.5f, 0.5f);
         cardRt.sizeDelta = new Vector2(920f, 800f);
-        cardRt.anchoredPosition = Vector2.zero;
+        cardRt.anchoredPosition = Application.isMobilePlatform ? new Vector2(0f, -60f) : Vector2.zero;
         frameImage = card.GetComponent<Image>();
         frameImage.color = Color.white;
         // 框架素材的内部已经填满纯色，正文直接绘制在素材上。
@@ -309,6 +311,7 @@ public class EventPanel : BasePanel
         inventoryBar = InventoryBar.Build(transform);
         // 事件中药水可点击：治疗药水可使用，其它药水可丢弃
         inventoryBar.onPotionClicked = OnEventPotionClicked;
+        inventoryBar.transform.SetAsLastSibling();   // 盖在事件卡上方，避免遮住遗物/药水槽
     }
 
     private void OnEventPotionClicked(PotionData p, RectTransform slot)

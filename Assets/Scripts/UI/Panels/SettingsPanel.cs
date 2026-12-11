@@ -59,6 +59,19 @@ public class SettingsPanel : BasePanel
         Anchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -30));
         title.rectTransform.sizeDelta = new Vector2(600, 60);
 
+        // 隐藏手势：连续点击标题 7 次打开作弊面板（手机测试用）
+        title.raycastTarget = true;
+        var cheatTap = title.gameObject.AddComponent<MultiTapTrigger>();
+        cheatTap.requiredTaps = 7;
+        cheatTap.OnTriggered = () =>
+        {
+            if (UIManager.Instance == null) return;
+            // 如果是从暂停面板进来的，先关掉暂停（恢复 timeScale），否则测试时会一直卡住
+            UIManager.Instance.Hide<PausePanel>();
+            UIManager.Instance.enableCheatPanel = true;
+            UIManager.Instance.ShowPanel<CheatPanel>();
+        };
+
         // 内容竖向排列
         var content = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup));
         content.transform.SetParent(card.transform, false);
@@ -83,31 +96,33 @@ public class SettingsPanel : BasePanel
         volumeValue = AddValue(volRow, font);
         AddButton(volRow, "＋", 70, font, () => ChangeVolume(0.1f));
 
-        // ---- 全屏 ----
-        var fsRow = AddRow(content.transform);
-        AddLabel(fsRow, "全屏", font);
-        AddFlex(fsRow);
-        fullscreenValue = AddValue(fsRow, font);
-        AddButton(fsRow, "切换", 110, font, () =>
+        // ---- 全屏 / 分辨率（手机无意义，隐藏）----
+        if (!Application.isMobilePlatform)
         {
-            GameSettings.SetFullscreen(!GameSettings.Fullscreen);
-            RefreshLabels();
-        });
+            var fsRow = AddRow(content.transform);
+            AddLabel(fsRow, "全屏", font);
+            AddFlex(fsRow);
+            fullscreenValue = AddValue(fsRow, font);
+            AddButton(fsRow, "切换", 110, font, () =>
+            {
+                GameSettings.SetFullscreen(!GameSettings.Fullscreen);
+                RefreshLabels();
+            });
 
-        // ---- 分辨率 ----
-        var resRow = AddRow(content.transform);
-        AddLabel(resRow, "分辨率", font);
-        AddButton(resRow, "<", 70, font, () =>
-        {
-            GameSettings.CycleResolution(-1);
-            RefreshLabels();
-        });
-        resolutionValue = AddValue(resRow, font);
-        AddButton(resRow, ">", 70, font, () =>
-        {
-            GameSettings.CycleResolution(1);
-            RefreshLabels();
-        });
+            var resRow = AddRow(content.transform);
+            AddLabel(resRow, "分辨率", font);
+            AddButton(resRow, "<", 70, font, () =>
+            {
+                GameSettings.CycleResolution(-1);
+                RefreshLabels();
+            });
+            resolutionValue = AddValue(resRow, font);
+            AddButton(resRow, ">", 70, font, () =>
+            {
+                GameSettings.CycleResolution(1);
+                RefreshLabels();
+            });
+        }
 
         // ---- 底部按钮 ----
         var bottom = AddRow(content.transform);

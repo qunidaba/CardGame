@@ -116,7 +116,9 @@ public class CardModifierPanel : BasePanel
 
         if (card.CanMirror)
         {
-            MakeLabel("镜牌  /  选择复制目标    <size=75%>右键查看附魔</size>");
+            MakeLabel(Application.isMobilePlatform
+                ? "镜牌  /  选择复制目标    <size=75%>长按查看附魔</size>"
+                : "镜牌  /  选择复制目标    <size=75%>右键查看附魔</size>");
             BuildMirrorGrid();
         }
 

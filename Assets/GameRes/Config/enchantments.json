@@ -269,7 +269,7 @@
         {
             "id": 26,
             "name": "对子专精",
-            "description": "打出对子时：获得的防御 +2",
+            "description": "参与对子时：获得的防御 +2",
             "trigger": "OnHandType",
             "effects": [
                 {
@@ -935,7 +935,7 @@
         {
             "id": 75,
             "name": "生命之泉",
-            "description": "打出对子时：回复 3 点生命",
+            "description": "参与对子时：回复 3 点生命",
             "trigger": "OnHandType",
             "effects": [
                 {

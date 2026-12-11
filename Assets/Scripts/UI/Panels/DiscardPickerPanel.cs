@@ -170,7 +170,7 @@ public class DiscardPickerPanel : BasePanel
         clrt.offsetMax = Vector2.zero;
         clabel.text = "关闭";
         closeGo.SetActive(false);
-        CardViewerTheme.Board(card, 2);
+        CardViewerTheme.Board(card, 2, viewerMode);
         BattlePanelTheme.Button(closeButton, 2);
         CardViewerTheme.Scrollbar(scrollRect);
         summaryText = CardViewerTheme.Text(card.transform, "Summary", 20, TextAlignmentOptions.Center);
@@ -251,9 +251,12 @@ public class DiscardPickerPanel : BasePanel
             onPick?.Invoke(c);
         });
 
-        // 右键看详情
-        var rc = go.AddComponent<RightClickable>();
-        rc.OnRightClick = () => ShowDetail(c);
+        // 查看模式下左键即可看详情；选择模式才用右键/长按
+        if (!viewerMode)
+        {
+            var rc = go.AddComponent<RightClickable>();
+            rc.OnRightClick = () => ShowDetail(c);
+        }
 
         var names = c.GetEnchantmentNames();
         if (names.Count > 0)

@@ -26,6 +26,12 @@ public class CardUI : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler, 
     private bool isHovering;
     public CardData GetCardData() => cardData;
 
+    private void Awake()
+    {
+        // 触屏没有 hover：按住即显示（长按查看）
+        if (Application.isMobilePlatform) tooltipDelay = 0f;
+    }
+
     public void Init(CardData card)
     {
         cardData = card;
@@ -178,6 +184,15 @@ public class CardUI : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler, 
         OnPress?.Invoke();
     }
 
+    /// <summary>手机拖选时手动显示当前手指下卡牌的详情。</summary>
+    public void ShowTooltipNow()
+    {
+        if (cardData == null) return;
+        TooltipManager.Instance?.Show(cardData.DisplayName, BuildTooltip(), GetComponent<RectTransform>(), true);
+    }
+
+    public void HideTooltipNow() => TooltipManager.Instance?.Hide();
+
     // ===== 悬停显示附魔详情（显示在牌的上方）=====
 
     public void OnPointerEnter(PointerEventData eventData)
@@ -194,7 +209,11 @@ public class CardUI : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler, 
 
     private void Update()
     {
-        if (GlobalPainting) return;   // 拖选时不出 tooltip
+        if (GlobalPainting)
+        {
+            TooltipManager.Instance?.Hide();
+            return;
+        }   // 拖选时不出 tooltip
         if (!isHovering || cardData == null) return;
 
         hoverTimer += Time.unscaledDeltaTime;
