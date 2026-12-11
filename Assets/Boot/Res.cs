@@ -1,9 +1,12 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
+using UnityEngine.Networking;
 using UnityEngine.SceneManagement;
 using YooAsset;
+using Object = UnityEngine.Object;
 
 /// <summary>
 /// 资源门面：把原先的 Res.Load 统一走 YooAsset。
@@ -15,8 +18,20 @@ public static class Res
     public const string PackageName = "GameRes";
     public const string Root = "Assets/GameRes/";
 
-    /// <summary>远端资源服务器地址（按优先级，本地测试默认指向本机 8000 端口）。</summary>
-    public static string[] RemoteHosts = { "https://mygame-res1.oss-cn-shanghai.aliyuncs.com/cdn" };
+    /// <summary>远端资源服务器地址（按平台分目录：电脑 /cdn/windows，安卓 /cdn/android，iOS /cdn/ios）。</summary>
+    public static string[] RemoteHosts = BuildRemoteHosts();
+
+    private static string[] BuildRemoteHosts()
+    {
+        const string Base = "https://mygame-res1.oss-cn-shanghai.aliyuncs.com";
+#if UNITY_ANDROID && !UNITY_EDITOR
+        return new[] { Base + "/cdn/android" };
+#elif UNITY_IOS && !UNITY_EDITOR
+        return new[] { Base + "/cdn/ios" };
+#else
+        return new[] { Base + "/cdn/windows" };
+#endif
+    }
 
     public enum PlayMode { EditorSimulate, Offline, Host }
 
@@ -84,8 +99,31 @@ public static class Res
 
     private static string Loc(string key) => Root + key;
 
+    private static bool _initializing;
+
     /// <summary>初始化 YooAsset 并加载清单（在进入游戏逻辑前 await 完）。</summary>
     public static IEnumerator Init()
+    {
+        Debug.Log($"[Res] Init 请求 ready={_ready} initializing={_initializing} frame={Time.frameCount}");
+        if (_ready) yield break;
+
+        // 防止并发/重复初始化（例如场景重载时两个入口同时调用），否则阶段文字会来回跳
+        if (_initializing)
+        {
+            while (_initializing && !_ready) yield return null;
+            yield break;
+        }
+
+        _initializing = true;
+        try { yield return InitInternal(); }
+        finally
+        {
+            _initializing = false;
+            Debug.Log($"[Res] Init 结束 ready={_ready} frame={Time.frameCount}");
+        }
+    }
+
+    private static IEnumerator InitInternal()
     {
         if (_ready) yield break;
 
@@ -214,39 +252,82 @@ public static class Res
     private static string BuiltinPackageDir()
         => Path.Combine(Application.streamingAssetsPath, YooAssetConfiguration.GetYooFolderName(), PackageName);
 
-    private static string SandboxManifestDir()
-        => Path.Combine(Application.dataPath, YooAssetConfiguration.GetYooFolderName(), PackageName, "ManifestFiles");
+    /// <summary>沙盒根目录：电脑 = dataPath（与 YooAsset 默认一致），手机 = persistentDataPath（可写）。</summary>
+    private static string CacheRootDir()
+        => Application.isMobilePlatform ? Application.persistentDataPath : Application.dataPath;
 
-    /// <summary>读取内置包版本号（没有内置包返回 null）。</summary>
-    private static string ReadBuiltinVersion()
+    private static string SandboxManifestDir()
+        => Path.Combine(CacheRootDir(), YooAssetConfiguration.GetYooFolderName(), PackageName, "ManifestFiles");
+
+    /// <summary>读取内置包版本号（没有内置包返回 null）。手机端 StreamingAssets 需走 UnityWebRequest。</summary>
+    private static IEnumerator ReadBuiltinVersionAsync(Action<string> done)
     {
-        try
-        {
-            string pkg = BuiltinPackageDir();
-            string verFile = Path.Combine(pkg, YooAssetConfiguration.GetPackageVersionFileName(PackageName));
-            if (!File.Exists(verFile)) return null;
-            string ver = File.ReadAllText(verFile).Trim();
-            return string.IsNullOrEmpty(ver) ? null : ver;
-        }
-        catch { return null; }
+        string verFile = Path.Combine(BuiltinPackageDir(), YooAssetConfiguration.GetPackageVersionFileName(PackageName));
+        string text = null;
+        yield return ReadStreamingText(verFile, v => text = v);
+        done(string.IsNullOrEmpty(text) ? null : text.Trim());
     }
 
     /// <summary>把内置的清单/哈希写入沙盒（供 LoadPackageManifest 读取该版本）。</summary>
-    private static void SeedBuiltinManifest(string ver)
+    private static IEnumerator SeedBuiltinManifestAsync(string ver)
     {
+        if (string.IsNullOrEmpty(ver)) yield break;
+
+        string pkg = BuiltinPackageDir();
+        string dest = SandboxManifestDir();
+        try { Directory.CreateDirectory(dest); }
+        catch (Exception e) { Debug.LogWarning("[Res] 创建沙盒目录失败：" + e.Message); yield break; }
+
+        string hashName = YooAssetConfiguration.GetPackageHashFileName(PackageName, ver);
+        string manifestName = YooAssetConfiguration.GetManifestBinaryFileName(PackageName, ver);
+
+        byte[] hashBytes = null, manifestBytes = null;
+        yield return ReadStreamingBytes(Path.Combine(pkg, hashName), b => hashBytes = b);
+        yield return ReadStreamingBytes(Path.Combine(pkg, manifestName), b => manifestBytes = b);
+
         try
         {
-            if (string.IsNullOrEmpty(ver)) return;
-            string pkg = BuiltinPackageDir();
-            string dest = SandboxManifestDir();
-            Directory.CreateDirectory(dest);
-            string hashName = YooAssetConfiguration.GetPackageHashFileName(PackageName, ver);
-            string manifestName = YooAssetConfiguration.GetManifestBinaryFileName(PackageName, ver);
-            string hsrc = Path.Combine(pkg, hashName), msrc = Path.Combine(pkg, manifestName);
-            if (File.Exists(hsrc)) File.Copy(hsrc, Path.Combine(dest, hashName), true);
-            if (File.Exists(msrc)) File.Copy(msrc, Path.Combine(dest, manifestName), true);
+            if (hashBytes != null) File.WriteAllBytes(Path.Combine(dest, hashName), hashBytes);
+            if (manifestBytes != null) File.WriteAllBytes(Path.Combine(dest, manifestName), manifestBytes);
         }
-        catch (System.Exception e) { Debug.LogWarning("[Res] 写入内置清单失败：" + e.Message); }
+        catch (Exception e) { Debug.LogWarning("[Res] 写入内置清单失败：" + e.Message); }
+    }
+
+    // 手机端 StreamingAssets 在 APK 内，必须用 UnityWebRequest；电脑/编辑器仍走 File。
+    private static IEnumerator ReadStreamingBytes(string path, Action<byte[]> done)
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        using (var req = UnityWebRequest.Get(path))
+        {
+            yield return req.SendWebRequest();
+            if (req.result == UnityWebRequest.Result.Success) done(req.downloadHandler.data);
+            else { Debug.LogWarning($"[Res] 读取内置文件失败：{path}（{req.error}）"); done(null); }
+        }
+#else
+        byte[] bytes = null;
+        try { if (File.Exists(path)) bytes = File.ReadAllBytes(path); }
+        catch (Exception e) { Debug.LogWarning($"[Res] 读取内置文件失败：{path}（{e.Message}）"); }
+        done(bytes);
+        yield break;
+#endif
+    }
+
+    private static IEnumerator ReadStreamingText(string path, Action<string> done)
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        using (var req = UnityWebRequest.Get(path))
+        {
+            yield return req.SendWebRequest();
+            if (req.result == UnityWebRequest.Result.Success) done(req.downloadHandler.text);
+            else { Debug.LogWarning($"[Res] 读取内置文本失败：{path}（{req.error}）"); done(null); }
+        }
+#else
+        string text = null;
+        try { if (File.Exists(path)) text = File.ReadAllText(path); }
+        catch (Exception e) { Debug.LogWarning($"[Res] 读取内置文本失败：{path}（{e.Message}）"); }
+        done(text);
+        yield break;
+#endif
     }
 
     /// <summary>版本比较：remote 是否比 local 新（local 为空视为需要更新）。</summary>
@@ -264,6 +345,7 @@ public static class Res
     /// <summary>版本 → 清单 → 下载 → 清理（可重复调用：初始化失败后重试会走这里）。</summary>
     private static IEnumerator UpdatePhase()
     {
+        Debug.Log($"[Res] UpdatePhase 开始 frame={Time.frameCount}");
         Phase = "检查资源版本";
         HasUpdate = false;
         Downloading = false;
@@ -281,8 +363,9 @@ public static class Res
             // 首次运行：请求不到远端版本时，尝试用内置资源离线启动
             if (FirstRun)
             {
-                string builtinVer = ReadBuiltinVersion();
-                if (!string.IsNullOrEmpty(builtinVer)) SeedBuiltinManifest(builtinVer);
+                string builtinVer = null;
+                yield return ReadBuiltinVersionAsync(v => builtinVer = v);
+                if (!string.IsNullOrEmpty(builtinVer)) yield return SeedBuiltinManifestAsync(builtinVer);
                 if (!string.IsNullOrEmpty(builtinVer))
                 {
                     RemoteVersion = builtinVer;
@@ -311,10 +394,11 @@ public static class Res
             RemoteVersion = versionOp.PackageVersion;
 
             // 内置版本也作为本地基线：取「已安装 / 内置」中较新的那个
-            string builtinVer = ReadBuiltinVersion();
+            string builtinVer = null;
+            yield return ReadBuiltinVersionAsync(v => builtinVer = v);
             bool useBuiltinAsLocal = !string.IsNullOrEmpty(builtinVer) &&
                 (string.IsNullOrEmpty(InstalledVersion) || IsVersionNewer(builtinVer, InstalledVersion));
-            if (useBuiltinAsLocal) SeedBuiltinManifest(builtinVer);
+            if (useBuiltinAsLocal) yield return SeedBuiltinManifestAsync(builtinVer);
             string localVersion = useBuiltinAsLocal ? builtinVer : InstalledVersion;
 
             bool remoteNewer = IsVersionNewer(RemoteVersion, localVersion);

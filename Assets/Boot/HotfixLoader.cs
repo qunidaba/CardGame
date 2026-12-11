@@ -1,8 +1,10 @@
 using System;
+using System.Collections;
 using System.IO;
 using System.Reflection;
 using HybridCLR;
 using UnityEngine;
+using UnityEngine.Networking;
 
 /// <summary>
 /// AOT 热更加载器。由 BootLauncher 在 **Res.Init() 之后、加载游戏场景之前** 调用。
@@ -57,6 +59,105 @@ public static class HotfixLoader
             LoadHotAssembly(name, preferResource);
 #else
         // 编辑器下热更程序集已被正常编译加载，无需手动加载
+#endif
+    }
+
+    /// <summary>协程版：手机端 StreamingAssets 需 UnityWebRequest，不能同步 File 读。</summary>
+    public static IEnumerator EnsureLoadedAsync(bool preferResource)
+    {
+        if (_loaded) yield break;
+        _loaded = true;
+
+#if !UNITY_EDITOR
+        yield return EnsureBuiltinStampAsync();
+        yield return LoadAOTMetadataAsync();
+        foreach (var name in HotAssemblies)
+            yield return LoadHotAssemblyAsync(name, preferResource);
+#else
+        // 编辑器下热更程序集已被正常编译加载，无需手动加载
+        yield break;
+#endif
+    }
+
+    private static IEnumerator EnsureBuiltinStampAsync()
+    {
+        if (_builtinStamp != null) yield break;
+        string text = null;
+        yield return ReadStreamingTextAsync(BuiltinStampFile, v => text = v);
+        _builtinStamp = string.IsNullOrEmpty(text) ? "" : text.Trim();
+    }
+
+    private static IEnumerator LoadAOTMetadataAsync()
+    {
+        foreach (var name in AOTMetadataAssemblies)
+        {
+            byte[] bytes = null;
+            yield return ReadStreamingBytesAsync(name + ".dll.bytes", b => bytes = b);
+            if (bytes == null) { Debug.LogWarning($"[Hotfix] 缺少补充元数据：{name}"); continue; }
+            var err = RuntimeApi.LoadMetadataForAOTAssembly(bytes, HomologousImageMode.SuperSet);
+            Debug.Log($"[Hotfix] 补充元数据 {name} => {err}");
+        }
+    }
+
+    private static IEnumerator LoadHotAssemblyAsync(string name, bool preferResource)
+    {
+        byte[] bytes = null;
+        string from = null;
+
+        if (preferResource && Res.Ready)
+        {
+            var ta = Res.Load<TextAsset>("Hotfix/" + name);
+            if (ta != null) { bytes = ta.bytes; from = "资源(本次更新)"; SaveStaged(name, bytes); }
+        }
+
+        if (bytes == null) { bytes = LoadStaged(name); if (bytes != null) from = "暂存(上次更新)"; }
+
+        if (bytes == null)
+        {
+            yield return ReadStreamingBytesAsync(name + ".dll.bytes", b => bytes = b);
+            if (bytes != null) from = "内置(StreamingAssets)";
+        }
+
+        if (bytes == null) { Debug.LogError($"[Hotfix] 找不到热更程序集：{name}"); yield break; }
+        Assembly.Load(bytes);
+        Debug.Log($"[Hotfix] 已加载热更程序集 {name}（{from}，{bytes.Length} 字节）");
+    }
+
+    private static IEnumerator ReadStreamingBytesAsync(string fileName, Action<byte[]> done)
+    {
+        string path = Path.Combine(Application.streamingAssetsPath, fileName);
+#if UNITY_ANDROID && !UNITY_EDITOR
+        using (var req = UnityWebRequest.Get(path))
+        {
+            yield return req.SendWebRequest();
+            if (req.result == UnityWebRequest.Result.Success) done(req.downloadHandler.data);
+            else { Debug.LogWarning($"[Hotfix] 读取失败：{fileName}（{req.error}）"); done(null); }
+        }
+#else
+        byte[] bytes = null;
+        try { if (File.Exists(path)) bytes = File.ReadAllBytes(path); }
+        catch (Exception e) { Debug.LogWarning($"[Hotfix] 读取失败：{fileName}（{e.Message}）"); }
+        done(bytes);
+        yield break;
+#endif
+    }
+
+    private static IEnumerator ReadStreamingTextAsync(string fileName, Action<string> done)
+    {
+        string path = Path.Combine(Application.streamingAssetsPath, fileName);
+#if UNITY_ANDROID && !UNITY_EDITOR
+        using (var req = UnityWebRequest.Get(path))
+        {
+            yield return req.SendWebRequest();
+            if (req.result == UnityWebRequest.Result.Success) done(req.downloadHandler.text);
+            else { Debug.LogWarning($"[Hotfix] 读取失败：{fileName}（{req.error}）"); done(null); }
+        }
+#else
+        string text = null;
+        try { if (File.Exists(path)) text = File.ReadAllText(path); }
+        catch (Exception e) { Debug.LogWarning($"[Hotfix] 读取失败：{fileName}（{e.Message}）"); }
+        done(text);
+        yield break;
 #endif
     }
 

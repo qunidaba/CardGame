@@ -186,10 +186,8 @@ public class UpdatePanel : MonoBehaviour
             _barBg.gameObject.SetActive(false);
             _detailText.text = "";
 
-            _dotsTimer += Time.unscaledDeltaTime;
-            if (_dotsTimer >= 0.4f) { _dotsTimer = 0f; _dots = (_dots + 1) % 4; }
-            string phase = string.IsNullOrEmpty(Res.Phase) ? "正在准备" : Res.Phase;
-            _statusText.text = phase + new string('.', _dots);
+            // 固定文案，避免启动时在「检查资源版本/清理旧资源」之间闪
+            _statusText.text = "检查资源版本";
         }
     }
 

@@ -64,8 +64,13 @@ namespace Roguelike
         {
             get
             {
-                string root = Path.GetDirectoryName(Application.dataPath);
-                return Path.Combine(string.IsNullOrEmpty(root) ? Application.dataPath : root, FolderName);
+                // 电脑：exe 旁 Saves/；手机：persistentDataPath/Saves（dataPath 在 APK 内只读）
+                string root = Application.isMobilePlatform
+                    ? Application.persistentDataPath
+                    : Path.GetDirectoryName(Application.dataPath);
+                if (string.IsNullOrEmpty(root))
+                    root = Application.persistentDataPath;
+                return Path.Combine(root, FolderName);
             }
         }
 

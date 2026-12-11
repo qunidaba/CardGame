@@ -24,9 +24,14 @@ public class GameBootstrap : MonoBehaviour
 
         if (!Res.Ready)
         {
+#if UNITY_EDITOR
             // 编辑器直接 Play 游戏场景时的兜底（真机由 Boot 启动器处理）
             Debug.Log($"[GameBootstrap] 兜底初始化（Res 未就绪）");
             StartCoroutine(BootThenStart());
+#else
+            // 真机：资源初始化只由 BootLauncher 负责，这里绝不能再初始化一次
+            Debug.LogError("[GameBootstrap] 资源未就绪（真机应由 BootLauncher 完成初始化）");
+#endif
             return;
         }
 

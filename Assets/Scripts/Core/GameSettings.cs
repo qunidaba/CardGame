@@ -44,6 +44,9 @@ public static class GameSettings
     {
         AudioListener.volume = Volume;
 
+        // 手机固定跟随系统分辨率/全屏，不能 SetResolution
+        if (Application.isMobilePlatform) return;
+
         var r = Resolutions[ResolutionIndex];
         Screen.SetResolution(r.x, r.y, Fullscreen ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
     }

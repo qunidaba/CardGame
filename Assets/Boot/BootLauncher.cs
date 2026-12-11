@@ -17,6 +17,15 @@ public class BootLauncher : MonoBehaviour
 
     private IEnumerator Start()
     {
+        // 手机锁横屏（电脑不受影响）
+#if UNITY_ANDROID || UNITY_IOS
+        Screen.orientation = ScreenOrientation.LandscapeLeft;
+        Screen.autorotateToPortrait = false;
+        Screen.autorotateToPortraitUpsideDown = false;
+        Screen.autorotateToLandscapeLeft = true;
+        Screen.autorotateToLandscapeRight = true;
+#endif
+
         // 发现新版本时弹「更新 / 跳过」（把选择写进 Res.UpdateAccepted）
         Res.AskUpdate = AskUpdateRoutine;
 
@@ -51,7 +60,7 @@ public class BootLauncher : MonoBehaviour
 
         // 加载热更程序集（必须在加载游戏场景之前）：
         // 本次若下载了增量更新 → 用资源里的最新 dll，本次即生效；否则用暂存/内置版（本地重打包即走这条）
-        HotfixLoader.EnsureLoaded(Res.HasUpdate && !Res.FirstRun);
+        yield return HotfixLoader.EnsureLoadedAsync(Res.HasUpdate && !Res.FirstRun);
 
         // 从 AB 加载游戏场景（热更脚本挂在场景上，必须走 AB 加载）
         var handle = Res.LoadSceneAsync(gameScene);
