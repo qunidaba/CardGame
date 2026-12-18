@@ -1837,14 +1837,14 @@
         },
         {
             "id": 22,
-            "deathImage": null,
-            "deathFrameRate": 8,
+            "deathImage": "Enemies/AbyssLordDeath",
+            "deathFrameRate": 12,
             "name": "深渊之主",
-            "image": null,
+            "image": "Enemies/22",
             "frames": [
 
 ],
-            "frameRate": 0,
+            "frameRate": 9,
             "burrowImage": null,
             "burrowFrames": [
 
@@ -1853,7 +1853,8 @@
             "emergeFrames": [
 
 ],
-            "imageWidth": 100,
+            "slotWidth": 320,
+            "imageWidth": 210,
             "imageHeight": 60,
             "imageScale": 0,
             "imageOffsetX": 0,

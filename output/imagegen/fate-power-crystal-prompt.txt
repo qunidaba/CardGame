@@ -1,4 +1,0 @@
-Built-in image_gen; transparent_background=true.
-Use case: ui-mockup. Asset type: pixel-art fantasy card-game HUD icon. A single simple violet fate crystal, upright faceted diamond gem with a tiny four-point star visible in its center. Chunky minimal pixel art, crisp square pixels, restricted palette of dark purple, lavender and pale gold highlight. Symmetric readable silhouette, flat 2D front view, no scene, no pedestal, no text, no frame, no UI panel, no other objects, no outer glow. Centered square composition with transparent background, crystal occupies 80 percent of canvas height. Must read clearly at 48x48 pixels. Actual alpha transparency surrounding the icon.
-Source: exec-f727982f-4848-4a4a-bd2b-cf022189e34e.png
-Project asset: Assets/GameRes/Battle/FatePowerCrystal.png (original RGBA preserved; delivered through GameRes).

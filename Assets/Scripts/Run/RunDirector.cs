@@ -822,6 +822,7 @@ namespace Roguelike
                 burrowFrames = new System.Collections.Generic.List<string>(src.burrowFrames),
                 emergeImage = src.emergeImage,
                 emergeFrames = new System.Collections.Generic.List<string>(src.emergeFrames),
+                slotWidth = src.slotWidth,
                 imageWidth = src.imageWidth,
                 imageHeight = src.imageHeight,
                 imageScale = src.imageScale,

@@ -1,4 +1,0 @@
-{
-    "passed": false,
-    "details": "System.Exception: Inline coin was not rendered\r\n  at CurrencyUIValidation.Run () [0x001c8] in C:\\Users\\Op\\My project\\Assets\\Scripts\\Editor\\Debug\\CurrencyUIValidation.cs:57 "
-}

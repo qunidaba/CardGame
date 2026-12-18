@@ -1,7 +1,0 @@
-{
-  "tool": "built-in image_gen",
-  "prompt": "Use case: stylized-concept. Asset type: production game UI sprite for a pixel-art fantasy roguelike, enemy target selection frame. Generate ONE isolated square selection frame on actual transparent background, transparent empty center. Four symmetrical chunky L-shaped corner brackets with stepped chamfered corners, dark brown 1-pixel outline, amber gold main pixels and pale cream highlight pixels. Thin short arms, generous completely empty center, corner brackets disconnected along all four sides, frame occupies about 94 percent of square canvas. Strict crisp low resolution pixel art, designed on a 64x64 logical pixel grid, hard square pixels, limited 5-color palette, no antialiasing, no blur, no soft glow, no gradient. Front-facing flat UI sprite, no perspective, no shadow outside pixel outline, no text, no arrows, no extra symbols, no backdrop, no sheet, no mockup. All four corners equal in size and thickness. The frame must enclose a monster without covering it.",
-  "source": "exec-6a968d8c-01ff-40aa-ae67-175e5f59256a.png",
-  "asset": "Assets/GameRes/Battle/EnemySelection.png",
-  "importPreparation": "Nearest-neighbor resize into two 64x64 cells; frame 1 occupies 64x64, frame 2 occupies 60x60 centered."
-}

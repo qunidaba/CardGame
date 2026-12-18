@@ -1,6 +1,0 @@
-{
-  "tool": "built-in image_gen",
-  "relicId": 34,
-  "path": "Assets/GameRes/RelicIcon/Relic_34.png",
-  "prompt": "Edit this exact pixel-art relic icon. Remove ONLY the foreground small black spade, central yellow right-pointing arrow, and foreground small red heart (the spade-to-heart transformation symbols). Reconstruct the large PINK HEART GEMSTONE's uninterrupted faceted surface behind those removed symbols using matching pink and magenta polygon facets. Preserve the large heart silhouette, position, size, deep purple pixel outline, white highlights and star-shaped sparkle. Preserve the thin golden orbital ring wrapping around the large heart, clean and continuous where symbols previously obscured it. Preserve original chunky pixel-art style, canvas size, composition, and actual transparent background. No added symbols, text, arrows or objects. Deliver the single pink faceted heart gem encircled by its gold ring, nothing else."
-}

@@ -625,15 +625,20 @@ public partial class BattlePanel : BasePanel
     private void LayoutEnemySlots()
     {
         int n = enemySlots.Count;
-        float totalWidth = n * enemyUnitWidth + Mathf.Max(0, n - 1) * enemyUnitSpacing;
-        float startX = -totalWidth * 0.5f + enemyUnitWidth * 0.5f;
+        float totalWidth = Mathf.Max(0, n - 1) * enemyUnitSpacing;
+        foreach (var slot in enemySlots)
+            if (slot != null) totalWidth += ((RectTransform)slot.transform).rect.width;
+        float left = -totalWidth * 0.5f;
 
         for (int i = 0; i < n; i++)
         {
             var s = enemySlots[i];
             if (s == null) continue;
             if (s.transform is RectTransform rt)
-                rt.anchoredPosition = enemyAnchor + new Vector2(startX + i * (enemyUnitWidth + enemyUnitSpacing), 0f);
+            {
+                rt.anchoredPosition = enemyAnchor + new Vector2(left + rt.rect.width * 0.5f, 0f);
+                left += rt.rect.width + enemyUnitSpacing;
+            }
         }
     }
 
@@ -946,10 +951,11 @@ public partial class BattlePanel : BasePanel
             rt.anchorMin = new Vector2(0.5f, 0.5f);
             rt.anchorMax = new Vector2(0.5f, 0.5f);
             rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.sizeDelta = new Vector2(enemyUnitWidth, enemyUnitHeight);
+            float slotWidth = Mathf.Max(enemyUnitWidth, data?.slotWidth ?? 0f);
+            rt.sizeDelta = new Vector2(slotWidth, enemyUnitHeight);
 
             var slot = slotGo.AddComponent<EnemySlotUI>();
-            slot.Build(font, shieldSprite, template, enemyUnitWidth, enemyUnitHeight, enemyArtSize, selectionFrames);
+            slot.Build(font, shieldSprite, template, slotWidth, enemyUnitHeight, enemyArtSize, selectionFrames);
 
             int idx = i;
             slot.OnClicked = index => { if (battleManager != null) battleManager.SetTarget(index); };

@@ -15,6 +15,8 @@ public class MainMenuPanel : BasePanel
     private bool built;
     private Sprite goldButtonSkin;
     private Sprite silverButtonSkin;
+    private RectTransform titleRect;
+    private RectTransform buttonColumn;
 
     public override void Init()
     {
@@ -62,21 +64,34 @@ public class MainMenuPanel : BasePanel
         }
 
         // 标题
-        var title = CreateText(transform, "Title", font, 72, TextAlignmentOptions.Center, new Vector2(1200, 120));
-        title.text = "王 牌 命 途";
-        title.color = new Color(0.95f, 0.9f, 0.7f);
-        title.fontStyle = FontStyles.Bold;
-        Anchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -120 - SafeAreaUtil.Top));
+        var titleSprite = Res.Load<Sprite>("Battle/MainMenuTitle");
+        if (titleSprite != null)
+        {
+            var title = new GameObject("Title", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            title.transform.SetParent(transform, false);
+            title.sprite = titleSprite;
+            title.preserveAspect = true;
+            title.raycastTarget = false;
+            titleRect = title.rectTransform;
+            titleRect.sizeDelta = new Vector2(504, 165);
+        }
+        else
+        {
+            var title = CreateText(transform, "Title", font, 72, TextAlignmentOptions.Center, new Vector2(504, 165));
+            title.text = "王 牌 命 途";
+            title.color = new Color(0.67f, 0.61f, 0.73f);
+            title.fontStyle = FontStyles.Bold;
+            titleRect = title.rectTransform;
+        }
+        var topCenter = new Vector2(0.5f, 1f);
+        Anchor(titleRect, topCenter, topCenter, Vector2.zero);
 
         // 按钮容器（垂直排列）：锚在标题下方，避免任何宽高比下遮挡标题
         var container = new GameObject("Buttons", typeof(RectTransform), typeof(VerticalLayoutGroup));
         container.transform.SetParent(transform, false);
         var crt = container.GetComponent<RectTransform>();
-        crt.anchorMin = new Vector2(0.5f, 1f);
-        crt.anchorMax = new Vector2(0.5f, 1f);
-        crt.pivot = new Vector2(0.5f, 1f);
-        crt.sizeDelta = new Vector2(420, 660);
-        crt.anchoredPosition = new Vector2(0, -280 - SafeAreaUtil.Top);
+        Anchor(crt, topCenter, topCenter, Vector2.zero);
+        crt.sizeDelta = new Vector2(420, 0);
         var vlg = container.GetComponent<VerticalLayoutGroup>();
         vlg.spacing = 14;
         vlg.childAlignment = TextAnchor.UpperCenter;
@@ -96,6 +111,10 @@ public class MainMenuPanel : BasePanel
         CreateButton(container.transform, "玩法说明", new Vector2(400, 74), OnOpenHelp, font, false);
         CreateButton(container.transform, "设置", new Vector2(400, 74), OnOpenSettings, font, false);
         CreateButton(container.transform, "退出游戏", new Vector2(400, 74), OnQuit, font, false);
+        LayoutRebuilder.ForceRebuildLayoutImmediate(crt);
+        crt.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, vlg.preferredHeight);
+        buttonColumn = crt;
+        LayoutMenu();
 
         // 版本号（右下角：客户端版本 + 当前资源版本）
         var ver = CreateText(transform, "Version", font, 18, TextAlignmentOptions.BottomRight, new Vector2(700, 30));
@@ -109,6 +128,27 @@ public class MainMenuPanel : BasePanel
         hrt.anchorMin = hrt.anchorMax = new Vector2(1f, 0.5f);
         hrt.pivot = new Vector2(1f, 0.5f);
         hrt.anchoredPosition = new Vector2(-60f, 0f);
+    }
+
+    private void OnRectTransformDimensionsChange()
+    {
+        if (buttonColumn != null) LayoutMenu();
+    }
+
+    private void LayoutMenu()
+    {
+        const float topMargin = 48f;
+        const float titleGap = 88f;
+        const float bottomMargin = 48f;
+        var panel = ((RectTransform)transform).rect;
+        float top = SafeAreaUtil.Top;
+        float available = Mathf.Max(0f, panel.height - top - SafeAreaUtil.Bottom);
+        float buttonsTop = topMargin + titleRect.rect.height + titleGap;
+        float height = buttonsTop + buttonColumn.rect.height + bottomMargin;
+        float scale = Mathf.Min(1f, available / height, panel.width / titleRect.rect.width);
+        titleRect.localScale = buttonColumn.localScale = new Vector3(scale, scale, 1f);
+        titleRect.anchoredPosition = Vector2.down * (top + topMargin * scale);
+        buttonColumn.anchoredPosition = Vector2.down * (top + buttonsTop * scale);
     }
 
     private void OnOpenHistory()

@@ -97,7 +97,7 @@ public class EnemySlotUI : MonoBehaviour, IPointerClickHandler
     private Vector2 artBasePos = new Vector2(0f, 0f);   // 立绘居中于槽位锚点：enemyAnchor 的 y 就是立绘的 y
 
     private const float SelectionFrameRate = 8f;        // 选择框逐帧速度
-    private const float SelectionPadding = 40f;         // 选择框比立绘大多少
+    private const float SelectionSize = 160f;
 
     // ===== 构建 =====
 
@@ -146,8 +146,7 @@ public class EnemySlotUI : MonoBehaviour, IPointerClickHandler
         ringRt.anchorMax = new Vector2(0.5f, 0.5f);
         ringRt.pivot = new Vector2(0.5f, 0.5f);
         ringRt.anchoredPosition = artBasePos;
-        float boxSize = Mathf.Max(artDefaultSize.x, artDefaultSize.y) + SelectionPadding;
-        ringRt.sizeDelta = new Vector2(boxSize, boxSize);
+        ringRt.sizeDelta = new Vector2(SelectionSize, SelectionSize);
         selectionBox = ringGo.GetComponent<Image>();
         selectionBox.sprite = (selectionFrames != null && selectionFrames.Length > 0)
             ? selectionFrames[0] : GetRuntimeWhiteSprite();
@@ -159,7 +158,7 @@ public class EnemySlotUI : MonoBehaviour, IPointerClickHandler
 
         // ---- 血条 + 压在血条上的血量数字 ----
         float barWidth = Mathf.Max(90f, width - 96f);
-        float barY = -80f;
+        const float barY = -90f;
 
         var fillGo = new GameObject("HpFill", typeof(RectTransform), typeof(Image));
         fillGo.transform.SetParent(transform, false);
@@ -211,7 +210,7 @@ public class EnemySlotUI : MonoBehaviour, IPointerClickHandler
         barRt.anchorMin = new Vector2(0.5f, 0.5f);
         barRt.anchorMax = new Vector2(0.5f, 0.5f);
         barRt.pivot = new Vector2(0.5f, 0.5f);
-        barRt.anchoredPosition = new Vector2(0f, -118f);
+        barRt.anchoredPosition = new Vector2(0f, barY - 38f);
         barRt.sizeDelta = new Vector2(width - 16f, 38f);
         var hlg = barGo.GetComponent<HorizontalLayoutGroup>();
         hlg.spacing = 4f;
@@ -274,12 +273,7 @@ public class EnemySlotUI : MonoBehaviour, IPointerClickHandler
         artRt.anchoredPosition = pos;
 
         if (selectionBox != null)
-        {
-            // 方形框：按立绘的长边 + 留白，保证框住敌人
-            float boxSize = Mathf.Max(w, h) + SelectionPadding;
-            selectionBox.rectTransform.sizeDelta = new Vector2(boxSize, boxSize);
             selectionBox.rectTransform.anchoredPosition = pos;
-        }
     }
 
     public void RefreshAll()
@@ -405,19 +399,14 @@ public class EnemySlotUI : MonoBehaviour, IPointerClickHandler
             if (on)
             {
                 selectionAnimTime = 0f;
-                selectionBox.rectTransform.localScale = Vector3.one;
                 if (selectionFrames != null && selectionFrames.Length > 0)
                     selectionBox.sprite = selectionFrames[0];
-            }
-            else
-            {
-                selectionBox.rectTransform.localScale = Vector3.one;
             }
         }
         if (nameText != null) nameText.color = on ? NameSelected : Color.white;
     }
 
-    /// <summary>选中框的两帧动画 + 轻微跳动</summary>
+    /// <summary>固定尺寸播放选中框的两帧动画</summary>
     private void Update()
     {
         if (selectionBox == null || !selectionBox.enabled) return;
@@ -429,9 +418,6 @@ public class EnemySlotUI : MonoBehaviour, IPointerClickHandler
             int idx = Mathf.FloorToInt(selectionAnimTime * SelectionFrameRate) % selectionFrames.Length;
             if (selectionBox.sprite != selectionFrames[idx]) selectionBox.sprite = selectionFrames[idx];
         }
-
-        float pulse = 1f + Mathf.Sin(selectionAnimTime * 7f) * 0.06f;
-        selectionBox.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
     }
 
     // ===== 锚点（飘字/投射物目标）=====

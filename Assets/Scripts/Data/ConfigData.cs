@@ -16,6 +16,7 @@ namespace Roguelike.Data
         public List<string> burrowFrames = new List<string>(); // 遁地动画显式帧名（图集用，可选）
         public string emergeImage;                        // 出来动画（Resources 文件夹路径，可选）
         public List<string> emergeFrames = new List<string>(); // 出来动画显式帧名（图集用，可选）
+        public float slotWidth = 0f;                      // 敌人槽位最小宽度，0 使用默认值
         public float imageWidth = 0f;                     // 立绘宽（0 = 用预制体默认）
         public float imageHeight = 0f;                    // 立绘高（0 = 用预制体默认）
         public float imageScale = 0f;                     // 统一缩放（0 = 不缩放；与宽高同时存在时叠加）
