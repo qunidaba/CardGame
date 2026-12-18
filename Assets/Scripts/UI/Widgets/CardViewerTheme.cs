@@ -20,7 +20,7 @@ public static class CardViewerTheme
         }
         var hint = Text(card.transform, "ReadingHint", 19, TextAlignmentOptions.Center);
         BattlePanelTheme.Place(hint.rectTransform, new Vector2(0.5f, 1), new Vector2(26, -95), new Vector2(1200, 30));
-        if (Application.isMobilePlatform)
+        if (PlatformUtil.IsMobile)
             hint.text = clickForDetail
                 ? "按花色与点数排列  ·  点击查看附魔详情"
                 : "按花色与点数排列  ·  长按查看附魔详情";
@@ -61,10 +61,50 @@ public static class CardViewerTheme
         return text;
     }
 
-    public static void Cell(Button button, bool enchanted)
+    public const string PollutionInfo = "<color=#DB9BFF>已污染</color>\n附魔暂时失效。参与牌型时伤害 -1，打出后解除污染。";
+    private static Sprite pollutionSprite;
+
+    public static void ApplyCardEffects(Image image, bool enchanted, bool polluted)
+    {
+        if (image == null) return;
+        EnchantedCardShimmer.Apply(image, enchanted && !polluted);
+        var overlay = image.transform.Find("AbyssPollution") as RectTransform;
+        if (overlay != null) overlay.gameObject.SetActive(polluted);
+        if (!polluted) return;
+        if (overlay == null)
+        {
+            if (pollutionSprite == null) pollutionSprite = Res.Load<Sprite>("Effect/AbyssPollution");
+            if (pollutionSprite == null) return;
+            var go = new GameObject("AbyssPollution", typeof(RectTransform));
+            overlay = (RectTransform)go.transform;
+            overlay.SetParent(image.transform, false);
+            overlay.SetAsFirstSibling();
+            // 外层跟随牌面布局，内层从中心向每边延伸 2%，兼容详情页的左侧轴心。
+            var ink = new GameObject("Ink", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
+            ink.rectTransform.SetParent(overlay, false);
+            ink.rectTransform.anchorMin = new Vector2(-.02f, -.02f);
+            ink.rectTransform.anchorMax = new Vector2(1.02f, 1.02f);
+            ink.rectTransform.offsetMin = ink.rectTransform.offsetMax = Vector2.zero;
+            ink.sprite = pollutionSprite;
+            ink.raycastTarget = false;
+            overlay.anchorMin = Vector2.zero;
+            overlay.anchorMax = Vector2.one;
+            overlay.offsetMin = overlay.offsetMax = Vector2.zero;
+            // GridLayoutGroup 会在创建格子之后才设置尺寸。
+            if (image.preserveAspect && image.sprite != null)
+            {
+                overlay.pivot = image.rectTransform.pivot;
+                var fit = go.AddComponent<AspectRatioFitter>();
+                fit.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+                fit.aspectRatio = image.sprite.rect.width / image.sprite.rect.height;
+            }
+        }
+    }
+
+    public static void Cell(Button button, bool enchanted, bool polluted = false)
     {
         var image = button.targetGraphic as Image;
-        EnchantedCardShimmer.Apply(image, enchanted);
+        ApplyCardEffects(image, enchanted, polluted);
         if (image != null && image.sprite != null) image.color = Color.white;
         var colors = button.colors;
         colors.normalColor = Color.white;
@@ -75,7 +115,7 @@ public static class CardViewerTheme
         colors.fadeDuration = 0.08f;
         button.colors = colors;
         var feedback = button.gameObject.AddComponent<CardViewerFeedback>();
-        feedback.Initialize(button, enchanted);
+        feedback.Initialize(button, enchanted && !polluted);
         var strip = button.transform.Find("Strip");
         if (strip != null)
         {

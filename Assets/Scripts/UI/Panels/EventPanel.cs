@@ -197,7 +197,7 @@ public class EventPanel : BasePanel
         cardRt.anchorMax = new Vector2(0.5f, 0.5f);
         cardRt.pivot = new Vector2(0.5f, 0.5f);
         cardRt.sizeDelta = new Vector2(920f, 800f);
-        cardRt.anchoredPosition = Application.isMobilePlatform ? new Vector2(0f, -60f) : Vector2.zero;
+        cardRt.anchoredPosition = PlatformUtil.IsMobile ? new Vector2(0f, -60f) : Vector2.zero;
         frameImage = card.GetComponent<Image>();
         frameImage.color = Color.white;
         // 框架素材的内部已经填满纯色，正文直接绘制在素材上。

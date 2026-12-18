@@ -25,11 +25,44 @@ public class CardUI : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler, 
     private float hoverTimer;
     private bool isHovering;
     public CardData GetCardData() => cardData;
+    private static Sprite[] cocoonFrames;
+    private Image cocoonBorder;
+    private float cocoonStart;
+
+    public void SetCocoonBound(bool bound)
+    {
+        if (!bound)
+        {
+            if (cocoonBorder != null) cocoonBorder.gameObject.SetActive(false);
+            return;
+        }
+        if (cocoonBorder != null && cocoonBorder.gameObject.activeSelf) return;
+        if (cocoonFrames == null || cocoonFrames.Length == 0 || cocoonFrames[0] == null)
+        {
+            cocoonFrames = Res.LoadAll<Sprite>("Effect/CocoonWeb");
+            if (cocoonFrames.Length == 0) return;
+            System.Array.Sort(cocoonFrames, (a, b) => string.CompareOrdinal(a.name, b.name));
+        }
+        if (cocoonBorder == null)
+        {
+            var web = new GameObject("CocoonBorder", typeof(RectTransform), typeof(Image));
+            web.transform.SetParent(transform, false);
+            cocoonBorder = web.GetComponent<Image>();
+            cocoonBorder.raycastTarget = false;
+            var rt = cocoonBorder.rectTransform;
+            rt.anchorMin = new Vector2(-.13f, -.09f);
+            rt.anchorMax = Vector2.one - rt.anchorMin;
+            rt.offsetMin = rt.offsetMax = Vector2.zero;
+        }
+        cocoonStart = Time.time;
+        cocoonBorder.sprite = cocoonFrames[0];
+        cocoonBorder.gameObject.SetActive(true);
+    }
 
     private void Awake()
     {
         // 触屏没有 hover：按住即显示（长按查看）
-        if (Application.isMobilePlatform) tooltipDelay = 0f;
+        if (PlatformUtil.IsMobile) tooltipDelay = 0f;
     }
 
     public void Init(CardData card)
@@ -103,69 +136,31 @@ public class CardUI : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler, 
     public void RefreshEnchantmentDisplay()
     {
         if (cardData == null) return;
-        var liveEnchantments = cardData.GetLiveEnchantmentIds();
-        EnchantedCardShimmer.Apply(artworkImage, liveEnchantments != null && liveEnchantments.Count > 0);
+        var ids = cardData.GetDisplayEnchantmentIds();
+        CardViewerTheme.ApplyCardEffects(artworkImage, ids.Count > 0, cardData.IsPolluted);
 
-        bool polluted = Roguelike.RunDirector.Instance?.RunData?.IsPolluted(cardData.rank, cardData.suit) ?? false;
-
-        // 污染：立绘变暗紫
-        if (artworkImage != null)
-            artworkImage.color = polluted ? new Color(0.55f, 0.35f, 0.7f) : Color.white;
-
-        // 文本显示附魔名称（污染时显示「污染」，否则最多显示 maxNamesOnCard 个，超出显示 +N）
         if (enchantmentText != null)
         {
-            if (polluted)
-            {
-                enchantmentText.text = "<color=#C060FF>污染</color>";
-                enchantmentText.enabled = true;
-            }
-            else
-            {
-                var names = cardData.GetEnchantmentNames();
-                if (names.Count > 0)
-                {
-                    int show = Mathf.Min(names.Count, Mathf.Max(1, maxNamesOnCard));
-                    string text = string.Join("\n", names.GetRange(0, show));
-                    if (names.Count > show)
-                        text += $"\n<size=80%>+{names.Count - show}</size>";
-                    enchantmentText.text = text;
-                    enchantmentText.enabled = true;
-                }
-                else
-                {
-                    enchantmentText.text = "";
-                    enchantmentText.enabled = false;
-                }
-            }
+            var names = cardData.GetEnchantmentNames();
+            int show = Mathf.Min(names.Count, Mathf.Max(1, maxNamesOnCard));
+            string text = string.Join("\n", names.GetRange(0, show));
+            if (names.Count > show)
+                text += $"\n<size=80%>+{names.Count - show}</size>";
+            enchantmentText.text = text;
+            enchantmentText.enabled = names.Count > 0;
         }
 
-        // 图标显示（如果有容器和预制体）；污染时不显示附魔图标
         if (enchantmentIconContainer != null && enchantmentIconPrefab != null)
         {
-            // 清空旧图标
             foreach (Transform child in enchantmentIconContainer)
                 Destroy(child.gameObject);
-
-            if (!polluted)
+            foreach (int id in ids)
             {
-                foreach (int enchId in cardData.GetLiveEnchantmentIds())
-                {
-                    var ench = Roguelike.Data.ConfigLoader.GetEnchantment(enchId);
-                    if (ench != null)
-                    {
-                        var iconObj = Instantiate(enchantmentIconPrefab, enchantmentIconContainer);
-                        var iconImage = iconObj.GetComponent<Image>();
-                        var nameText = iconObj.GetComponentInChildren<TextMeshProUGUI>();
-                        if (iconImage != null)
-                        {
-                            // 这里可以加载附魔图标 Sprite
-                            // iconImage.sprite = Res.Load<Sprite>($"Enchantments/{ench.name}");
-                        }
-                        if (nameText != null)
-                            nameText.text = ench.name;
-                    }
-                }
+                var ench = Roguelike.Data.ConfigLoader.GetEnchantment(id);
+                if (ench == null) continue;
+                var icon = Instantiate(enchantmentIconPrefab, enchantmentIconContainer);
+                var label = icon.GetComponentInChildren<TextMeshProUGUI>();
+                if (label != null) label.text = ench.name;
             }
         }
     }
@@ -209,6 +204,12 @@ public class CardUI : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler, 
 
     private void Update()
     {
+        if (cocoonBorder != null && cocoonBorder.gameObject.activeSelf)
+        {
+            int frame = Mathf.Min((int)((Time.time - cocoonStart) * 14f), cocoonFrames.Length - 1);
+            if (cocoonBorder.sprite != cocoonFrames[frame]) cocoonBorder.sprite = cocoonFrames[frame];
+        }
+
         if (GlobalPainting)
         {
             TooltipManager.Instance?.Hide();
@@ -225,13 +226,11 @@ public class CardUI : MonoBehaviour, IPointerDownHandler, IPointerEnterHandler, 
 
     private string BuildTooltip()
     {
-        bool polluted = Roguelike.RunDirector.Instance?.RunData?.IsPolluted(cardData.rank, cardData.suit) ?? false;
-
         var sb = new System.Text.StringBuilder();
-        if (polluted)
-            sb.Append("<color=#C060FF>污染</color>\n附魔失效；参与牌型伤害 -1；打出后解除污染");
+        if (cardData.IsPolluted)
+            sb.Append(CardViewerTheme.PollutionInfo);
 
-        var ids = cardData.GetLiveEnchantmentIds();
+        var ids = cardData.GetDisplayEnchantmentIds();
         if (ids != null)
         {
             foreach (int id in ids)

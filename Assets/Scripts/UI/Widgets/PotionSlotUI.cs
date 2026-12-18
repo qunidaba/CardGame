@@ -25,7 +25,7 @@ public class PotionSlotUI : MonoBehaviour, IPointerClickHandler, IPointerEnterHa
 
     private void Start()
     {
-        if (Application.isMobilePlatform) tooltipDelay = 0f;
+        if (PlatformUtil.IsMobile) tooltipDelay = 0f;
         InventorySlotFrame.Apply(transform, "Battle/PotionSlotFrame");
     }
 
@@ -96,7 +96,7 @@ public class PotionSlotUI : MonoBehaviour, IPointerClickHandler, IPointerEnterHa
 
     private void Update()
     {
-        if (pressing && potion != null && Application.isMobilePlatform)
+        if (pressing && potion != null && PlatformUtil.IsMobile)
         {
             pressTime += Time.unscaledDeltaTime;
             if (pressTime >= mobileLongPressSeconds) longPress = true;

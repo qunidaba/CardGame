@@ -297,6 +297,12 @@ namespace Roguelike
         public List<int> GetCardEnchantments(int rank, Suit suit)
         {
             if (IsPolluted(rank, suit)) return new List<int>();   // 被污染：所有附魔失效
+            return GetStoredEnchantments(rank, suit);
+        }
+
+        /// <summary>仅供展示原有附魔，结算仍使用 GetCardEnchantments。</summary>
+        public List<int> GetStoredEnchantments(int rank, Suit suit)
+        {
             string key = GetCardKey(rank, suit);
             if (cardEnchantmentIds.TryGetValue(key, out var list))
                 return list;

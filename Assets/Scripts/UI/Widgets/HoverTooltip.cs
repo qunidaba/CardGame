@@ -17,7 +17,7 @@ public class HoverTooltip : MonoBehaviour, IPointerEnterHandler, IPointerExitHan
 
     private void Awake()
     {
-        if (Application.isMobilePlatform) delay = 0f;
+        if (PlatformUtil.IsMobile) delay = 0f;
     }
 
     public void Setup(string title, string description)

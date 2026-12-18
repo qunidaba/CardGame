@@ -403,6 +403,7 @@ public partial class BattlePanel : BasePanel
         battleManager.OnDeckCountChanged += count => RefreshPileCounts();
         battleManager.OnDiscardCountChanged += count => RefreshPileCounts();
         battleManager.OnHandChanged += OnHandChanged;
+        battleManager.OnCocoonBindingChanged += RefreshCocoonBorders;
         battleManager.OnHandFull += OnHandFull;
 
         battleManager.OnGoldChanged += gold => { CurrencyUI.Set(goldText, $"金币: {gold}"); AudioManager.Instance?.Play(Sfx.Coin); };
@@ -457,6 +458,7 @@ public partial class BattlePanel : BasePanel
         battleManager.OnDeckCountChanged -= count => RefreshPileCounts();
         battleManager.OnDiscardCountChanged -= count => RefreshPileCounts();
         battleManager.OnHandChanged -= OnHandChanged;
+        battleManager.OnCocoonBindingChanged -= RefreshCocoonBorders;
         battleManager.OnHandFull -= OnHandFull;
 
         battleManager.OnGoldChanged -= gold => goldText.text = $"金币: {gold}";
@@ -1424,6 +1426,7 @@ private void OnEnemyTurnStart()
 
     private void OnBattleOver(bool isWin)
     {
+        RefreshCocoonBorders();
         HideTurnPrompt();
         RefreshDestinyHud();
         AudioManager.Instance?.Play(isWin ? Sfx.Reward : Sfx.Error);
@@ -2139,9 +2142,21 @@ private void OnEnemyTurnStart()
     // 正在运行的抽牌批次数量（供「等抽牌动画播完」使用）
     private int drawBatchesRunning;
 
+    private void RefreshCocoonBorders()
+    {
+        foreach (var pair in cardUis)
+            if (pair.Value != null) pair.Value.SetCocoonBound(ShowCocoonBorder(pair.Key));
+    }
+
+    private bool ShowCocoonBorder(CardData card) =>
+        battleManager != null && !battleManager.IsBattleOver &&
+        battleManager.CocoonBindingActive && battleManager.IsCocoonMarked(card);
+
     private void RefreshHandCards()
     {
         var handArea = battleManager.GetHandArea();
+        // 保留的手牌和临时变色都可能不改变手牌版本号。
+        if (battleManager.CocoonBindingActive) RefreshCocoonBorders();
 
         // 版本号检测，避免重复刷新
         if (handArea.Version == lastHandVersion) return;
@@ -2333,12 +2348,13 @@ private void OnEnemyTurnStart()
         var cardObj = Instantiate(cardPrefab, handContainer);
         var cardUI = cardObj.GetComponent<CardUI>();
         cardUI.Init(card);
+        cardUI.SetCocoonBound(ShowCocoonBorder(card));
 
         var cardData = card;
         cardUI.OnPress = () => BeginHandPaint(cardData);
 
         cardUis[card] = cardUI;
-        enchantSnapshot[card] = new HashSet<int>(card.GetLiveEnchantmentIds());
+        enchantSnapshot[card] = new HashSet<int>(card.GetDisplayEnchantmentIds());
         return cardUI;
     }
 
@@ -2705,13 +2721,13 @@ private void OnEnemyTurnStart()
             var ui = kv.Value;
             if (card == null || ui == null) continue;
 
-            var current = new HashSet<int>(card.GetLiveEnchantmentIds());
+            var current = new HashSet<int>(card.GetDisplayEnchantmentIds());
             if (enchantSnapshot.TryGetValue(card, out var prev))
             {
                 bool gained = false;
                 foreach (var id in current)
                     if (!prev.Contains(id)) { gained = true; break; }
-                if (gained) StartCoroutine(EnchantFxRoutine(ui));
+                if (gained && !card.IsPolluted) StartCoroutine(EnchantFxRoutine(ui));
             }
             enchantSnapshot[card] = current;
         }
@@ -2754,7 +2770,7 @@ private void OnEnemyTurnStart()
         Vector3 baseScale = rt.localScale;
         float duration = Mathf.Max(0.05f, enchantFxDuration);
         float elapsed = 0f;
-        while (elapsed < duration && rt != null)
+        while (elapsed < duration && rt != null && !ui.GetCardData().IsPolluted)
         {
             elapsed += Time.unscaledDeltaTime;
             float t = Mathf.Clamp01(elapsed / duration);
@@ -2801,12 +2817,12 @@ private void OnEnemyTurnStart()
         handPainting = true;
 
         // 桌面拖选时抑制 tooltip；手机需要边拖边看详情，所以不抑制
-        if (!Application.isMobilePlatform)
+        if (!PlatformUtil.IsMobile)
             CardUI.GlobalPainting = true;
 
         ApplyPaintToCard(card);
 
-        if (Application.isMobilePlatform)
+        if (PlatformUtil.IsMobile)
         {
             lastPaintCard = card;
             FindCardUI(card)?.ShowTooltipNow();
@@ -2831,7 +2847,7 @@ private void OnEnemyTurnStart()
         {
             handPainting = false;
             CardUI.GlobalPainting = false;
-            if (Application.isMobilePlatform)
+            if (PlatformUtil.IsMobile)
             {
                 lastPaintCard = null;
                 TooltipManager.Instance?.Hide();
@@ -2852,7 +2868,7 @@ private void OnEnemyTurnStart()
             {
                 var cd = card.GetCardData();
                 ApplyPaintToCard(cd);
-                if (Application.isMobilePlatform && cd != lastPaintCard)
+                if (PlatformUtil.IsMobile && cd != lastPaintCard)
                 {
                     lastPaintCard = cd;
                     card.ShowTooltipNow();

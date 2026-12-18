@@ -79,12 +79,17 @@ public class CardData : IEquatable<CardData>
         return enchantmentIds;
     }
 
+    public bool IsPolluted => Roguelike.RunDirector.Instance?.RunData?.IsPolluted(rank, suit) ?? false;
+
+    public List<int> GetDisplayEnchantmentIds() =>
+        Roguelike.RunDirector.Instance?.RunData?.GetStoredEnchantments(EnchantRank, EnchantSuit) ?? enchantmentIds;
+
     public List<string> GetEnchantmentNames()
     {
         var names = new List<string>();
         var tempIds = Roguelike.RunDirector.Instance?.RunData?.GetTempEnchantments(EnchantRank, EnchantSuit);
 
-        foreach (int id in GetLiveEnchantmentIds())
+        foreach (int id in GetDisplayEnchantmentIds())
         {
             var ench = Roguelike.Data.ConfigLoader.GetEnchantment(id);
             if (ench == null) continue;

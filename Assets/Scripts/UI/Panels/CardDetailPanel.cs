@@ -20,10 +20,15 @@ public class CardDetailPanel : BasePanel
     private TextMeshProUGUI enchantTitle;
 
     public void Show(int rank, Suit suit, Action back, List<string> recordedEnchantments = null)
+        => ShowCard(new CardData { rank = rank, suit = suit }, back, recordedEnchantments);
+
+    public void Show(CardData card) => ShowCard(card, null, null);
+
+    private void ShowCard(CardData card, Action back, List<string> recordedEnchantments)
     {
         onBack = back;
         EnsureBuilt();
-        Refresh(rank, suit, recordedEnchantments);
+        Refresh(card, recordedEnchantments);
         Show();
         Canvas.ForceUpdateCanvases();
         detailScroll.verticalNormalizedPosition = 1f;
@@ -153,9 +158,9 @@ public class CardDetailPanel : BasePanel
         BattlePanelTheme.Button(btn, 1);
     }
 
-    private void Refresh(int rank, Suit suit, List<string> recordedEnchantments)
+    private void Refresh(CardData card, List<string> recordedEnchantments)
     {
-        var sprite = Res.Load<Sprite>($"Poker/{ResourceName(rank, suit)}");
+        var sprite = Res.Load<Sprite>($"Poker/{ResourceName(card.EffectiveRank, card.EffectiveSuit)}");
         if (cardImage != null)
         {
             cardImage.sprite = sprite;
@@ -168,11 +173,19 @@ public class CardDetailPanel : BasePanel
             Destroy(enchantList.GetChild(i).gameObject);
         }
 
-        var entries = ResolveEnchantments(rank, suit, recordedEnchantments);
-        EnchantedCardShimmer.Apply(cardImage, entries.Count > 0);
+        bool polluted = recordedEnchantments == null && card.IsPolluted;
+        var entries = ResolveEnchantments(card, recordedEnchantments);
+        CardViewerTheme.ApplyCardEffects(cardImage, entries.Count > 0, polluted);
         enchantTitle.text = $"附魔  ·  {entries.Count}";
 
         var font = Res.Load<TMP_FontAsset>("Fonts/simhei SDF");
+
+        if (polluted)
+        {
+            var info = CreateText(enchantList, "Pollution", font, 21, TextAlignmentOptions.TopLeft, new Vector2(560, 80));
+            info.text = CardViewerTheme.PollutionInfo;
+            info.rectTransform.sizeDelta = new Vector2(560, Mathf.Ceil(info.GetPreferredValues(info.text, 560, Mathf.Infinity).y) + 8);
+        }
 
         if (entries.Count == 0)
         {
@@ -204,7 +217,7 @@ public class CardDetailPanel : BasePanel
         }
     }
 
-    private static List<EnchantmentData> ResolveEnchantments(int rank, Suit suit, List<string> recordedEnchantments)
+    private static List<EnchantmentData> ResolveEnchantments(CardData card, List<string> recordedEnchantments)
     {
         var result = new List<EnchantmentData>();
         if (recordedEnchantments != null)
@@ -222,8 +235,7 @@ public class CardDetailPanel : BasePanel
             }
             return result;
         }
-        var runData = RunDirector.Instance != null ? RunDirector.Instance.RunData : null;
-        var ids = runData?.GetCardEnchantments(rank, suit);
+        var ids = card.GetDisplayEnchantmentIds();
         if (ids != null)
         {
             foreach (int id in ids)

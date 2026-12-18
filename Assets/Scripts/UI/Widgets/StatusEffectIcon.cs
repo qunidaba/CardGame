@@ -30,7 +30,7 @@ public class StatusEffectIcon : MonoBehaviour, IPointerEnterHandler, IPointerExi
 
     private void Awake()
     {
-        if (Application.isMobilePlatform) tooltipDelay = 0f;
+        if (PlatformUtil.IsMobile) tooltipDelay = 0f;
     }
 
     public void Setup(StatusEffectType type, int amount, int duration, Sprite icon, Suit suit = Suit.Spade, bool useSuit = false, BattleUnit owner = null)

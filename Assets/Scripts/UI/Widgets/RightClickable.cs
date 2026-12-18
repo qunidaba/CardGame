@@ -33,7 +33,7 @@ public class RightClickable : MonoBehaviour, IPointerClickHandler, IPointerDownH
 
     private void Update()
     {
-        if (!pressing || longPressFired || !Application.isMobilePlatform) return;
+        if (!pressing || longPressFired || !PlatformUtil.IsMobile) return;
         pressTime += Time.unscaledDeltaTime;
         if (pressTime >= mobileLongPressSeconds)
         {

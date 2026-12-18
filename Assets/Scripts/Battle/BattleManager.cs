@@ -123,6 +123,8 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
     public event Action<int> OnDeckCountChanged;
     public event Action<int> OnDiscardCountChanged;
     public event Action OnHandChanged;
+    public event Action OnCocoonBindingChanged;
+    public bool CocoonBindingActive { get; private set; }
     public event Action OnHandFull;   // 手牌已满仍要抽牌
 
     /// <summary>牌面附魔发生变化（魔导/改造等），UI 订阅强制刷新手牌</summary>
@@ -765,6 +767,7 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         CurrentTargetIndex = -1;   // 开局不预选敌人，需要玩家点选目标
 
         // 茧缚：重置
+        CocoonBindingActive = false;
         cocoonMarkedSuit = -1;
         turnSuitCount.Clear();
         hasPlayedThisTurn = false;
@@ -1104,6 +1107,7 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         yield return new WaitForSeconds(phaseDelay);
 
         // 触发流程事件
+        SetCocoonBinding(cocoonMarkedSuit >= 0);
         OnPlayerTurnStart?.Invoke();
 
         // 阶段 3: 回合开始效果 (遗物 OnPlayerTurnStart, 附魔 OnTurnStart)
@@ -1606,6 +1610,8 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
 
     private IEnumerator EndPlayerTurnRoutine()
     {
+        // 先解除本轮缠绕，随后结算出的标记要等下一轮才显示。
+        SetCocoonBinding(false);
         CanPlayerAct = false; // 回合结束，禁止操作
         OnCanPlayerActChanged?.Invoke(false);
 
@@ -1903,6 +1909,14 @@ else
     private void ClearCocoonMark()
     {
         cocoonMarkedSuit = -1;
+        SetCocoonBinding(false);
+    }
+
+    private void SetCocoonBinding(bool active)
+    {
+        if (CocoonBindingActive == active) return;
+        CocoonBindingActive = active;
+        OnCocoonBindingChanged?.Invoke();
     }
 
     // ===== 苛求（苛求者精英被动）：每回合必须恰好打出随机 N 张牌 =====

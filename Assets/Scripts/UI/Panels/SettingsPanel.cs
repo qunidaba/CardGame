@@ -97,7 +97,7 @@ public class SettingsPanel : BasePanel
         AddButton(volRow, "＋", 70, font, () => ChangeVolume(0.1f));
 
         // ---- 全屏 / 分辨率（手机无意义，隐藏）----
-        if (!Application.isMobilePlatform)
+        if (!PlatformUtil.IsMobile)
         {
             var fsRow = AddRow(content.transform);
             AddLabel(fsRow, "全屏", font);

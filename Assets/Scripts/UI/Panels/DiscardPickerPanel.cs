@@ -287,14 +287,14 @@ public class DiscardPickerPanel : BasePanel
             label.raycastTarget = false;
             label.enableWordWrapping = false;
         }
-        CardViewerTheme.Cell(btn, names.Count > 0);
+        CardViewerTheme.Cell(btn, names.Count > 0, c.IsPolluted);
     }
 
     private static void ShowDetail(CardData c)
     {
         if (UIManager.Instance == null || c == null) return;
         var detail = UIManager.Instance.ShowPanel<CardDetailPanel>();
-        detail?.Show(c.EffectiveRank, c.EffectiveSuit, null);
+        detail?.Show(c);
     }
 
     private static string ResourceName(int rank, Suit suit)

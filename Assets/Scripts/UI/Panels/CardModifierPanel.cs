@@ -62,7 +62,7 @@ public class CardModifierPanel : BasePanel
         previewTitle.text = mirrorTarget != null ? "待复制的牌面" : "当前牌面";
         previewTitle.color = BattlePanelTheme.Accent(theme);
         var previewNames = preview.GetEnchantmentNames();
-        EnchantedCardShimmer.Apply(previewImage, previewNames.Count > 0);
+        CardViewerTheme.ApplyCardEffects(previewImage, previewNames.Count > 0, preview.IsPolluted);
         enchantText.text = previewNames.Count > 0 ? "附魔\n" + string.Join("、", previewNames) : "暂无附魔";
         statusText.text = mirrorTarget != null ? "已选中复制目标，确认后生效" : card.CanMirror ? "尚未选择复制目标" : card.HasOverrides ? "已应用改造" : "请选择改造后的牌面";
 
@@ -116,7 +116,7 @@ public class CardModifierPanel : BasePanel
 
         if (card.CanMirror)
         {
-            MakeLabel(Application.isMobilePlatform
+            MakeLabel(PlatformUtil.IsMobile
                 ? "镜牌  /  选择复制目标    <size=75%>长按查看附魔</size>"
                 : "镜牌  /  选择复制目标    <size=75%>右键查看附魔</size>");
             BuildMirrorGrid();
@@ -257,7 +257,7 @@ public class CardModifierPanel : BasePanel
             rc.OnRightClick = () =>
             {
                 if (UIManager.Instance == null) return;
-                UIManager.Instance.ShowPanel<CardDetailPanel>()?.Show(target.EffectiveRank, target.EffectiveSuit, null, target.GetEnchantmentNames());
+                UIManager.Instance.ShowPanel<CardDetailPanel>()?.Show(target);
             };
 
             // 附魔名条
@@ -290,7 +290,7 @@ public class CardModifierPanel : BasePanel
                 label.raycastTarget = false;
                 label.enableWordWrapping = false;
             }
-            CardViewerTheme.Cell(btn, names.Count > 0);
+            CardViewerTheme.Cell(btn, names.Count > 0, target.IsPolluted);
             if (mirrorTarget == target)
             {
                 var mark = CreateText(go.transform, "Selected", font, 15, TextAlignmentOptions.Center);

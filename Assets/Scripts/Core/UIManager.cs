@@ -40,7 +40,7 @@ public class UIManager : MonoBehaviour
         Instance = this;
 
         // 真机发布包默认关闭作弊面板（编辑器仍可在 Inspector 手动打开）
-        if (Application.isMobilePlatform) enableCheatPanel = false;
+        if (PlatformUtil.IsMobile) enableCheatPanel = false;
 
         if (canvasTransform == null)
         {

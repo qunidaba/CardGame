@@ -66,25 +66,20 @@ public class MainMenuPanel : BasePanel
         title.text = "王 牌 命 途";
         title.color = new Color(0.95f, 0.9f, 0.7f);
         title.fontStyle = FontStyles.Bold;
-        Anchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -160));
+        Anchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -120 - SafeAreaUtil.Top));
 
-        var subtitle = CreateText(transform, "Subtitle", font, 24, TextAlignmentOptions.Center, new Vector2(1200, 50));
-        subtitle.text = "扑克牌型 · 卡牌构筑 Roguelike";
-        subtitle.color = new Color(0.6f, 0.6f, 0.68f);
-        Anchor(subtitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -250));
-
-        // 按钮容器（垂直排列）
+        // 按钮容器（垂直排列）：锚在标题下方，避免任何宽高比下遮挡标题
         var container = new GameObject("Buttons", typeof(RectTransform), typeof(VerticalLayoutGroup));
         container.transform.SetParent(transform, false);
         var crt = container.GetComponent<RectTransform>();
-        crt.anchorMin = new Vector2(0.5f, 0.5f);
-        crt.anchorMax = new Vector2(0.5f, 0.5f);
-        crt.pivot = new Vector2(0.5f, 0.5f);
+        crt.anchorMin = new Vector2(0.5f, 1f);
+        crt.anchorMax = new Vector2(0.5f, 1f);
+        crt.pivot = new Vector2(0.5f, 1f);
         crt.sizeDelta = new Vector2(420, 660);
-        crt.anchoredPosition = new Vector2(0, -70);
+        crt.anchoredPosition = new Vector2(0, -280 - SafeAreaUtil.Top);
         var vlg = container.GetComponent<VerticalLayoutGroup>();
         vlg.spacing = 14;
-        vlg.childAlignment = TextAnchor.MiddleCenter;
+        vlg.childAlignment = TextAnchor.UpperCenter;
         vlg.childControlWidth = true;
         vlg.childControlHeight = false;
         vlg.childForceExpandWidth = true;

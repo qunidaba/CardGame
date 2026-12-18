@@ -187,7 +187,7 @@ public class CardPickerPanel : BasePanel
                 }
                 else
                 {
-                    var ids = runData != null ? runData.GetCardEnchantments(r, s) : null;
+                    var ids = runData?.GetStoredEnchantments(r, s);
                     if (ids != null)
                     {
                         foreach (var id in ids)
@@ -266,7 +266,7 @@ public class CardPickerPanel : BasePanel
                     label.raycastTarget = false;
                     label.enableWordWrapping = false;
                 }
-                CardViewerTheme.Cell(btn, enchanted);
+                CardViewerTheme.Cell(btn, enchanted, overrideEnch == null && runData != null && runData.IsPolluted(r, s));
             }
         }
         summaryText.text = $"52 张牌  ·  {enchantedCards} 张已附魔  ·  共 {enchantmentCount} 项附魔";
