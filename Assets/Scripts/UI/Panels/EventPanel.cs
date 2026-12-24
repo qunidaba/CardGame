@@ -159,6 +159,7 @@ public class EventPanel : BasePanel
         card.anchoredPosition = source.anchoredPosition;
         card.localScale = source.localScale;
         card.localRotation = source.localRotation;
+        inventoryBar.TrackOverlay(card, matchPanel: true);
         frame.sprite = frameImage.sprite;
         frame.type = frameImage.type;
         frame.color = Color.white;
@@ -229,8 +230,8 @@ public class EventPanel : BasePanel
         dbrt.anchorMin = new Vector2(1f, 1f);
         dbrt.anchorMax = new Vector2(1f, 1f);
         dbrt.pivot = new Vector2(1f, 1f);
-        dbrt.anchoredPosition = new Vector2(-110f, -166f);
-        dbrt.sizeDelta = new Vector2(190f, 52f);
+        dbrt.anchoredPosition = new Vector2(-110f, -160f);
+        dbrt.sizeDelta = new Vector2(190f, 65f);
         var dbimg = deckBtnGo.GetComponent<Image>();
         dbimg.color = new Color(0.22f, 0.24f, 0.32f, 1f);
         var dbbtn = deckBtnGo.GetComponent<Button>();
@@ -308,7 +309,7 @@ public class EventPanel : BasePanel
         optionHint.text = "滚动查看更多选项";
 
         // 左上角：只读遗物栏 + 药水栏（布局同战斗面板）
-        inventoryBar = InventoryBar.Build(transform);
+        inventoryBar = InventoryBar.Build(transform, cardRt);
         // 事件中药水可点击：治疗药水可使用，其它药水可丢弃
         inventoryBar.onPotionClicked = OnEventPotionClicked;
         inventoryBar.transform.SetAsLastSibling();   // 盖在事件卡上方，避免遮住遗物/药水槽

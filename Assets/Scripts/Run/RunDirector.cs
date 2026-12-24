@@ -106,6 +106,42 @@ namespace Roguelike
 
         public void StartNewRun(int seed = 0, int difficulty = 0)
         {
+            if (!RunSaveSystem.HasSave())
+            {
+                BeginNewRun(seed, difficulty);
+                return;
+            }
+
+            var ui = uiManager != null ? uiManager : UIManager.Instance;
+            var prompt = ui?.ShowPanel<TutorialPromptPanel>();
+            if (prompt == null) return;
+            prompt.ShowRestart(() =>
+            {
+                if (!ArchiveUnfinishedRun())
+                {
+                    prompt.ShowPrompt("无法重新开始", "未能读取存档或保存战绩，已保留原有进度。",
+                        "取消", null, "重试", () => StartNewRun(seed, difficulty));
+                    return;
+                }
+                BeginNewRun(seed, difficulty);
+            });
+        }
+
+        private bool ArchiveUnfinishedRun()
+        {
+            var save = RunSaveSystem.Load();
+            if (save?.run == null) return false;
+            // 战斗存档早于遭遇日志，放弃时也要补上当前战斗节点。
+            if (save.phase == SavePhase.Battle)
+                LogEncounter(save.run, SavedEnemies(save), save.battleIsElite, save.battleIsBoss);
+            if (!RecordFailure(save.run)) return false;
+            RunSaveSystem.Delete();
+            return true;
+        }
+
+        private void BeginNewRun(int seed, int difficulty)
+        {
+            (uiManager != null ? uiManager : UIManager.Instance)?.Destroy<MainMenuPanel>();
             InRun = true;
             RunData = new RunData
             {
@@ -264,8 +300,14 @@ namespace Roguelike
             InRun = false;
         }
 
-        /// <summary>读档：还原到本场战斗开头（用存档里记录的基础敌人 + 强化等级重建，不重新随机）</summary>
-        private void ResumeBattle(RunSave save)
+        /// <summary>教学用：切到教学自己的 RunData，避免读到上一局未结束战斗的附魔/状态</summary>
+        public void SetRunDataForTutorial(RunData run)
+        {
+            RunData = run;
+            InRun = false;
+        }
+
+        private List<EnemyData> SavedEnemies(RunSave save)
         {
             var list = new List<EnemyData>();
             if (save.battleEnemyIds != null)
@@ -274,13 +316,20 @@ namespace Roguelike
                 {
                     var e = ConfigLoader.GetEnemy(id);
                     if (e == null) { Debug.LogWarning($"[RunDirector] 读档：敌人 {id} 不存在，跳过"); continue; }
-                    int buff = save.battleBuff + DifficultySystem.EnemyBuff(RunData);
+                    int buff = save.battleBuff + DifficultySystem.EnemyBuff(save.run);
                     if (buff > 0) e = ApplyEnemyBuff(e, buff);
                     if (save.battleDebuff > 0) e = ApplyEnemyDebuff(e, save.battleDebuff);
                     list.Add(e);
                 }
             }
 
+            return list;
+        }
+
+        /// <summary>读档：还原到本场战斗开头（用存档里记录的基础敌人 + 强化等级重建，不重新随机）</summary>
+        private void ResumeBattle(RunSave save)
+        {
+            var list = SavedEnemies(save);
             if (list.Count == 0)
             {
                 Debug.LogWarning("[RunDirector] 读档：本场敌人为空，进入下一战");
@@ -592,6 +641,15 @@ namespace Roguelike
             return encounter;
         }
 
+        private static void LogEncounter(RunData run, List<EnemyData> enemies, bool elite, bool boss)
+        {
+            if (run == null || enemies == null) return;
+            var names = new List<string>();
+            foreach (var enemy in enemies) if (enemy != null) names.Add(enemy.name);
+            string tag = boss ? "（Boss）" : (elite ? "（精英）" : "");
+            if (names.Count > 0) run.LogBattle($"遭遇：{string.Join("、", names)}{tag}");
+        }
+
         private void CreateBattleManager(List<EnemyData> enemyList, RunData runData, bool isElite, bool difficultyApplied = false)
         {
             if (!difficultyApplied && DifficultySystem.EnemyBuff(runData) > 0 && enemyList != null)
@@ -601,13 +659,7 @@ namespace Roguelike
             BattleManager.InitBattleWithData(enemyList, runData, isElite, relicSystem);
 
             // 战斗轨迹：遭遇
-            if (runData != null)
-            {
-                var names = new List<string>();
-                if (enemyList != null) foreach (var e in enemyList) if (e != null) names.Add(e.name);
-                string tag = runData.isBossBattle ? "（Boss）" : (isElite ? "（精英）" : "");
-                runData.LogBattle($"遭遇：{string.Join("、", names)}{tag}");
-            }
+            LogEncounter(runData, enemyList, isElite, runData != null && runData.isBossBattle);
 
             // 订阅战斗结束事件
             BattleManager.OnBattleOver += OnBattleOver;
@@ -709,7 +761,7 @@ namespace Roguelike
                 RunData.battlesWon++;   // 统计：战斗胜利场数
 
                 // 战斗轨迹：命运花色
-                var dominantWin = BattleManager != null ? BattleManager.GetDominantSuit() : Suit.Spade;
+                var dominantWin = BattleManager?.Suits.ResolveFinalDominant() ?? Suit.Spade;
                 RunData.LogBattle($"胜利 · 命运花色：{DestinyInfo.SuitName(dominantWin)}");
 
                 // 最后一章的 Boss 已击败：本局结束，不再生成或展示战斗奖励。
@@ -754,7 +806,7 @@ namespace Roguelike
         {
             if (RunData == null || BattleManager == null) return;
 
-            var suit = BattleManager.GetDominantSuit();
+            var suit = BattleManager.Suits.ResolveFinalDominant();
 
             // 命格值 +1（AddDestinyPoint 内部会处理「第一个到 Lv.1 的花色成为主命格」）
             bool hadMain = RunData.HasMainDestiny;
@@ -1231,7 +1283,7 @@ namespace Roguelike
             RunData.nextBattleRevealAll = false;
 
             // 主导花色：商店与事件都按它决定
-            var suit = BattleManager.GetDominantSuit();
+            var suit = BattleManager.Suits.ResolveFinalDominant();
 
             // 商店在「战斗开始时」就已决定落在某个花色槽（每个花色 7%，最多一个；4 场保底）。
             // 战斗结束若命运花色命中该槽 → 进商店；否则进该花色对应事件。
@@ -1901,12 +1953,17 @@ namespace Roguelike
             return lines;
         }
 
+        private static bool RecordFailure(RunData run)
+        {
+            run.LogBattle("战斗失败");
+            return RunHistory.Add("战斗失败", run.actId, run.battlesWon, run.Gold, run.battleIndex,
+                run.battleLog, BuildDeckEnchantLines(run), RunHistory.BuildSummary(run, false), run);
+        }
+
         public void OnBattleLose()
         {
             Debug.Log("[RunDirector] 战斗失败，游戏结束");
-            RunData?.LogBattle("战斗失败");
-            if (RunData != null)
-                RunHistory.Add("战斗失败", RunData.actId, RunData.battlesWon, RunData.Gold, RunData.battleIndex, RunData.battleLog, BuildDeckEnchantLines(RunData), RunHistory.BuildSummary(RunData, false), RunData);
+            if (RunData != null) RecordFailure(RunData);
             RunSaveSystem.Delete();   // 一局结束：清除存档
             InRun = false;
             var ui = uiManager ?? UIManager.Instance;

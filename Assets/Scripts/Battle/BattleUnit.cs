@@ -52,6 +52,8 @@ public class BattleUnit
 
     // 受伤回调（兼容性）
     public Action<int> OnTakeDamageCallback;
+    // 实际造成伤害（扣血 > 0 且非 buff 伤害）时回调，参数为实际扣血量（用于吸血鬼獠牙等）
+    public Action<int> OnDealtActualDamage;
 
     public BattleUnit(string name, int hp)
     {
@@ -69,7 +71,7 @@ public class BattleUnit
     /// 破防：对防御的伤害翻倍——防御按双倍消耗，所以「能挡住的伤害」是 ceil(防御/2)。
     /// 例：防御 5 → 能挡 3 点，同时护盾被 3×2=6 打光，剩下的伤害才进血量。
     /// </param>
-    public int TakeDamage(int damage, BattleUnit attacker = null, bool halveDefense = false, bool isAttack = true, bool ignoreVulnerable = false)
+    public int TakeDamage(int damage, BattleUnit attacker = null, bool halveDefense = false, bool isAttack = true, bool ignoreVulnerable = false, bool isBuffDamage = false)
     {
         // 状态效果修正伤害（易伤、无形、荆棘反伤等）
         int finalDamage = StatusEffects.OnTakeDamage(damage, attacker, isAttack, ignoreVulnerable);
@@ -88,6 +90,11 @@ public class BattleUnit
 
         OnTakeDamageCallback?.Invoke(actualDamage);
         OnDamageTaken?.Invoke(this, displayDamage);
+
+        // 实际扣血 > 0 且不是 buff 伤害：通知攻击方（用于遗物/附魔的“造成伤害时”效果）
+        if (!isBuffDamage && actualDamage > 0 && attacker != null)
+            attacker.OnDealtActualDamage?.Invoke(actualDamage);
+
         return defenseLost;
     }
 

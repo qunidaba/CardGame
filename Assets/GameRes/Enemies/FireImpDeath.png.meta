@@ -89,6 +89,18 @@ TextureImporter:
     overridden: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 50
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -101,10 +113,11 @@ TextureImporter:
         width: 640
         height: 640
       alignment: 9
-      pivot: {x: 0.5533600101626016, y: 0.4302210365853657}
+      pivot: {x: 0.55336, y: 0.43022105}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 5048def51ffa44ff92dcd1e3cc3cc95e
       internalID: 500000
@@ -121,10 +134,11 @@ TextureImporter:
         width: 640
         height: 640
       alignment: 9
-      pivot: {x: 0.5236725101626016, y: 0.4302210365853657}
+      pivot: {x: 0.5236725, y: 0.43022105}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 2704aef326e246bca5bb661fa3cb696e
       internalID: 500001
@@ -141,10 +155,11 @@ TextureImporter:
         width: 640
         height: 640
       alignment: 9
-      pivot: {x: 0.4752350101626016, y: 0.4302210365853657}
+      pivot: {x: 0.47523502, y: 0.43022105}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: b10bd4ca19e9415988288d5fa497553f
       internalID: 500002
@@ -161,10 +176,11 @@ TextureImporter:
         width: 640
         height: 640
       alignment: 9
-      pivot: {x: 0.4486725101626016, y: 0.4302210365853657}
+      pivot: {x: 0.4486725, y: 0.43022105}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 9e24ec4006254f07921545b4a59071d4
       internalID: 500003
@@ -181,10 +197,11 @@ TextureImporter:
         width: 640
         height: 640
       alignment: 9
-      pivot: {x: 0.5791412601626016, y: 0.4677210365853657}
+      pivot: {x: 0.57914126, y: 0.46772105}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 9df10b405147468c93d184396401fd40
       internalID: 500004
@@ -201,10 +218,11 @@ TextureImporter:
         width: 640
         height: 640
       alignment: 9
-      pivot: {x: 0.5455475101626016, y: 0.4645960365853657}
+      pivot: {x: 0.5455475, y: 0.46459603}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 865bb9d9d9e74211a6ab754f5b248654
       internalID: 500005
@@ -221,10 +239,11 @@ TextureImporter:
         width: 640
         height: 640
       alignment: 9
-      pivot: {x: 0.5002350101626016, y: 0.4614710365853657}
+      pivot: {x: 0.500235, y: 0.46147105}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 085d50b256b8401f88556bd89ea1a911
       internalID: 500006
@@ -241,10 +260,11 @@ TextureImporter:
         width: 640
         height: 640
       alignment: 9
-      pivot: {x: 0.4932037601626016, y: 0.4645960365853657}
+      pivot: {x: 0.49320376, y: 0.46459603}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 3ae68113d49848b594f99bab0d5a2471
       internalID: 500007
@@ -261,10 +281,11 @@ TextureImporter:
         width: 640
         height: 640
       alignment: 9
-      pivot: {x: 0.5853912601626016, y: 0.5661585365853656}
+      pivot: {x: 0.5853913, y: 0.56615853}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: db023e46474e4ddb8a0747bf42abf2ac
       internalID: 500008
@@ -281,10 +302,11 @@ TextureImporter:
         width: 640
         height: 640
       alignment: 9
-      pivot: {x: 0.5455475101626016, y: 0.5739710365853656}
+      pivot: {x: 0.5455475, y: 0.57397103}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 52ae9f8ef23443ba832db232e4739fc9
       internalID: 500009
@@ -301,10 +323,11 @@ TextureImporter:
         width: 640
         height: 640
       alignment: 9
-      pivot: {x: 0.5205475101626016, y: 0.5739710365853656}
+      pivot: {x: 0.5205475, y: 0.57397103}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 75fc5f9829264ba09bd29dbf3815b5cd
       internalID: 500010
@@ -321,10 +344,11 @@ TextureImporter:
         width: 640
         height: 640
       alignment: 9
-      pivot: {x: 0.4877350101626016, y: 0.5770960365853657}
+      pivot: {x: 0.487735, y: 0.57709605}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: bb5390ac8a894627b5b2a22132f1b8a0
       internalID: 500011
@@ -356,6 +380,8 @@ TextureImporter:
       FireImpDeath_10: 500010
       FireImpDeath_11: 500011
   spritePackingTag: 
+  pSDRemoveMatte: 0
+  pSDShowRemoveMatteOption: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 

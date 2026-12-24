@@ -37,6 +37,10 @@ namespace Roguelike
             Instance = this;
             DontDestroyOnLoad(gameObject);
 
+            // 手机/触屏：提示框离手指远一点，避免被遮住
+            if (PlatformUtil.IsMobile)
+                offset = new Vector2(offset.x, -90f);
+
             // 运行时实例化 Tooltip 到 Canvas 下
             if (tooltipPanelPrefab != null && canvas != null)
             {

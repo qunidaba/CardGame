@@ -11,7 +11,7 @@ public sealed class ShopEnchantmentResultPanel : BasePanel
     private TMP_Text cardName, enchantmentName, description;
     private bool built;
 
-    public void ShowResult(int enchantmentId, int rank, Suit suit)
+    public void ShowResult(int enchantmentId, int rank, Suit suit, InventoryBar inventoryBar)
     {
         EnsureBuilt();
         var data = ConfigLoader.GetEnchantment(enchantmentId);
@@ -24,6 +24,7 @@ public sealed class ShopEnchantmentResultPanel : BasePanel
         cardImage.enabled = cardImage.sprite != null;
         EnchantedCardShimmer.Apply(cardImage, true);
         Show();
+        inventoryBar?.TrackOverlay((RectTransform)transform.Find("PurchaseCard"), matchPanel: false);
         transform.SetAsLastSibling();
     }
 

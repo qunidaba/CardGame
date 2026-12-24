@@ -25,15 +25,91 @@ public class ExtractionTests
     }
 
     [Test]
-    public void SuitTally_Dominant_TiePrefersLastPlayed()
+    public void SuitTally_Preview_ShowsAllLeadersUntilVictory()
     {
         var t = new SuitTally();
+        t.Reset();
+        Assert.IsNull(t.Dominant());
+        Assert.AreEqual(4, t.MarkCandidates.Count);
+        Assert.IsEmpty(t.Leaders);
         t.CountPlayed(new List<CardData>
         {
             new CardData { rank = 3, suit = Suit.Heart },
             new CardData { rank = 5, suit = Suit.Spade },
         });
-        Assert.AreEqual(Suit.Spade, t.Dominant(), "平局时最后打出的花色优先");
+        Assert.IsNull(t.Dominant());
+        CollectionAssert.AreEquivalent(new[] { Suit.Spade, Suit.Heart }, t.Leaders);
+        CollectionAssert.AreEquivalent(new[] { Suit.Spade, Suit.Heart }, t.MarkCandidates);
+        t.AddFlat(Suit.Heart, 1);
+        Assert.AreEqual(Suit.Heart, t.Dominant());
+        t.Reset();
+        Assert.IsNull(t.Dominant());
+        Assert.AreEqual(t.ResolveFinalDominant(), t.Dominant());
+    }
+
+    [TestCase(0)]
+    [TestCase(1)]
+    [TestCase(2)]
+    [TestCase(3)]
+    [TestCase(4)]
+    public void FourColorMark_UsesOnlyPrePlayLeaders(int count)
+    {
+        var state = UnityEngine.Random.state;
+        try
+        {
+            UnityEngine.Random.InitState(43);
+            var t = new SuitTally();
+            for (int i = 0; i < count; i++) t.AddFlat((Suit)i, 1);
+            var preview = new List<Suit>(t.MarkCandidates);
+            Assert.AreEqual(count == 0 ? 4 : count, preview.Count);
+            t.CountPlayed(new List<CardData> {
+                new CardData { rank = 3, suit = Suit.Diamond },
+                new CardData { rank = 4, suit = Suit.Diamond }
+            });
+            var seen = new HashSet<Suit>();
+            for (int i = 0; i < 100; i++) seen.Add(t.RollMarkSuit());
+            CollectionAssert.AreEquivalent(preview, seen);
+            Assert.AreEqual(Suit.Diamond, t.Dominant());
+        }
+        finally { UnityEngine.Random.state = state; }
+    }
+
+    [TestCase(2)]
+    [TestCase(3)]
+    [TestCase(4)]
+    public void SuitTally_FinalTie_PicksOnceAmongLeaders(int count)
+    {
+        var state = UnityEngine.Random.state;
+        try
+        {
+            UnityEngine.Random.InitState(173);
+            var seen = new HashSet<Suit>();
+            var tally = new SuitTally();
+            for (int round = 0; round < 100; round++)
+            {
+                tally.Reset();
+                var hand = new List<CardData>();
+                for (int i = 0; i < count; i++)
+                {
+                    tally.AddFlat((Suit)i, 1);
+                    hand.Add(new CardData { rank = 3, suit = (Suit)i });
+                }
+                if (count < 4) hand.Add(new CardData { rank = 4, suit = Suit.Diamond });
+                tally.CountPlayed(hand);
+                for (int i = 0; i < 4; i++)
+                    Assert.AreEqual(i < count, tally.IsHighlighted((Suit)i));
+                tally.ResolveFinalDominant();
+                var selected = tally.Dominant();
+                for (int i = 0; i < 4; i++)
+                    Assert.AreEqual(selected == (Suit)i, tally.IsHighlighted((Suit)i));
+                Assert.AreEqual(2, tally.GetCount(selected.Value));
+                seen.Add(selected.Value);
+                tally.ResolveFinalDominant();
+                Assert.AreEqual(selected, tally.Dominant());
+            }
+            Assert.AreEqual(count, seen.Count);
+        }
+        finally { UnityEngine.Random.state = state; }
     }
 
     [Test]

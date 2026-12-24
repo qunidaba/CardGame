@@ -123,7 +123,7 @@ public class ShopPanel : BasePanel
     {
         if (UIManager.Instance == null) return;
 
-        UIManager.Instance.ShowPanel<ShopEnchantmentResultPanel>()?.ShowResult(enchantmentId, rank, suit);
+        UIManager.Instance.ShowPanel<ShopEnchantmentResultPanel>()?.ShowResult(enchantmentId, rank, suit, inventoryBar);
     }
 
     // ===== 行构建 =====
@@ -579,7 +579,7 @@ public class ShopPanel : BasePanel
         hint.color = new Color(0.65f, 0.59f, 0.48f);
 
         // 左上角：只读遗物栏 + 药水栏（同战斗面板）
-        inventoryBar = InventoryBar.Build(transform);
+        inventoryBar = InventoryBar.Build(transform, crt);
     }
 
     private static void EnsureSkins()

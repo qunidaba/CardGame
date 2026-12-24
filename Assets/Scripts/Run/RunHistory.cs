@@ -63,7 +63,7 @@ namespace Roguelike
         public static int Count { get { EnsureMigrated(); return SavesStore.GetInt(CountKey, 0); } }
 
         /// <summary>追加一条战绩（保留最近 MaxRecords 条）</summary>
-        public static void Add(string result, int actId, int battlesWon, int gold, int battleIndex, List<string> log, List<string> deck, string summary, RunData run = null)
+        public static bool Add(string result, int actId, int battlesWon, int gold, int battleIndex, List<string> log, List<string> deck, string summary, RunData run = null)
         {
             EnsureMigrated();
             int n = SavesStore.GetInt(CountKey, 0);
@@ -86,7 +86,7 @@ namespace Roguelike
             var snapshot = RunResultData.Capture(run, (result ?? "").Contains("通关"));
             SavesStore.SetString($"rh_{n}_snapshot", snapshot != null ? JsonUtility.ToJson(snapshot) : "");
             SavesStore.SetInt(CountKey, n + 1);
-            SavesStore.Save();
+            return SavesStore.TrySave();
         }
 
         /// <summary>清空全部战绩</summary>

@@ -233,8 +233,6 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
     /// 玩家是否可以操作（回合开始效果全部执行完，进入等待输入阶段）
     /// </summary>
     public bool CanPlayerAct { get; private set; }
-    /// <summary>本次出牌「打出前」的命运花色（四色印记等要用打出前的）</summary>
-    public Suit DominantSuitBeforePlay { get; private set; } = Suit.Spade;
 
     // 当前打出的牌型结果（用于 OnHandType 触发时传给遗物处理器）
     private HandTypeResult currentHandTypeResult;
@@ -381,7 +379,7 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
 
     public int GetSuitCount(Suit suit) => Suits.GetCount(suit);
     public Dictionary<Suit, int> GetSuitTally() => Suits.GetAll();
-    public Suit GetDominantSuit() => Suits.Dominant();
+    public Suit? GetDominantSuit() => Suits.Dominant();
     /// <summary>本回合已打出的各花色数量（茧缚提示用）</summary>
     public Dictionary<Suit, int> GetTurnSuitCounts() => new Dictionary<Suit, int>(turnSuitCount);
     /// <summary>该牌是否属于当前被「茧缚」标记的花色（不可弃牌重抽）</summary>
@@ -750,10 +748,18 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         // 初始化玩家（使用 RunData 的血量）
         player = new BattleUnit("玩家", runData.CurrentHp);
         player.MaxHp = runData.MaxHp;
-        player.OnTakeDamageCallback = dmg => 
+        player.OnTakeDamageCallback = dmg =>
         {
             enchantmentSystem?.OnTakeDamage(dmg);
             relicProcessor?.ApplyEffects("OnTakeDamage", BuildContext());
+        };
+
+        // 吸血鬼獠牙：造成实际伤害（非 buff 伤害）时回复生命
+        player.OnDealtActualDamage = dmg =>
+        {
+            int heal = relicSystem != null ? relicSystem.GetFlatBonus("HealOnDamageDealt", 0) : 0;
+            if (heal > 0 && !player.IsDead)
+                player.Heal(heal);
         };
 
         // 初始化敌人（支持多个）
@@ -1340,7 +1346,6 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         EnemyAbilities.ApplyWeaknessOnPlay(result.type);
 
         // 花色命运：统计本场打出的花色
-        DominantSuitBeforePlay = Suits.Dominant();   // 记录「打出前」的命运花色
         CountPlayedSuits(selected);
 
         // 茧缚：打出被标记花色的牌 → 失去生命（无视防御）
@@ -1815,7 +1820,7 @@ else
                 case StatusEffectType.Poison:
                 case StatusEffectType.Burn:
                     // DoT 属于 buff 伤害，不算「受击」（不消耗遁地层数等）
-                    target.TakeDamage(effect.amount, isAttack: false, ignoreVulnerable: true);
+                    target.TakeDamage(effect.amount, isAttack: false, ignoreVulnerable: true, isBuffDamage: true);
                 break;
             case StatusEffectType.Regeneration:
                 target.Heal(effect.amount);
@@ -2076,6 +2081,7 @@ else
         {
             IsBattleOver = true;
             IsWin = true;
+            Suits.ResolveFinalDominant();
             Debug.Log("=== 战斗结束：玩家胜利 ===");
 
             // 还有出牌特效在飞：等打到敌人再结算胜利

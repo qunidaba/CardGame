@@ -78,7 +78,9 @@ namespace Roguelike
         }
 
         /// <summary>写入磁盘</summary>
-        public static void Save()
+        public static void Save() => TrySave();
+
+        public static bool TrySave()
         {
             EnsureLoaded();
             try
@@ -87,9 +89,18 @@ namespace Roguelike
                 if (!Directory.Exists(dir)) Directory.CreateDirectory(dir);
                 var outObj = new Dictionary<string, object>();
                 foreach (var kv in data) outObj[kv.Key] = kv.Value;
-                File.WriteAllText(FilePath, MiniJson.Serialize(outObj), new UTF8Encoding(false));
+                var temp = FilePath + ".tmp";
+                File.WriteAllText(temp, MiniJson.Serialize(outObj), new UTF8Encoding(false));
+                if (File.Exists(FilePath)) File.Replace(temp, FilePath, null);
+                else File.Move(temp, FilePath);
+                return true;
             }
-            catch (System.Exception e) { Debug.LogWarning("[SavesStore] 保存失败: " + e.Message); }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[SavesStore] 保存失败: " + e.Message);
+                data = null;
+                return false;
+            }
         }
     }
 }

@@ -4,21 +4,37 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 首次开始游戏时的「推荐新手教程」提示：进入教程 / 跳过直接开始。
+/// 开始旅途前的双选提示，供教程推荐和重新开局确认共用。
 /// 运行时构建，无需预制体。
 /// </summary>
 public class TutorialPromptPanel : BasePanel
 {
     private bool built;
     private TMP_FontAsset font;
-    private Action onEnter;
-    private Action onSkip;
+    private Action onLeft, onRight;
+    private TextMeshProUGUI title, body, leftLabel, rightLabel;
 
     public void Show(Action enter, Action skip)
     {
-        onEnter = enter;
-        onSkip = skip;
+        ShowPrompt("新手教程", "检测到你是第一次开始游戏。\n建议先进行【新手教程】，快速了解战斗、牌型、命格与命运花色。\n\n你也可以跳过，直接开始冒险。",
+            "进入新手教程", enter, "跳过，直接开始", skip);
+    }
+
+    public void ShowRestart(Action restart)
+    {
+        ShowPrompt("重新开始", "现有未结束的游戏，重新开始一局游戏将导致现有的游戏算作失败，是否继续？",
+            "取消", null, "确认重新开始", restart);
+    }
+
+    public void ShowPrompt(string heading, string message, string left, Action first, string right, Action second)
+    {
         EnsureBuilt();
+        title.text = heading;
+        body.text = message;
+        leftLabel.text = left;
+        rightLabel.text = right;
+        onLeft = first;
+        onRight = second;
         Show();
     }
 
@@ -52,13 +68,11 @@ public class TutorialPromptPanel : BasePanel
         crt.anchoredPosition = Vector2.zero;
         card.GetComponent<Image>().color = new Color(0.12f, 0.12f, 0.16f, 0.99f);
 
-        var title = CreateText(card.transform, "Title", 40, TextAlignmentOptions.Center);
-        title.text = "新手教程";
+        title = CreateText(card.transform, "Title", 40, TextAlignmentOptions.Center);
         Anchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -30f), new Vector2(760, 56));
 
-        var body = CreateText(card.transform, "Body", 26, TextAlignmentOptions.Center);
+        body = CreateText(card.transform, "Body", 26, TextAlignmentOptions.Center);
         body.enableWordWrapping = true;
-        body.text = "检测到你是第一次开始游戏。\n建议先进行【新手教程】，快速了解战斗、牌型、命格与命运花色。\n\n你也可以跳过，直接开始冒险。";
         Anchor(body.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -120f), new Vector2(720, 200));
 
         var row = new GameObject("Buttons", typeof(RectTransform), typeof(HorizontalLayoutGroup));
@@ -76,20 +90,20 @@ public class TutorialPromptPanel : BasePanel
         hlg.childForceExpandWidth = true;
         hlg.childForceExpandHeight = true;
 
-        MakeButton(row.transform, "进入新手教程", true, () => Choose(onEnter));
-        MakeButton(row.transform, "跳过，直接开始", false, () => Choose(onSkip));
+        leftLabel = MakeButton(row.transform, true, () => Choose(onLeft));
+        rightLabel = MakeButton(row.transform, false, () => Choose(onRight));
     }
 
     private void Choose(Action cb)
     {
         var action = cb;
-        onEnter = null;
-        onSkip = null;
+        onLeft = null;
+        onRight = null;
         Hide();
         action?.Invoke();
     }
 
-    private void MakeButton(Transform parent, string text, bool primary, Action onClick)
+    private TextMeshProUGUI MakeButton(Transform parent, bool primary, Action onClick)
     {
         var go = new GameObject("Btn", typeof(RectTransform), typeof(Image), typeof(Button));
         go.transform.SetParent(parent, false);
@@ -106,11 +120,11 @@ public class TutorialPromptPanel : BasePanel
         btn.onClick.AddListener(() => onClick?.Invoke());
 
         var label = CreateText(go.transform, "Label", 26, TextAlignmentOptions.Center);
-        label.text = text;
         label.rectTransform.anchorMin = Vector2.zero;
         label.rectTransform.anchorMax = Vector2.one;
         label.rectTransform.offsetMin = Vector2.zero;
         label.rectTransform.offsetMax = Vector2.zero;
+        return label;
     }
 
     private TextMeshProUGUI CreateText(Transform parent, string name, float size, TextAlignmentOptions align)

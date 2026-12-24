@@ -89,6 +89,18 @@ TextureImporter:
     overridden: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 50
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -105,6 +117,7 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: a5fb27d153e742ef99cabaf13df479b3
       internalID: 500000
@@ -125,6 +138,7 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 4f3523f894d3431ba799bc5aff5dd4a6
       internalID: 500001
@@ -145,6 +159,7 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 2612b964300841b494ff02798adc75b2
       internalID: 500002
@@ -165,6 +180,7 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 94e4cae5dfb54cb9b57edfb28ae348fd
       internalID: 500003
@@ -185,6 +201,7 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: a669042706454dadbbd1523fd7b460eb
       internalID: 500004
@@ -205,6 +222,7 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 52b2bd5675564e13a655e0be1079c45b
       internalID: 500005
@@ -225,6 +243,7 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: c126c49f66b94dd483e98d3756fe74b6
       internalID: 500006
@@ -241,10 +260,11 @@ TextureImporter:
         width: 640
         height: 640
       alignment: 9
-      pivot: {x: 0.50703125, y: 0.46875}
+      pivot: {x: 0.50703126, y: 0.46875}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 0faca428d75e4cc893b06352f33f32ce
       internalID: 500007
@@ -261,10 +281,11 @@ TextureImporter:
         width: 640
         height: 640
       alignment: 9
-      pivot: {x: 0.50703125, y: 0.4640625}
+      pivot: {x: 0.50703126, y: 0.4640625}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: eaaab50bfe804ea395d04ff33d34059b
       internalID: 500008
@@ -281,10 +302,11 @@ TextureImporter:
         width: 640
         height: 640
       alignment: 9
-      pivot: {x: 0.50546875, y: 0.4640625}
+      pivot: {x: 0.5054687, y: 0.4640625}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 55a8c7cc1c7f452fa38e0fbc39633243
       internalID: 500009
@@ -301,10 +323,11 @@ TextureImporter:
         width: 640
         height: 640
       alignment: 9
-      pivot: {x: 0.50859375, y: 0.4640625}
+      pivot: {x: 0.50859374, y: 0.4640625}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: e1de2e3e953a4fb0b5a3342090d5bc14
       internalID: 500010
@@ -321,10 +344,11 @@ TextureImporter:
         width: 640
         height: 640
       alignment: 9
-      pivot: {x: 0.50703125, y: 0.4640625}
+      pivot: {x: 0.50703126, y: 0.4640625}
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 610845565f9e4e4dba8e279b67839b95
       internalID: 500011
@@ -356,6 +380,8 @@ TextureImporter:
       WeirdWormDeath_10: 500010
       WeirdWormDeath_11: 500011
   spritePackingTag: 
+  pSDRemoveMatte: 0
+  pSDShowRemoveMatteOption: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 

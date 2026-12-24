@@ -89,6 +89,18 @@ TextureImporter:
     overridden: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: 50
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -105,6 +117,7 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 00d53eb462894eebb0f88741e0dcbac1
       internalID: 258881067832302799
@@ -125,6 +138,7 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 496ff8cac34a4cd8bcd645187e2be359
       internalID: -6872831606280724880
@@ -145,6 +159,7 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 580b8cdb7709448a905ba3d9c0a41589
       internalID: 7026441661875149903
@@ -165,6 +180,7 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 301c3efa74f347caa104af0e8d0f44b4
       internalID: 1118974043197179739
@@ -185,6 +201,7 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 0fccbc1f31d0492b82641ac5be5193b0
       internalID: -8692263317047665654
@@ -205,6 +222,7 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: 88025d1453fc4f258d0d150d1fbeb0a5
       internalID: -6834558398273126167
@@ -225,6 +243,7 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: b099c140ebe74376a8fde61e08d5713b
       internalID: 2444898782468977199
@@ -245,6 +264,7 @@ TextureImporter:
       border: {x: 0, y: 0, z: 0, w: 0}
       outline: []
       physicsShape: []
+      tessellationDetail: -1
       bones: []
       spriteID: cb1bc56ad17941ac98b4c9796914fd6c
       internalID: -7304853819921231673
@@ -272,6 +292,8 @@ TextureImporter:
       BurrowingWormEmerge_06: 2444898782468977199
       BurrowingWormEmerge_07: -7304853819921231673
   spritePackingTag: 
+  pSDRemoveMatte: 0
+  pSDShowRemoveMatteOption: 0
   userData: 
   assetBundleName: 
   assetBundleVariant: 

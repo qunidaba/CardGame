@@ -69,6 +69,9 @@ public class TutorialController : MonoBehaviour
         run.GenerateSuitEventMap(12345);
         run.nextBattleRevealAll = true;   // 教学：命运一览展示全部四花色事件
 
+        // 切到教学自己的 RunData：否则卡牌附魔查询会读到上一局未结束战斗的附魔
+        RunDirector.Instance?.SetRunDataForTutorial(run);
+
         var enemy = new EnemyData
         {
             id = 9001,
@@ -205,7 +208,7 @@ public class TutorialController : MonoBehaviour
         yield return GuidePlay(pair, "对子（2张相同点数的牌）", "点选 3♠3♥ 两张，打出【对子】，获得防御。");
         yield return GuidePlay(triple, "三条（3张相同点数的牌）", "点选 8♠8♥8♦ 三张，打出【三条】，继续叠防御。");
         yield return GuidePlay(fh, "葫芦（三条+对子）", "点选 5♣5♦5♥+9♠9♥，打出【葫芦】，防御拉满。");
-        yield return GuideEndTurn("防御叠完了，点结束回合，看看敌人的攻击能否打光你的护盾。");
+        yield return GuideEndTurn("防御叠完了，点结束回合。");
     }
 
     private IEnumerator Turn3()
@@ -474,7 +477,7 @@ public class TutorialController : MonoBehaviour
             if (panel.FateButton != null) rightRects.Add(Rt(panel.FateButton));
         }
         yield return IntroRegionStep(rightRects, "命运花色",
-            "右边是【花色命运】：每个花色都对应一个「命运」事件。你在一场战斗里打出最多的花色，叫「命运花色」——它会自动决定你下一站进入哪个事件。");
+            "右边是【花色命运】：每个花色都对应一个「命运」事件。你在一场战斗里打出最多的花色，叫「命运花色」——它会自动决定你下一站进入哪个事件。(如果有数个花色打出的数量并列最高，会在其中随机抽取一个)");
 
         // 2) 让玩家点开命运一览
         yield return ExplainBubble(panel != null ? panel.FateButton.transform : null, "命运一览",
@@ -532,7 +535,7 @@ public class TutorialController : MonoBehaviour
         ClearOverlay();
 
         var run = bm != null ? bm.GetRunData() : null;
-        var suit = bm != null ? bm.GetDominantSuit() : S;
+        var suit = bm?.GetDominantSuit() ?? S;
         if (run != null)
         {
             int before = run.destinyPoints[(int)suit];

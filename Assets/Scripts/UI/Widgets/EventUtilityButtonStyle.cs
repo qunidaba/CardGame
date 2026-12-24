@@ -22,7 +22,12 @@ public static class EventUtilityButtonStyle
         }
         bool generated = !primary && enchantmentButton != null;
         image.sprite = generated ? enchantmentButton : Skin(accent, primary);
-        image.type = Image.Type.Sliced;
+        // 牌册与底板画在同一张图中，点击区域与图片一起按原比例显示。
+        image.preserveAspect = generated;
+        if (generated)
+            image.rectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal,
+                image.rectTransform.rect.height * enchantmentButton.rect.width / enchantmentButton.rect.height);
+        image.type = image.preserveAspect ? Image.Type.Simple : Image.Type.Sliced;
         image.pixelsPerUnitMultiplier = generated
             ? enchantmentButton.rect.height / Mathf.Max(1f, ((RectTransform)button.transform).rect.height)
             : primary ? 0.35f : 0.5f;

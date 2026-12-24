@@ -50,3 +50,5 @@ desktop.ini
 /Assets/yoo/
 /Assets/yoo.meta
 /output/
+*.keystore
+*.jks

@@ -52,7 +52,7 @@ public class UIManager : MonoBehaviour
         ApplyCanvasScaler();
 
         // 调试作弊面板的快捷键监听（常驻，不受面板开关影响）
-        if (enableCheatPanel && GetComponent<CheatToggle>() == null)
+        if (enableCheatPanel && PlatformUtil.AllowCheat && GetComponent<CheatToggle>() == null)
         {
             var toggle = gameObject.AddComponent<CheatToggle>();
             toggle.key = cheatPanelKey;

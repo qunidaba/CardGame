@@ -188,7 +188,7 @@ public class MainMenuPanel : BasePanel
         }
 
         // 第一次开始游戏：先推荐新手教程（可进入 / 跳过）
-        if (SavesStore.GetInt(TutorialPromptKey, 0) == 0)
+        if (!RunSaveSystem.HasSave() && SavesStore.GetInt(TutorialPromptKey, 0) == 0)
         {
             var prompt = UIManager.Instance != null ? UIManager.Instance.ShowPanel<TutorialPromptPanel>() : null;
             if (prompt != null)
@@ -200,7 +200,6 @@ public class MainMenuPanel : BasePanel
             }
         }
 
-        if (UIManager.Instance != null) UIManager.Instance.Destroy<MainMenuPanel>();
         RunDirector.Instance.StartNewRun(difficulty: selectedDifficulty);
     }
 
@@ -208,7 +207,6 @@ public class MainMenuPanel : BasePanel
     {
         SavesStore.SetInt(TutorialPromptKey, 1);
         SavesStore.Save();
-        if (UIManager.Instance != null) UIManager.Instance.Destroy<MainMenuPanel>();
         if (tutorial) RunDirector.Instance?.StartTutorial();
         else RunDirector.Instance?.StartNewRun(difficulty: selectedDifficulty);
     }

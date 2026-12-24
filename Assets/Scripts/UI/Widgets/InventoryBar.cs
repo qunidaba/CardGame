@@ -28,7 +28,12 @@ public class InventoryBar : MonoBehaviour
     /// <summary>点击药水槽时的回调（事件等场景按需设置；未设置则不可点击）。第二个参数为槽位 RectTransform。</summary>
     public System.Action<PotionData, RectTransform> onPotionClicked;
 
-    public static InventoryBar Build(Transform parent)
+    private RectTransform panel, overlay;
+    private Vector2 preferredPosition, lastSize;
+    private Rect lastSafeArea;
+    private bool overlayMatchesPanel, framesReady;
+
+    public static InventoryBar Build(Transform parent, RectTransform panel)
     {
         var go = new GameObject("InventoryBar", typeof(RectTransform));
         go.transform.SetParent(parent, false);
@@ -40,6 +45,8 @@ public class InventoryBar : MonoBehaviour
         rt.sizeDelta = Vector2.zero;
 
         var bar = go.AddComponent<InventoryBar>();
+        bar.panel = panel;
+        bar.preferredPosition = panel.anchoredPosition;
         bar.Build();
         bar.Refresh();
         return bar;
@@ -69,7 +76,7 @@ public class InventoryBar : MonoBehaviour
         rt.anchorMax = new Vector2(0.5f, 0.5f);
         rt.pivot = new Vector2(0.5f, 0.5f);
         rt.sizeDelta = new Vector2(SlotSize, SlotSize);
-        rt.anchoredPosition = new Vector2(StartX + i * SlotSpacing + SafeAreaUtil.Left, y - SafeAreaUtil.Top);
+        PositionSlot(rt, i, y);
         go.GetComponent<Image>().color = bg;
 
         var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(Image));
@@ -122,8 +129,9 @@ public class InventoryBar : MonoBehaviour
         int cap = Mathf.Max(1, run.PotionSlotCap);
         if (potionSlots.Count != cap)
         {
-            foreach (var s in potionSlots) if (s != null) Destroy(s.gameObject);
+            foreach (var s in potionSlots) if (s != null) { s.gameObject.SetActive(false); Destroy(s.gameObject); }
             potionSlots.Clear();
+            framesReady = false;
             for (int i = 0; i < cap; i++)
             {
                 var icon = MakeSlot($"Potion{i}", PotionY, i, PotionSlotBg);
@@ -142,13 +150,102 @@ public class InventoryBar : MonoBehaviour
             if (i < run.PotionIds.Count) potionSlots[i].SetPotion(ConfigLoader.GetPotion(run.PotionIds[i]));
             else potionSlots[i].Clear();
         }
+        LayoutPanels();
+    }
+
+    private void PositionSlot(RectTransform slot, int index, float y)
+    {
+        var size = ((RectTransform)transform.parent).rect.size;
+        slot.anchoredPosition = new Vector2((1920f - size.x) * .5f + StartX + index * SlotSpacing + SafeAreaUtil.Left,
+            (size.y - 1080f) * .5f + y - SafeAreaUtil.Top);
+    }
+
+    public void TrackOverlay(RectTransform card, bool matchPanel)
+    {
+        overlay = card;
+        overlayMatchesPanel = matchPanel;
+        LayoutPanels();
+    }
+
+    private void LateUpdate()
+    {
+        // 槽位外框在各槽位的 Start 中生成，首次渲染前按外框再量一次。
+        if (!framesReady || lastSize != ((RectTransform)transform.parent).rect.size || lastSafeArea != Screen.safeArea)
+        {
+            framesReady = true;
+            LayoutPanels();
+        }
+    }
+
+    private void LayoutPanels()
+    {
+        lastSize = ((RectTransform)transform.parent).rect.size;
+        lastSafeArea = Screen.safeArea;
+        if (panel == null || lastSize.x <= 0 || lastSize.y <= 0) return;
         MatchBattleLayout();
+        var half = lastSize * .5f;
+        const float margin = 20f;
+        var safe = Rect.MinMaxRect(-half.x + SafeAreaUtil.Left + margin, -half.y + SafeAreaUtil.Bottom + margin,
+            half.x - SafeAreaUtil.Right - margin, half.y - SafeAreaUtil.Top - margin);
+        // 左上两排分别计算，包含外框、空槽、图标及遗物增加的药水槽。
+        Rect relics = RowBounds(relicSlots);
+        Rect potions = RowBounds(potionSlots);
+        Fit(panel, preferredPosition, safe, relics, potions);
+        if (overlay != null && overlay.gameObject.activeInHierarchy)
+            Fit(overlay, overlayMatchesPanel ? preferredPosition : Vector2.zero, safe, relics, potions);
+    }
+
+    private Rect RowBounds<T>(IList<T> slots) where T : Component
+    {
+        var row = Rect.MinMaxRect(-lastSize.x, lastSize.y, -lastSize.x, lastSize.y);
+        foreach (var slot in slots)
+        {
+            if (slot == null) continue;
+            var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(transform, slot.transform);
+            row.xMax = Mathf.Max(row.xMax, bounds.max.x);
+            row.yMin = Mathf.Min(row.yMin, bounds.min.y);
+        }
+        return row;
+    }
+
+    private static void Fit(RectTransform card, Vector2 preferred, Rect safe, Rect relics, Rect potions)
+    {
+        const float gap = 24f;
+        Vector2 size = card.rect.size;
+        float bestScale = 0;
+        Vector2 best = preferred;
+        // 尝试靠右、避开第一排后靠右、整体放在下方。优先保持原尺寸，其次最少移动。
+        void TryArea(float left, float top)
+        {
+            left = Mathf.Max(left, safe.xMin);
+            top = Mathf.Min(top, safe.yMax);
+            float scale = Mathf.Min(1f, (safe.xMax - left) / size.x, (top - safe.yMin) / size.y);
+            if (scale <= 0 || scale < bestScale) return;
+            Vector2 half = size * (.5f * scale);
+            var pos = new Vector2(Mathf.Clamp(preferred.x, left + half.x, safe.xMax - half.x),
+                Mathf.Clamp(preferred.y, safe.yMin + half.y, top - half.y));
+            if (scale == bestScale && (pos - preferred).sqrMagnitude >= (best - preferred).sqrMagnitude) return;
+            bestScale = scale;
+            best = pos;
+        }
+        TryArea(Mathf.Max(relics.xMax, potions.xMax) + gap, safe.yMax);
+        TryArea(potions.xMax + gap, relics.yMin - gap);
+        TryArea(safe.xMin, Mathf.Min(relics.yMin, potions.yMin) - gap);
+        card.anchoredPosition = best;
+        card.localScale = new Vector3(bestScale, bestScale, 1f);
     }
 
     private void MatchBattleLayout()
     {
         var battle = UIManager.Instance?.GetPanel<BattlePanel>();
-        if (battle == null) return;
+        if (battle == null)
+        {
+            for (int i = 0; i < relicSlots.Length; i++)
+                PositionSlot((RectTransform)relicSlots[i].transform, i, RelicY);
+            for (int i = 0; i < potionSlots.Count; i++)
+                PositionSlot((RectTransform)potionSlots[i].transform, i, PotionY);
+            return;
+        }
         for (int i = 0; i < relicSlots.Length; i++)
         {
             var source = battle.relicSlots != null && i < battle.relicSlots.Length ? battle.relicSlots[i] : null;

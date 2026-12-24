@@ -127,8 +127,10 @@ public class ResultPanel : BasePanel
         var footer = Rect("Actions", card);
         Place(footer, new Vector2(0.5f, 0), new Vector2(0, 75), new Vector2(940, 64));
         var row = footer.gameObject.AddComponent<HorizontalLayoutGroup>();
-        row.spacing = 24; row.childControlWidth = row.childControlHeight = true;
-        row.childForceExpandWidth = row.childForceExpandHeight = true;
+        row.spacing = 24;
+        row.childAlignment = TextAnchor.MiddleCenter;
+        row.childControlWidth = row.childControlHeight = false;
+        row.childForceExpandWidth = row.childForceExpandHeight = false;
         restartButton = AddAction(footer, "重新开始", "MenuButtonGold", () =>
         {
             TooltipManager.Instance?.Hide();
@@ -144,6 +146,11 @@ public class ResultPanel : BasePanel
             else picker?.ShowViewer("牌组附魔", null);
         });
         EventUtilityButtonStyle.Apply(viewer, new Color(0.7f, 0.84f, 1f), false);
+        var viewerLabel = viewer.transform.Find("Label").GetComponent<TMP_Text>();
+        viewerLabel.enableAutoSizing = true;
+        viewerLabel.fontSizeMin = 18;
+        viewerLabel.fontSizeMax = 25;
+        viewerLabel.enableWordWrapping = false;
     }
 
     private void BuildStats(RunResultData run)

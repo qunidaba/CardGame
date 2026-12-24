@@ -59,18 +59,21 @@ public class SettingsPanel : BasePanel
         Anchor(title.rectTransform, new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0, -30));
         title.rectTransform.sizeDelta = new Vector2(600, 60);
 
-        // 隐藏手势：连续点击标题 7 次打开作弊面板（手机测试用）
-        title.raycastTarget = true;
-        var cheatTap = title.gameObject.AddComponent<MultiTapTrigger>();
-        cheatTap.requiredTaps = 7;
-        cheatTap.OnTriggered = () =>
+        // 隐藏手势：连续点击标题 7 次打开作弊面板（只在编辑器/Development Build 可用）
+        if (PlatformUtil.AllowCheat)
         {
-            if (UIManager.Instance == null) return;
-            // 如果是从暂停面板进来的，先关掉暂停（恢复 timeScale），否则测试时会一直卡住
-            UIManager.Instance.Hide<PausePanel>();
-            UIManager.Instance.enableCheatPanel = true;
-            UIManager.Instance.ShowPanel<CheatPanel>();
-        };
+            title.raycastTarget = true;
+            var cheatTap = title.gameObject.AddComponent<MultiTapTrigger>();
+            cheatTap.requiredTaps = 7;
+            cheatTap.OnTriggered = () =>
+            {
+                if (UIManager.Instance == null) return;
+                // 如果是从暂停面板进来的，先关掉暂停（恢复 timeScale），否则测试时会一直卡住
+                UIManager.Instance.Hide<PausePanel>();
+                UIManager.Instance.enableCheatPanel = true;
+                UIManager.Instance.ShowPanel<CheatPanel>();
+            };
+        }
 
         // 内容竖向排列
         var content = new GameObject("Content", typeof(RectTransform), typeof(VerticalLayoutGroup));

@@ -96,12 +96,12 @@
         {
             "id": 5,
             "name": "吸血鬼獠牙",
-            "description": "造成伤害时回复1点血量",
+            "description": "造成伤害时回复 1 点血量（毒/灼烧等 buff 伤害除外）",
             "rarity": "Rare",
             "effects": [
                 {
-                    "trigger": "OnDealDamage",
-                    "type": "AddHealOnPlay",
+                    "trigger": "Passive",
+                    "type": "HealOnDamageDealt",
                     "value": 1,
                     "condition": null,
                     "duration": 0

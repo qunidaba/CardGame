@@ -278,8 +278,14 @@ namespace Roguelike
                     break;
                 case EffectType.GainBuffByDominantSuit:
                 {
-                    var suit = battleManager != null ? battleManager.GetDominantSuit() : Suit.Spade;
-                    HandEffectTable.AddNote(effects, $"获得 {iv} 层{StatusEffectRegistry.Name(SuitToBuffStatus(suit))}{dur}");
+                    var suits = battleManager?.Suits.MarkCandidates;
+                    if (suits == null) break;
+                    var names = new string[suits.Count];
+                    for (int i = 0; i < suits.Count; i++)
+                        names[i] = StatusEffectRegistry.Name(SuitToBuffStatus(suits[i]));
+                    HandEffectTable.AddNote(effects, suits.Count == 1
+                        ? $"获得 {iv} 层{names[0]}{dur}"
+                        : $"随机获得一种增益（{string.Join("、", names)}），{iv} 层{dur}");
                     break;
                 }
                 case EffectType.ReturnCardsToHand: HandEffectTable.AddNote(effects, $"本次出牌后返回 {iv} 张牌到手牌"); break;
@@ -787,7 +793,7 @@ namespace Roguelike
                         if (playerUnit != null && battleManager != null)
                         {
                             // 用「打出前」的命运花色（不能用统计本手之后的结果）
-                            var suit = battleManager.DominantSuitBeforePlay;
+                            var suit = battleManager.Suits.RollMarkSuit();
                             playerUnit.AddStatus(SuitToBuffStatus(suit), GetIntValue(eff.value), eff.duration);
                         }
                         break;

@@ -7,6 +7,19 @@ public static class PlatformUtil
 {
     public const string EditorMobileKey = "Debug.MobileMode";
 
+    /// <summary>正式发布包关闭作弊/调试入口；编辑器与 Development Build 保留。</summary>
+    public static bool AllowCheat
+    {
+        get
+        {
+#if UNITY_EDITOR
+            return true;
+#else
+            return Debug.isDebugBuild;
+#endif
+        }
+    }
+
     public static bool IsMobile
     {
         get

@@ -279,6 +279,7 @@ public partial class BattlePanel : BasePanel
 
         // 玩家状态栏图标：从中间向两边排开（与敌人状态栏一致）
         CenterStatusBar(playerStatusBar);
+        LayoutHandPreview();
 
 // 订阅精确事件（携带 delta）
         SubscribeEvents();
@@ -1262,6 +1263,7 @@ public partial class BattlePanel : BasePanel
         lastPanelSize = size;
         MakeBackgroundCover();
         if (responsiveApplied) LayoutBattleControls();
+        LayoutHandPreview();
     }
 
     private EnemySlotUI FindSlot(BattleUnit unit)
@@ -2950,10 +2952,96 @@ private void OnEnemyTurnStart()
         }
     }
 
+    private string previewContent = "";
+
+    private void LayoutHandPreview()
+    {
+        if (effectPreviewText == null || handTypeText == null) return;
+        var panel = (RectTransform)transform;
+        // 敌人槽位下沿到玩家状态图标上沿，后者会随底部安全区上移。
+        float top = enemyAnchor.y - enemyUnitHeight * 0.5f;
+        float bottom = playerStatusBar != null ? Rt(playerStatusBar).localPosition.y + 36f : -89f;
+        float height = Mathf.Max(1f, top - bottom);
+        float centerY = (top + bottom) * 0.5f;
+
+        // 两侧各为命格和花色命运保留 380，牌型占左列，效果使用余下宽度。
+        float halfWidth = Mathf.Min(640f, panel.rect.width * 0.5f - 392f);
+        halfWidth = Mathf.Max(160f, halfWidth);
+        float typeWidth = Mathf.Min(240f, halfWidth * 0.55f);
+        var typeRect = handTypeText.rectTransform;
+        typeRect.sizeDelta = new Vector2(typeWidth, Mathf.Min(50f, height));
+        typeRect.anchoredPosition = new Vector2(-halfWidth + typeWidth * 0.5f, centerY);
+        float left = -halfWidth + typeWidth + 20f;
+        var effectRect = effectPreviewText.rectTransform;
+        effectRect.sizeDelta = new Vector2(halfWidth - left, height);
+        effectRect.anchoredPosition = new Vector2((left + halfWidth) * 0.5f, centerY);
+        foreach (var label in new[] { handTypeText, effectPreviewText })
+        {
+            label.enableAutoSizing = true;
+            label.fontSizeMax = 35f;
+            label.fontSizeMin = 10f;
+            label.enableWordWrapping = false;
+            label.alignment = TextAlignmentOptions.Center;
+            label.overflowMode = TextOverflowModes.Ellipsis;
+            label.raycastTarget = false;
+        }
+        SetEffectPreview(previewContent);
+    }
+
+    private void SetEffectPreview(string content)
+    {
+        if (effectPreviewText == null) return;
+        previewContent = content.TrimEnd('\n', '\r');
+        var lines = previewContent.Split('\n');
+        var area = effectPreviewText.rectTransform.rect;
+        if (lines.Length * 32f <= area.height || lines.Length == 1)
+        {
+            effectPreviewText.text = previewContent;
+            return;
+        }
+
+        // 空间不足时先并排放置完整的短效果，再由 TMP 对整块文字等比缩小。
+        const string separator = "  ·  ";
+        // 试排不同的字号，找出能同时容纳所有完整效果的最大字号。
+        var widths = new float[lines.Length];
+        for (int i = 0; i < lines.Length; i++)
+            widths[i] = effectPreviewText.GetPreferredValues(lines[i]).x;
+        float gap = effectPreviewText.GetPreferredValues(separator).x;
+        float limit;
+        for (float size = effectPreviewText.fontSizeMax; ; size -= 1f)
+        {
+            limit = area.width * effectPreviewText.fontSizeMax / size;
+            int rows = 1;
+            float row = 0f;
+            foreach (float width in widths)
+            {
+                if (width > limit) { rows = int.MaxValue; break; }
+                if (row + width > limit) { rows++; row = 0f; }
+                row += width + gap;
+            }
+            if (rows * 1.15f * size <= area.height || size <= effectPreviewText.fontSizeMin) break;
+        }
+        var result = new System.Text.StringBuilder();
+        float used = 0f;
+        for (int i = 0; i < lines.Length; i++)
+        {
+            float width = widths[i];
+            if (used > 0f && used + gap + width > limit)
+            {
+                result.Append('\n');
+                used = 0f;
+            }
+            if (used > 0f) { result.Append(separator); used += gap; }
+            result.Append(lines[i]);
+            used += width;
+        }
+        effectPreviewText.text = result.ToString();
+    }
+
     private void ResetHandPreview()
     {
         if (handTypeText != null) handTypeText.text = "无有效牌型";
-        if (effectPreviewText != null) effectPreviewText.text = "未选择手牌";
+        SetEffectPreview("未选择手牌");
     }
 
     private void UpdatePreview(HandTypeResult preview = null)
@@ -2974,7 +3062,7 @@ private void OnEnemyTurnStart()
         if (hasSel && !battleManager.CanPlaySelection(out var blockReason))
         {
             handTypeText.text = preview.IsValid ? HandTypeNames.Full(preview.type) : "无有效牌型";
-            effectPreviewText.text = string.IsNullOrEmpty(blockReason) ? "" : $"<color=#FF6B6B>{blockReason}</color>";
+            SetEffectPreview(string.IsNullOrEmpty(blockReason) ? "" : $"<color=#FF6B6B>{blockReason}</color>");
             return;
         }
 
@@ -2999,12 +3087,12 @@ private void OnEnemyTurnStart()
                     effectStr += e.description + "\n";
                 }
             }
-            effectPreviewText.text = effectStr;
+            SetEffectPreview(effectStr);
         }
         else
         {
             handTypeText.text = "无有效牌型";
-            effectPreviewText.text = "";
+            SetEffectPreview("");
         }
     }
 
@@ -3972,7 +4060,8 @@ private void OnEnemyTurnStart()
         if (eventBattle) return;
 
         var runData = battleManager.GetRunData();
-        var dominant = battleManager.GetDominantSuit();
+        var resolved = battleManager.GetDominantSuit();
+        var leaders = battleManager.Suits.Leaders;
 
         var sb = new System.Text.StringBuilder();
         sb.Append("花色命运（本场）\n");
@@ -3982,12 +4071,20 @@ private void OnEnemyTurnStart()
         {
             int c = battleManager.GetSuitCount(s);
             string seg = $"{SuitSymbol(s)}{c}";
-            if (s == dominant && c > 0) seg = $"<color=#FFD700>{seg}</color>";
+            if (battleManager.Suits.IsHighlighted(s))
+                seg = $"<color=#FFD700>{seg}</color>";
             sb.Append(seg);
             sb.Append("  ");
         }
         sb.Append("\n");
 
+        if (!resolved.HasValue)
+        {
+            sb.Append(leaders.Count == 0 ? "打出最多的花色决定下个事件" : "胜利后从高亮花色中随机");
+            suitHudText.text = sb.ToString();
+            return;
+        }
+        var dominant = resolved.Value;
         int shopSuit = runData != null ? runData.shopSuitIndex : -1;
 
         // 当前主导花色就是商店槽位 → 提示商店；否则照常显示该花色对应的事件

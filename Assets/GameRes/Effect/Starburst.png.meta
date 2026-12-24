@@ -89,6 +89,18 @@ TextureImporter:
     overridden: 0
     androidETC2FallbackOverride: 0
     forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 3
+    buildTarget: Android
+    maxTextureSize: 512
+    resizeAlgorithm: 0
+    textureFormat: 50
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 1
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
     sprites:
@@ -110,7 +122,7 @@ TextureImporter:
       spriteID: 1792090484164b0a9cac22b1d1b448bf
       internalID: 170000
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -131,7 +143,7 @@ TextureImporter:
       spriteID: 7b2775032b824bd9bc14a878ce49c25f
       internalID: 170001
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -152,7 +164,7 @@ TextureImporter:
       spriteID: 05ab4d205e324a3e9cb0d1a6c4b1eb3b
       internalID: 170002
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -173,7 +185,7 @@ TextureImporter:
       spriteID: 1603f28b435b455c903d6cb4d91e9b0f
       internalID: 170003
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -194,7 +206,7 @@ TextureImporter:
       spriteID: 078aa795ae734549813cd650385f2663
       internalID: 170004
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -215,7 +227,7 @@ TextureImporter:
       spriteID: 04e06798ef2f4dcba9ed5d0387286cf1
       internalID: 170005
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -236,7 +248,7 @@ TextureImporter:
       spriteID: c4eb9b239f5e49c5bb50d226dee90acf
       internalID: 170006
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -257,7 +269,7 @@ TextureImporter:
       spriteID: 779b83dfda5147a2a881b894abc92797
       internalID: 170007
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -278,7 +290,7 @@ TextureImporter:
       spriteID: 535290c8d8ee406395e3fda016ade4e5
       internalID: 170008
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -299,7 +311,7 @@ TextureImporter:
       spriteID: 7c8c37b815a146d4ba41d09cbed40ebd
       internalID: 170009
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -320,7 +332,7 @@ TextureImporter:
       spriteID: 3c2f640618244995aa05ee6866b99b30
       internalID: 170010
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -341,7 +353,7 @@ TextureImporter:
       spriteID: f0f18dc2430f4e7690b423fb1d20e22a
       internalID: 170011
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -362,7 +374,7 @@ TextureImporter:
       spriteID: 5ec2aa6d3a294cc5a64e9e25c1c8858f
       internalID: 170012
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     - serializedVersion: 2
@@ -383,7 +395,7 @@ TextureImporter:
       spriteID: c249251fc5f14a949bd64a5a2a332b76
       internalID: 170013
       vertices: []
-      indices:
+      indices: 
       edges: []
       weights: []
     outline: []
@@ -392,7 +404,7 @@ TextureImporter:
     spriteID: 64807ee6ca6648c5a414c79bb11cec61
     internalID: 0
     vertices: []
-    indices:
+    indices: 
     edges: []
     weights: []
     secondaryTextures: []
@@ -411,7 +423,9 @@ TextureImporter:
       Starburst_11: 170011
       Starburst_12: 170012
       Starburst_13: 170013
-  spritePackingTag:
-  userData:
-  assetBundleName:
-  assetBundleVariant:
+  spritePackingTag: 
+  pSDRemoveMatte: 0
+  pSDShowRemoveMatteOption: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

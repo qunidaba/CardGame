@@ -522,7 +522,7 @@ namespace Roguelike
             switch (effect.type)
             {
                 case StatusEffectType.Poison:
-                    owner.TakeDamage(effect.amount, isAttack: false, ignoreVulnerable: true);   // DoT 不吃易伤
+                    owner.TakeDamage(effect.amount, isAttack: false, ignoreVulnerable: true, isBuffDamage: true);   // DoT 不吃易伤，也不算“造成伤害”回血
                     break;
                 case StatusEffectType.Burn:
                     // 灼烧的伤害与层数衰减由 BattleManager 的 DoT 结算处理，
