@@ -35,7 +35,7 @@ namespace Roguelike
         private const int SwallowSpadeStrength = 2;   // 黑桃 → 力量 +2
         private const int SwallowClubFocus = 2;       // 梅花 → 专注 +2
         private const int SwallowHeartRegeneration = 8; // 红桃 → 再生 +8
-        private const int SwallowDiamondThorns = 2;   // 方片 → 荆棘 +2
+        private const int SwallowDiamondThorns = 2;   // 方片 → 荆棘 +2（只持续 1 回合）
 
         public EnemyAbilitySystem(IEnemyAbilityContext ctx)
         {
@@ -110,7 +110,8 @@ namespace Roguelike
             if (heartGain > 0)
                 attacker.StatusEffects.AddStatus(StatusEffectType.Regeneration, heartGain, -1);
             if (diamondGain > 0)
-                attacker.StatusEffects.AddStatus(StatusEffectType.Thorns, diamondGain, -1);
+                // 只持续 1 回合（显示也是 1）；荆棘在回合开始时才扣持续时间，所以能覆盖玩家下一回合
+                attacker.StatusEffects.AddStatus(StatusEffectType.Thorns, diamondGain, 1);
             if (spadeGain + clubGain + heartGain + diamondGain > 0)
                 Debug.Log($"{attacker.Name} 吞噬奖励：力量+{spadeGain} 专注+{clubGain} 再生+{heartGain} 荆棘+{diamondGain}");
         }

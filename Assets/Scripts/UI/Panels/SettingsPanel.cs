@@ -4,12 +4,13 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// 设置面板：主音量 / 全屏 / 分辨率。纯代码构建，运行时无预制体。
+/// 设置面板：背景音乐音量 / 音效音量 / 全屏 / 分辨率。纯代码构建，运行时无预制体。
 /// </summary>
 public class SettingsPanel : BasePanel
 {
     private bool built;
-    private TextMeshProUGUI volumeValue;
+    private TextMeshProUGUI bgmVolumeValue;
+    private TextMeshProUGUI sfxVolumeValue;
     private TextMeshProUGUI fullscreenValue;
     private TextMeshProUGUI resolutionValue;
 
@@ -50,7 +51,7 @@ public class SettingsPanel : BasePanel
         crt.anchorMin = new Vector2(0.5f, 0.5f);
         crt.anchorMax = new Vector2(0.5f, 0.5f);
         crt.pivot = new Vector2(0.5f, 0.5f);
-        crt.sizeDelta = new Vector2(760f, 560f);
+        crt.sizeDelta = new Vector2(760f, 660f);
         crt.anchoredPosition = Vector2.zero;
         card.GetComponent<Image>().color = new Color(0.12f, 0.12f, 0.16f, 0.98f);
 
@@ -82,7 +83,7 @@ public class SettingsPanel : BasePanel
         ccr.anchorMin = new Vector2(0.5f, 1f);
         ccr.anchorMax = new Vector2(0.5f, 1f);
         ccr.pivot = new Vector2(0.5f, 1f);
-        ccr.sizeDelta = new Vector2(660f, 380f);
+        ccr.sizeDelta = new Vector2(660f, 500f);
         ccr.anchoredPosition = new Vector2(0, -120);
         var vlg = content.GetComponent<VerticalLayoutGroup>();
         vlg.spacing = 22;
@@ -92,12 +93,19 @@ public class SettingsPanel : BasePanel
         vlg.childForceExpandWidth = true;
         vlg.childForceExpandHeight = false;
 
-        // ---- 主音量 ----
-        var volRow = AddRow(content.transform);
-        AddLabel(volRow, "主音量", font);
-        AddButton(volRow, "－", 70, font, () => ChangeVolume(-0.1f));
-        volumeValue = AddValue(volRow, font);
-        AddButton(volRow, "＋", 70, font, () => ChangeVolume(0.1f));
+        // ---- 背景音乐 ----
+        var bgmRow = AddRow(content.transform);
+        AddLabel(bgmRow, "背景音乐", font);
+        AddButton(bgmRow, "－", 70, font, () => ChangeBgmVolume(-0.1f));
+        bgmVolumeValue = AddValue(bgmRow, font);
+        AddButton(bgmRow, "＋", 70, font, () => ChangeBgmVolume(0.1f));
+
+        // ---- 音效 ----
+        var sfxRow = AddRow(content.transform);
+        AddLabel(sfxRow, "音效", font);
+        AddButton(sfxRow, "－", 70, font, () => ChangeSfxVolume(-0.1f));
+        sfxVolumeValue = AddValue(sfxRow, font);
+        AddButton(sfxRow, "＋", 70, font, () => ChangeSfxVolume(0.1f));
 
         // ---- 全屏 / 分辨率（手机无意义，隐藏）----
         if (!PlatformUtil.IsMobile)
@@ -139,16 +147,24 @@ public class SettingsPanel : BasePanel
         AddFlex(bottom);
     }
 
-    private void ChangeVolume(float delta)
+    private void ChangeBgmVolume(float delta)
     {
-        GameSettings.SetVolume(GameSettings.Volume + delta);
+        GameSettings.SetBgmVolume(GameSettings.BgmVolume + delta);
+        RefreshLabels();
+    }
+
+    private void ChangeSfxVolume(float delta)
+    {
+        GameSettings.SetSfxVolume(GameSettings.SfxVolume + delta);
         RefreshLabels();
     }
 
     private void RefreshLabels()
     {
-        if (volumeValue != null)
-            volumeValue.text = $"{Mathf.RoundToInt(GameSettings.Volume * 100f)}%";
+        if (bgmVolumeValue != null)
+            bgmVolumeValue.text = $"{Mathf.RoundToInt(GameSettings.BgmVolume * 100f)}%";
+        if (sfxVolumeValue != null)
+            sfxVolumeValue.text = $"{Mathf.RoundToInt(GameSettings.SfxVolume * 100f)}%";
         if (fullscreenValue != null)
             fullscreenValue.text = GameSettings.Fullscreen ? "开" : "关";
         if (resolutionValue != null)

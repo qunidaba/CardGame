@@ -286,6 +286,19 @@ namespace Roguelike
                 OnEffectChanged?.Invoke(type, effect.amount);
         }
 
+        /// <summary>荆棘在持有者回合开始时扣持续时间（只影响有限回合的荆棘）。</summary>
+        public void TickThornsDurationAtTurnStart()
+        {
+            var effect = FindEffect(StatusEffectType.Thorns, Suit.Spade, false);
+            if (effect == null || effect.duration <= 0) return;
+
+            effect.duration--;
+            if (effect.duration <= 0)
+                RemoveStatus(StatusEffectType.Thorns);   // 内部会触发 OnEffectRemoved
+            else
+                OnEffectChanged?.Invoke(StatusEffectType.Thorns, effect.amount);
+        }
+
         /// <summary>
         /// 获取状态效果层数
         /// </summary>
@@ -351,11 +364,12 @@ namespace Roguelike
                 var effect = effects[i];
 
                 // 跳过 DoT 类型的即时效果处理（中毒、灼烧、再生在 BattleManager 协程中单独处理）
-                bool isDoT = effect.type == StatusEffectType.Poison || 
-                            effect.type == StatusEffectType.Burn || 
+                bool isDoT = effect.type == StatusEffectType.Poison ||
+                            effect.type == StatusEffectType.Burn ||
                             effect.type == StatusEffectType.Regeneration ||
-                            effect.type == StatusEffectType.DamageReduction;
-                
+                            effect.type == StatusEffectType.DamageReduction ||
+                            effect.type == StatusEffectType.Thorns;   // 荆棘在回合开始时扣持续时间
+
                 if (!isDoT)
                 {
                     ProcessTurnEndEffect(effect);

@@ -32,11 +32,35 @@ public class AudioManager : MonoBehaviour
     private AudioSource[] pool;
     private int next;
     private AudioSource bgm;
+    private float bgmBaseVolume = 0.4f;
     private readonly Dictionary<Sfx, AudioClip> clips = new Dictionary<Sfx, AudioClip>();
 
     // 轻微去重：同一音效极短时间内不重复播（避免同帧大量叠加爆音）
     private Sfx lastSfx;
     private float lastTime = -1f;
+    private static bool lowLatencyConfigured;
+
+    /// <summary>
+    /// 手机端把 DSP 缓冲降到 256（48kHz），降低音频输出延迟；编辑器/模拟器不改，避免影响桌面音频。
+    /// </summary>
+    public static void ConfigureLowLatencyAudio()
+    {
+        if (!Application.isMobilePlatform) return;
+        if (lowLatencyConfigured) return;
+
+        var cfg = AudioSettings.GetConfiguration();
+        cfg.sampleRate = 48000;
+        cfg.dspBufferSize = 256;
+        bool ok = AudioSettings.Reset(cfg);
+        if (!ok)
+        {
+            cfg.dspBufferSize = 512;
+            ok = AudioSettings.Reset(cfg);
+        }
+        lowLatencyConfigured = true;
+        var now = AudioSettings.GetConfiguration();
+        Debug.Log($"[Audio] 低延迟配置 ok={ok} DSP={now.dspBufferSize} SR={now.sampleRate}");
+    }
 
     private void Awake()
     {
@@ -44,7 +68,12 @@ public class AudioManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
 
+        // 注意：若 GameBootstrap 已提前调用则不会重复 Reset
+        ConfigureLowLatencyAudio();
         BuildSources();
+
+        // 启动时一次性预加载全部音效，避免第一次播放时才同步加载/合成造成首击延迟
+        EnsureClips();
     }
 
     private void BuildSources()
@@ -55,6 +84,10 @@ public class AudioManager : MonoBehaviour
             var s = gameObject.AddComponent<AudioSource>();
             s.playOnAwake = false;
             s.spatialBlend = 0f;
+            s.priority = 0;
+            s.bypassEffects = true;
+            s.bypassListenerEffects = true;
+            s.bypassReverbZones = true;
             pool[i] = s;
         }
 
@@ -111,10 +144,12 @@ public class AudioManager : MonoBehaviour
 
         if (clips.TryGetValue(id, out var c) && c != null)
         {
+            float sfxVol = Mathf.Clamp01(volume * GameSettings.SfxVolume);
+            if (sfxVol <= 0f) return;
             var s = pool[next];
             next = (next + 1) % pool.Length;
             s.pitch = pitch;
-            s.PlayOneShot(c, Mathf.Clamp01(volume));
+            s.PlayOneShot(c, sfxVol);
         }
     }
 
@@ -122,10 +157,12 @@ public class AudioManager : MonoBehaviour
     public void PlayClip(AudioClip clip, float volume = 1f, float pitch = 1f)
     {
         if (clip == null || pool == null) return;
+        float sfxVol = Mathf.Clamp01(volume * GameSettings.SfxVolume);
+        if (sfxVol <= 0f) return;
         var s = pool[next];
         next = (next + 1) % pool.Length;
         s.pitch = pitch;
-        s.PlayOneShot(clip, Mathf.Clamp01(volume));
+        s.PlayOneShot(clip, sfxVol);
     }
 
     public void PlayBgm(AudioClip clip, float volume = 0.4f)
@@ -133,8 +170,16 @@ public class AudioManager : MonoBehaviour
         if (clip == null || bgm == null) return;
         if (bgm.clip == clip && bgm.isPlaying) return;
         bgm.clip = clip;
-        bgm.volume = Mathf.Clamp01(volume);
+        bgmBaseVolume = Mathf.Clamp01(volume);
+        bgm.volume = Mathf.Clamp01(bgmBaseVolume * GameSettings.BgmVolume);
         bgm.Play();
+    }
+
+    /// <summary>设置改变后刷新正在播放的背景音乐音量</summary>
+    public void ApplyVolumes()
+    {
+        if (bgm != null)
+            bgm.volume = Mathf.Clamp01(bgmBaseVolume * GameSettings.BgmVolume);
     }
 
     public void StopBgm()

@@ -3188,7 +3188,11 @@ private void OnEnemyTurnStart()
             case "MultiAttack":
                 return $"<color=#FF6B6B>多重攻击 {value} x{intent.hitCount}</color>{chargeTag}";
             case "HandSizeAttack":
-                return $"<color=#FF6B6B>抽髓 {value} x{intent.hitCount}</color>{chargeTag}";
+            {
+                int hand = battleManager.GetHandArea() != null ? battleManager.GetHandArea().Count : 0;
+                int hits = Mathf.Max(1, intent.hitCount);
+                return $"<color=#FF6B6B>抽髓 {value} x{hits}</color> <size=78%><color=#C9B8FF>（基础{intent.value}+手牌{hand}）</color></size>{chargeTag}";
+            }
             case "Debuff":
             {
                 // 和 Buff 一致：填了 description 就用它
@@ -3299,9 +3303,17 @@ private void OnEnemyTurnStart()
         {
             switch (a.type)
             {
+                case "HandSizeAttack":
+                {
+                    int dmg = battleManager != null ? battleManager.GetIntentPreviewDamage(a, unit) : a.value;
+                    string suffix = a.hitCount > 1 ? $" x{a.hitCount}" : "";
+                    string tag = IsCharged(unit) ? " <color=#FFD24D>(蓄力×2)</color>" : "";
+                    int hand = battleManager != null && battleManager.GetHandArea() != null ? battleManager.GetHandArea().Count : 0;
+                    parts.Add($"<color=#FF6B6B>抽髓 {dmg}{suffix}（基础{a.value}+手牌{hand}）</color>{tag}");
+                    break;
+                }
                 case "Attack":
                 case "MultiAttack":
-                case "HandSizeAttack":
                 {
                     int dmg = battleManager != null ? battleManager.GetIntentPreviewDamage(a, unit) : a.value;
                     string suffix = (a.type != "Attack" && a.hitCount > 1) ? $" x{a.hitCount}" : "";

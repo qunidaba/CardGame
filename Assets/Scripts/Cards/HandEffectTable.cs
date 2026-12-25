@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using UnityEngine;
 
 /// <summary>
 /// 牌型效果表：将牌型映射为具体效果
@@ -20,6 +21,8 @@ public class HandEffectTable
         public EffectType effectType;
         public int value;
         public string description;
+        public string key;   // Note 合并用键（相同 key 的 Note 会合并 value）
+        public int aux;      // Note 合并用附加数值（如状态持续回合）
     }
 
     /// <summary>
@@ -156,5 +159,35 @@ public class HandEffectTable
     {
         if (effects == null || string.IsNullOrEmpty(text)) return;
         effects.Add(new HandEffect { effectType = EffectType.Note, value = 0, description = text });
+    }
+
+    /// <summary>
+    /// 加一行可合并的预览文字：相同 key 的条目累加 amount，并按 format(总amount, 最大回合数) 刷新描述。
+    /// 回合数：任一来源为无限（&lt;=0）则结果视为无限（-1），否则取最大。
+    /// </summary>
+    public static void AddMergeNote(List<HandEffect> effects, string key, int amount, int duration, System.Func<int, int, string> format)
+    {
+        if (effects == null || string.IsNullOrEmpty(key) || format == null) return;
+        if (amount == 0 && duration == 0) return;
+
+        var e = effects.Find(x => x.effectType == EffectType.Note && x.key == key);
+        if (e != null)
+        {
+            e.value += amount;
+            int mergedDur = (e.aux <= 0 || duration <= 0) ? -1 : Mathf.Max(e.aux, duration);
+            e.aux = mergedDur;
+            e.description = format(e.value, e.aux);
+        }
+        else
+        {
+            effects.Add(new HandEffect
+            {
+                effectType = EffectType.Note,
+                key = key,
+                value = amount,
+                aux = duration,
+                description = format(amount, duration)
+            });
+        }
     }
 }

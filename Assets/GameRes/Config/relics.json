@@ -229,7 +229,7 @@
         {
             "id": 14,
             "name": "同花之王",
-            "description": "打出同花时，本次伤害 +50%",
+            "description": "打出同花时，本次伤害×1.5",
             "rarity": "Rare",
             "effects": [
                 {

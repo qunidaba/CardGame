@@ -645,7 +645,7 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
     private readonly List<int> sealedSuits = new List<int>();   // 本场无法打出的花色
 
     // ===== 茧缚（缚茧蛛被动）：保留手牌 + 下回合标记花色 =====
-    private const int CocoonHpPenaltyPerCard = 3;               // 打出被标记花色的牌 → 失去生命（无视防御）
+    private const int CocoonHpPenaltyPerCard = 2;               // 打出被标记花色的牌 → 受到 2 点伤害（可被防御抵消）
     private readonly Dictionary<Suit, int> turnSuitCount = new Dictionary<Suit, int>();  // 本回合出牌花色统计
     private Suit lastSuitThisTurn = Suit.Spade;                 // 本回合最后打出的花色（并列时优先）
     private bool hasPlayedThisTurn = false;
@@ -1015,6 +1015,7 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
     private IEnumerator StartPlayerTurnRoutine()
     {
         IsPlayerTurn = true;
+        player?.StatusEffects.TickThornsDurationAtTurnStart();
         mulligansUsed = 0;
         CanPlayerAct = false; // 回合开始效果执行期间不可操作
         OnCanPlayerActChanged?.Invoke(false);
@@ -1348,14 +1349,6 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         // 花色命运：统计本场打出的花色
         CountPlayedSuits(selected);
 
-        // 茧缚：打出被标记花色的牌 → 失去生命（无视防御）
-        ApplyCocoonPlayPenalty(selected);
-        if (player.IsDead)
-        {
-            CheckBattleEnd();
-            return true;
-        }
-
         // 命格：打出主命格花色的牌积攒命运之力
         if (runData != null && runData.HasMainDestiny)
         {
@@ -1492,6 +1485,15 @@ public partial class BattleManager : IPotionContext, IEnemyAbilityContext, IDest
         relicProcessor.ApplyHandTypeEffects(effects, ctx);
 
         relicProcessor.ReservedHandSlots = 0;
+
+        // 茧缚：打出被标记花色的牌 → 受到伤害（可被本次出牌获得的防御抵消）
+        ApplyCocoonPlayPenalty(selected);
+        if (player.IsDead)
+        {
+            StatusEffectSystem.EndDeferAddsAndFlush();
+            CheckBattleEnd();
+            return true;
+        }
 
         // 同花顺之巅：本场该花色每张牌额外造成一次伤害（每次独立命中，吃力量）
         foreach (var card in selected)
@@ -1726,6 +1728,9 @@ else
         {
             if (unit == null || unit.IsDead) continue;
 
+            // 荆棘：持有者回合开始时扣持续时间（吞噬怪给的 1 回合荆棘在这里到期）
+            unit.StatusEffects.TickThornsDurationAtTurnStart();
+
             // 1) 该敌人的 DoT（中毒/灼烧/再生）——放在清盾之前，让残留防御先吸收
             OnEnemyPhaseChanged?.Invoke("DoT");
             var dotEffects = unit.StatusEffects.GetAllEffects()
@@ -1854,7 +1859,7 @@ else
 
     // ===== 茧缚（缚茧蛛被动）=====
 
-    /// <summary>打出被标记花色的牌 → 失去生命（无视防御）</summary>
+    /// <summary>打出被标记花色的牌 → 受到伤害（仅由防御抵消，不受其它状态/buff 影响）</summary>
     private void ApplyCocoonPlayPenalty(List<CardData> selected)
     {
         if (cocoonMarkedSuit < 0 || player == null || player.IsDead || selected == null || selected.Count == 0) return;
@@ -1865,8 +1870,8 @@ else
         if (count <= 0) return;
 
         int lost = count * CocoonHpPenaltyPerCard;
-        player.LoseHp(lost);
-        Debug.Log($"[茧缚] 打出被标记花色 {count} 张 → 失去 {lost} 点生命（无视防御）");
+        player.TakeRawDamage(lost);
+        Debug.Log($"[茧缚] 打出被标记花色 {count} 张 → 受到 {lost} 点伤害（可被防御抵消）");
     }
 
     /// <summary>回合结束：结算本回合打出最多的花色 → 下回合标记（并列取最后打出的花色）</summary>
@@ -1979,34 +1984,48 @@ else
         ClearDemandStatus();
     }
 
-    /// <summary>苛求惩罚：随机 N 张手牌各获得一个随机诅咒（本场战斗）</summary>
+    /// <summary>苛求惩罚：随机最多 7 张牌（手牌/抽牌堆/弃牌堆）各获得一个随机诅咒（本场战斗）</summary>
     private void ApplyExactionPenalty()
     {
-        if (runData == null || handArea == null) return;
+        if (runData == null) return;
 
-        var hand = new List<CardData>(handArea.HandCards);
-        if (hand.Count == 0) return;
+        // 不管牌在哪：手牌 + 抽牌堆 + 弃牌堆
+        var allCards = new List<CardData>();
+        var seen = new HashSet<CardData>();
+        void AddRange(List<CardData> list)
+        {
+            if (list == null) return;
+            foreach (var c in list)
+                if (c != null && seen.Add(c)) allCards.Add(c);
+        }
+        if (handArea != null) AddRange(new List<CardData>(handArea.HandCards));
+        if (deckPile != null)
+        {
+            AddRange(deckPile.GetCards());
+            AddRange(deckPile.GetDiscard());
+        }
+        if (allCards.Count == 0) return;
 
         // 洗牌取前 N 张
-        for (int i = hand.Count - 1; i > 0; i--)
+        for (int i = allCards.Count - 1; i > 0; i--)
         {
             int j = UnityEngine.Random.Range(0, i + 1);
-            (hand[i], hand[j]) = (hand[j], hand[i]);
+            (allCards[i], allCards[j]) = (allCards[j], allCards[i]);
         }
 
         var curses = Roguelike.Data.ConfigLoader.Config.enchantments.FindAll(e => e != null && e.rarity == "Curse");
         if (curses.Count == 0) return;
 
-        int n = Mathf.Min(ExactPlayCurseCards, hand.Count);
+        int n = Mathf.Min(ExactPlayCurseCards, allCards.Count);
         for (int i = 0; i < n; i++)
         {
-            var card = hand[i];
+            var card = allCards[i];
             var curse = curses[UnityEngine.Random.Range(0, curses.Count)];
             runData.AddTempEnchantment(card.EnchantRank, card.EnchantSuit, curse.id);
         }
 
         NotifyEnchantmentsChanged();
-        Debug.Log($"[苛求] 惩罚：{n} 张手牌被随机诅咒");
+        Debug.Log($"[苛求] 惩罚：{n} 张牌被随机诅咒");
     }
 
     /// <summary>

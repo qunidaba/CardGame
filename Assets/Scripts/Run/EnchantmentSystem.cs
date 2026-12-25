@@ -192,12 +192,13 @@ namespace Roguelike
             }
         }
 
+        private static string DurSuffix(int duration) => duration > 0 ? $"（{duration} 回合）" : "";
+
         private void ApplyPreviewEffect(EffectType type, EnchantmentEffectData eff, CardData card,
             HandTypeResult handResult, List<HandEffectTable.HandEffect> effects)
         {
             int iv = GetIntValue(eff.value);
             float fv = GetFloatValue(eff.value);
-            string dur = eff.duration > 0 ? $"（{eff.duration} 回合）" : "";
             var enemy = battleManager?.GetEnemy();
             int poison = enemy != null ? enemy.GetStatusAmount(StatusEffectType.Poison) : 0;
 
@@ -246,35 +247,52 @@ namespace Roguelike
                         HandEffectUtil.MultiplyDamageEffect(effects, 3f);
                     break;
 
-                // ===== 文字行（Note）=====
-                case EffectType.AddGold: HandEffectTable.AddNote(effects, $"获得 {iv} 金币"); break;
-                case EffectType.LoseGold: HandEffectTable.AddNote(effects, $"失去 {iv} 金币"); break;
-                case EffectType.LoseHp: HandEffectTable.AddNote(effects, $"失去 {iv} 点生命"); break;
-                case EffectType.AddTurnDamageBonus: HandEffectTable.AddNote(effects, $"本回合后续出牌伤害 +{iv}"); break;
-                case EffectType.AddDrawNextTurn: HandEffectTable.AddNote(effects, $"下回合抽 {iv} 张牌"); break;
-                case EffectType.AddSuitDamageBonus: HandEffectTable.AddNote(effects, $"本场该花色每张牌额外 +{iv} 伤害"); break;
-                case EffectType.DoubleEnemyBurn: HandEffectTable.AddNote(effects, "敌人灼烧层数翻倍"); break;
-                case EffectType.ApplyPoison: HandEffectTable.AddNote(effects, $"施加 {iv} 层中毒{dur}"); break;
-                case EffectType.ApplyBurn: HandEffectTable.AddNote(effects, $"施加 {iv} 层灼烧{dur}"); break;
-                case EffectType.ApplyWeaken: HandEffectTable.AddNote(effects, $"施加 {iv} 层虚弱{dur}"); break;
-                case EffectType.ApplyVulnerable: HandEffectTable.AddNote(effects, $"施加 {iv} 层易伤{dur}"); break;
+                // ===== 文字行（Note）：相同效果合并累加 =====
+                case EffectType.AddGold:
+                    HandEffectTable.AddMergeNote(effects, "gold_gain", iv, 0, (v, d) => $"获得 {v} 金币"); break;
+                case EffectType.LoseGold:
+                    HandEffectTable.AddMergeNote(effects, "gold_lose", iv, 0, (v, d) => $"失去 {v} 金币"); break;
+                case EffectType.LoseHp:
+                    HandEffectTable.AddMergeNote(effects, "lose_hp", iv, 0, (v, d) => $"失去 {v} 点生命"); break;
+                case EffectType.AddTurnDamageBonus:
+                    HandEffectTable.AddMergeNote(effects, "turn_damage_bonus", iv, 0, (v, d) => $"本回合后续出牌伤害 +{v}"); break;
+                case EffectType.AddDrawNextTurn:
+                    HandEffectTable.AddMergeNote(effects, "next_turn_draw", iv, 0, (v, d) => $"下回合抽 {v} 张牌"); break;
+                case EffectType.AddSuitDamageBonus:
+                {
+                    string suitKey = card != null ? ((int)card.EffectiveSuit).ToString() : "0";
+                    HandEffectTable.AddMergeNote(effects, "suit_damage_bonus:" + suitKey, iv, 0, (v, d) => $"本场该花色每张牌额外 +{v} 伤害");
+                    break;
+                }
+                case EffectType.DoubleEnemyBurn:
+                    HandEffectTable.AddMergeNote(effects, "double_enemy_burn", 1, 0, (v, d) => "敌人灼烧层数翻倍"); break;
+                case EffectType.ApplyPoison:
+                    HandEffectTable.AddMergeNote(effects, "enemy:Poison", iv, eff.duration, (v, d) => $"施加 {v} 层中毒{DurSuffix(d)}"); break;
+                case EffectType.ApplyBurn:
+                    HandEffectTable.AddMergeNote(effects, "enemy:Burn", iv, eff.duration, (v, d) => $"施加 {v} 层灼烧{DurSuffix(d)}"); break;
+                case EffectType.ApplyWeaken:
+                    HandEffectTable.AddMergeNote(effects, "enemy:Weaken", iv, eff.duration, (v, d) => $"施加 {v} 层虚弱{DurSuffix(d)}"); break;
+                case EffectType.ApplyVulnerable:
+                    HandEffectTable.AddMergeNote(effects, "enemy:Vulnerable", iv, eff.duration, (v, d) => $"施加 {v} 层易伤{DurSuffix(d)}"); break;
                 case EffectType.ApplyPoisonEqualCount:
                 {
                     int cnt = (handResult != null ? handResult.cardCount : 0) + (battleManager?.GetPoisonBonus() ?? 0);
-                    if (cnt > 0) HandEffectTable.AddNote(effects, $"施加 {cnt} 层中毒{dur}");
+                    if (cnt > 0) HandEffectTable.AddMergeNote(effects, "enemy:Poison", cnt, eff.duration, (v, d) => $"施加 {v} 层中毒{DurSuffix(d)}");
                     break;
                 }
                 case EffectType.GainStrengthPerEnemyPoison:
                 {
                     int gain = Mathf.Min(poison / 2 * iv, RefineMaxStrength);
-                    if (gain > 0) HandEffectTable.AddNote(effects, $"获得 {gain} 层力量");
+                    if (gain > 0) HandEffectTable.AddMergeNote(effects, "self:Strength", gain, 0, (v, d) => $"获得 {v} 层力量");
                     break;
                 }
                 case EffectType.ApplySelfStatus:
-                    HandEffectTable.AddNote(effects, $"获得 {iv} 层{StatusName(eff.status)}{dur}");
+                    HandEffectTable.AddMergeNote(effects, "self:" + (eff.status ?? ""), iv, eff.duration,
+                        (v, d) => $"获得 {v} 层{StatusName(eff.status)}{DurSuffix(d)}");
                     break;
                 case EffectType.ApplyEnemyStatus:
-                    HandEffectTable.AddNote(effects, $"施加 {iv} 层{StatusName(eff.status)}{dur}");
+                    HandEffectTable.AddMergeNote(effects, "enemy:" + (eff.status ?? ""), iv, eff.duration,
+                        (v, d) => $"施加 {v} 层{StatusName(eff.status)}{DurSuffix(d)}");
                     break;
                 case EffectType.GainBuffByDominantSuit:
                 {
@@ -283,14 +301,18 @@ namespace Roguelike
                     var names = new string[suits.Count];
                     for (int i = 0; i < suits.Count; i++)
                         names[i] = StatusEffectRegistry.Name(SuitToBuffStatus(suits[i]));
-                    HandEffectTable.AddNote(effects, suits.Count == 1
-                        ? $"获得 {iv} 层{names[0]}{dur}"
-                        : $"随机获得一种增益（{string.Join("、", names)}），{iv} 层{dur}");
+                    HandEffectTable.AddMergeNote(effects, "dominant_suit_buff", iv, eff.duration, (v, d) =>
+                        suits.Count == 1
+                            ? $"获得 {v} 层{names[0]}{DurSuffix(d)}"
+                            : $"随机获得一种增益（{string.Join("、", names)}），{v} 层{DurSuffix(d)}");
                     break;
                 }
-                case EffectType.ReturnCardsToHand: HandEffectTable.AddNote(effects, $"本次出牌后返回 {iv} 张牌到手牌"); break;
-                case EffectType.GrantRandomTier1Enchant: HandEffectTable.AddNote(effects, "随机一张手牌获得临时附魔"); break;
-                case EffectType.SearchDiscard: HandEffectTable.AddNote(effects, "打出后：从弃牌堆选一张牌回手"); break;
+                case EffectType.ReturnCardsToHand:
+                    HandEffectTable.AddMergeNote(effects, "return_cards", iv, 0, (v, d) => $"本次出牌后返回 {v} 张牌到手牌"); break;
+                case EffectType.GrantRandomTier1Enchant:
+                    HandEffectTable.AddMergeNote(effects, "grant_temp_enchant", 1, 0, (v, d) => "随机一张手牌获得临时附魔"); break;
+                case EffectType.SearchDiscard:
+                    HandEffectTable.AddMergeNote(effects, "search_discard", 1, 0, (v, d) => "打出后：从弃牌堆选一张牌回手"); break;
                 // 其余（Passive / 弃牌触发 / 预留复杂类）不出现在出牌预览
             }
         }

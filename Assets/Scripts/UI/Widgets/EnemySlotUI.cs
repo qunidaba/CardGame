@@ -70,13 +70,18 @@ public class EnemySlotUI : MonoBehaviour, IPointerClickHandler
         if (selectionBox != null) selectionBox.enabled = false;
         if (intentText != null) intentText.enabled = false;
         // 按像素密度和死亡帧的原点对齐，避免站立到倒地时突然缩小或跳位。
-        var idle = frames != null && frames.Length > 0 ? frames[0] : artwork.sprite;
-        if (idle != null)
+        // 用当前实际显示的待机帧作参考（而不是 frames[0]），并保证死亡动画不会比待机显示更小。
+        var idle = artwork.sprite != null ? artwork.sprite : (frames != null && frames.Length > 0 ? frames[0] : null);
+        if (idle != null && deathFrames[0] != null)
         {
             var rect = artwork.rectTransform.rect;
             float scale = Mathf.Min(rect.width / idle.rect.width, rect.height / idle.rect.height);
+            float idleDisplayH = idle.rect.height * scale;
             var first = deathFrames[0];
-            artwork.rectTransform.sizeDelta = first.rect.size * scale;
+            Vector2 size = first.rect.size * scale;
+            if (size.y > 0f && size.y < idleDisplayH)
+                size *= idleDisplayH / size.y;   // 兜底：死亡动画至少和待机一样高
+            artwork.rectTransform.sizeDelta = size;
             artwork.rectTransform.pivot = new Vector2(first.pivot.x / first.rect.width, first.pivot.y / first.rect.height);
         }
         var wait = new WaitForSeconds(1f / deathRate);

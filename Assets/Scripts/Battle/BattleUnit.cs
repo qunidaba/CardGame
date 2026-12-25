@@ -99,13 +99,26 @@ public class BattleUnit
     }
 
     /// <summary>
-    /// 直接失去生命（无视防御与伤害修正，如自残 / 茧缚标记 / 契约）
+    /// 直接失去生命（无视防御与伤害修正，如自残 / 契约）
     /// </summary>
     public void LoseHp(int amount)
     {
         if (amount <= 0) return;
         CurrentHp -= amount;
         OnDamageTaken?.Invoke(this, amount);
+    }
+
+    /// <summary>
+    /// 受到原始伤害：仅由防御抵消，剩余扣血；不受易伤/无形/护心等状态或受伤触发效果影响（如茧缚）。
+    /// </summary>
+    public void TakeRawDamage(int damage)
+    {
+        if (damage <= 0) return;
+        int defenseLost = Mathf.Min(damage, Defense);
+        Defense -= defenseLost;
+        int actualDamage = damage - defenseLost;
+        CurrentHp -= actualDamage;
+        OnDamageTaken?.Invoke(this, damage);
     }
 
     /// <summary>

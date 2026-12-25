@@ -62,6 +62,9 @@ public class GameBootstrap : MonoBehaviour
         // 配置从 YooAsset 读取（资源已就绪）
         Roguelike.Data.ConfigLoader.LoadAll();
 
+        // 手机端低延迟音频配置需在 AudioManager 创建/播放前设置，避免 Reset 影响正在播放的音效/音量
+        AudioManager.ConfigureLowLatencyAudio();
+
         GameSettings.Load();
         GameSettings.Apply();
 

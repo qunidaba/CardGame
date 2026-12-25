@@ -12,7 +12,7 @@ namespace Roguelike
     public class HandSizeAttackHandler : BaseIntentHandler
     {
         public override string TypeName => "HandSizeAttack";
-        public override string DisplayName => "抽髓（伤害 + 玩家手牌数，多段）";
+        public override string DisplayName => "抽髓（伤害 = 基础值 + 玩家当前手牌数，多段）";
         public override bool RequiresTarget => false;
 
         private int CalcDamage(BattleManager mgr, IntentData intent, BattleUnit attacker)

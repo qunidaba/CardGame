@@ -1717,8 +1717,13 @@ namespace Roguelike
             }
 
             var panel = uiManager.ShowPanel<CardPickerPanel>();
+            string pickTitle;
+            if (EventSystem.HasResultType(option, "CopyEnchantsBetweenCards"))
+                pickTitle = !ctx.hasCard ? "选择要复制附魔的牌（需已有附魔）" : "选择要接收附魔的牌";
+            else
+                pickTitle = remaining > 1 ? $"选择一张牌（还需 {remaining} 张）" : "选择一张牌";
             panel?.ShowPicker(
-                remaining > 1 ? $"选择一张牌（还需 {remaining} 张）" : "选择一张牌",
+                pickTitle,
                 (rank, suit) =>
                 {
                     if (!ctx.hasCard)

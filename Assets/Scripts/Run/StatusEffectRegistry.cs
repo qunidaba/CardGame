@@ -197,8 +197,8 @@ namespace Roguelike
                 desc: (a, s, o) =>
                 {
                     string body = a >= 1
-                        ? $"在场时手牌不弃置；当前标记 {SuitName((Suit)(a - 1))}：打出该花色每张失去 3 点生命（无视防御），且该花色不可弃牌重抽"
-                        : "在场时回合结束手牌不弃置；回合结束时标记本回合打出最多的花色（下回合该花色每张失去 3 生命且不可重抽）";
+                        ? $"在场时手牌不弃置；当前标记 {SuitName((Suit)(a - 1))}：打出该花色每张受到 2 点伤害，且该花色不可弃牌重抽"
+                        : "在场时回合结束手牌不弃置；回合结束时标记本回合打出最多的花色（下回合该花色每张受到 2 点伤害且不可重抽）";
 
                     var bm = Roguelike.RunDirector.Instance != null ? Roguelike.RunDirector.Instance.BattleManager : null;
                     var counts = bm != null ? bm.GetTurnSuitCounts() : null;
@@ -218,7 +218,7 @@ namespace Roguelike
                 {
                     var bm = Roguelike.RunDirector.Instance != null ? Roguelike.RunDirector.Instance.BattleManager : null;
                     int played = bm != null ? bm.CardsPlayedThisTurn : 0;
-                    return $"本回合必须恰好打出 {a} 张牌（已打出 {played}）；否则回合结束随机 7 张手牌被临时诅咒";
+                    return $"本回合必须恰好打出 {a} 张牌（已打出 {played}）。未完成则回合结束时：随机最多 7 张牌被施加随机诅咒（本场战斗内持续）";
                 });
         }
 
